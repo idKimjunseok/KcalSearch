@@ -5,7 +5,7 @@ import com.black.gradle.lib.core.Library
 sealed class AndroidLibrary : Library() {
     sealed class Activity : AndroidLibrary() {
         override val group: String = "androidx.activity"
-        override val version: String = "1.8.0"
+        override val version: String = "1.11.0"
 
         object ActivityKtx : Activity() {
             override val name: String = "activity-ktx"
@@ -96,14 +96,14 @@ sealed class AndroidLibrary : Library() {
     object ComposeRuntime : AndroidLibrary() {
         override val group: String = "androidx.compose.runtime"
         override val name: String = "runtime"
-        override val version: String = "1.7.2"
+        override val version: String = "1.11.0"
     }
 
 
     object ComposeUi : AndroidLibrary() {
         override val group: String = "androidx.compose.ui"
         override val name: String = "ui"
-        override val version: String = "1.7.2"
+        override val version: String = "1.11.0"
     }
 
     object ConstraintLayout : AndroidLibrary() {
@@ -117,7 +117,7 @@ sealed class AndroidLibrary : Library() {
 
         object Ktx : Core() {
             override val name: String = "core-ktx"
-            override val version: String = "1.10.1"
+            override val version: String = "1.17.0"
         }
 
         object SplashScreen : Core() {
@@ -251,7 +251,7 @@ sealed class AndroidLibrary : Library() {
 
     sealed class Lifecycle : AndroidLibrary() {
         override val group: String = "androidx.lifecycle"
-        override val version: String = "2.6.1"
+        override val version: String = "2.9.4"
 
         object LifecycleCommonJava8 : Lifecycle() {
             override val name: String = "lifecycle-common-java8"
