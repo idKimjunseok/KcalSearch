@@ -26,7 +26,9 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "KcalSearch"
-include(":app")
+includeProject(":app")
+includeProject(childName = "common-error")
+includeProject(childName = "gson")
 
 fun includeProjects(parentName: String, childNames: Set<String>) =
     childNames.forEach { childName -> includeProject(parentName, childName) }
