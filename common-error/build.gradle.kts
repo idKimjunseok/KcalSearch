@@ -18,7 +18,7 @@ plugins {
 
 android {
     namespace = "com.black.common.error"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         minSdk = AndroidSdkVersion.MIN

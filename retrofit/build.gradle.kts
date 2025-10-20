@@ -16,7 +16,7 @@ plugins {
 
 android {
     namespace = "com.black.retrofit"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         minSdk = AndroidSdkVersion.MIN
