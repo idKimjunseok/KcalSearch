@@ -103,4 +103,13 @@ sealed class GoogleLibrary : Library() {
         override val name: String = "recaptcha"
         override val version: String = "18.4.0"
     }
+
+    sealed class GoogleAi: GoogleLibrary() {
+        override val group: String = "com.google.ai.client.generativeai"
+
+        object Generativeai: GoogleAi() {
+            override val name: String = "generativeai"
+            override val version: String = "0.2.2"
+        }
+    }
 }
