@@ -30,6 +30,7 @@ includeProject(childName = "app")
 includeProject(childName = "common-error")
 includeProject(childName = "gson")
 includeProject(childName = "retrofit")
+includeProject(childName = "api-call-adapter")
 
 
 fun includeProjects(parentName: String, childNames: Set<String>) =
