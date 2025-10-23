@@ -14,6 +14,8 @@ java {
 }
 
 tasks.withType<KotlinCompile>().configureEach {
-    kotlinOptions.jvmTarget = JavaVersion.VERSION_11.toString()
+    compilerOptions {
+//        optIn.add("kotlin.RequiresOptIn")
+        kotlinOptions.jvmTarget = JavaVersion.VERSION_11.toString()
+    }
 }
-

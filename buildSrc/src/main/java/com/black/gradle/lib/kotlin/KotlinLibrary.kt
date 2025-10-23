@@ -4,7 +4,12 @@ import com.black.gradle.lib.core.Library
 
 sealed class KotlinLibrary : Library() {
     override val group: String = "org.jetbrains.kotlin"
-    override val version: String = "1.9.10"
+    override val version: String = "2.1.21"
+
+    object ComposeCompilerPlugin : KotlinLibrary() {
+        override val group: String = "org.jetbrains.kotlin.plugin.compose"
+        override val name: String = "org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+    }
 
     object GradlePlugin : KotlinLibrary() {
         override val name: String = "kotlin-gradle-plugin"

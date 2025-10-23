@@ -29,7 +29,7 @@ sealed class GoogleLibrary : Library() {
     object GoogleServices : GoogleLibrary() {
         override val group: String = "com.google.gms"
         override val name: String = "google-services"
-        override val version: String = "4.3.15"
+        override val version: String = "4.4.4"
     }
 
     object Gson : GoogleLibrary() {

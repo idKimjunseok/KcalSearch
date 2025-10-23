@@ -44,7 +44,7 @@ sealed class AndroidLibrary : Library() {
     object BuildGradle : AndroidLibrary() {
         override val group: String = "com.android.tools.build"
         override val name: String = "gradle"
-        override val version: String = "8.1.1"
+        override val version: String = "8.13.0"
     }
 
     sealed class Camera : AndroidLibrary() {
@@ -67,7 +67,7 @@ sealed class AndroidLibrary : Library() {
     object ComposeAnimation : AndroidLibrary() {
         override val group: String = "androidx.compose.animation"
         override val name: String = "animation"
-        override val version: String = "1.8.2"
+        override val version: String = "1.9.0"
     }
 
     object ComposeCompiler : AndroidLibrary() {
@@ -80,15 +80,15 @@ sealed class AndroidLibrary : Library() {
         override val group: String = "androidx.compose.material3"
         override val version: String = "1.3.2"
 
-        object Material3 : Camera() {
+        object Material3 : ComposeMaterial3() {
             override val name: String = "material3"
         }
 
-        object Window : Camera() {
+        object Window : ComposeMaterial3() {
             override val name: String = "material3-window-size-class"
         }
 
-        object Adaptive : Camera() {
+        object Adaptive : ComposeMaterial3() {
             override val name: String = "material3-adaptive-navigation-suite"
         }
     }
@@ -96,14 +96,20 @@ sealed class AndroidLibrary : Library() {
     object ComposeRuntime : AndroidLibrary() {
         override val group: String = "androidx.compose.runtime"
         override val name: String = "runtime"
-        override val version: String = "1.11.0"
+        override val version: String = "1.9.0"
     }
 
 
     object ComposeUi : AndroidLibrary() {
         override val group: String = "androidx.compose.ui"
         override val name: String = "ui"
-        override val version: String = "1.11.0"
+        override val version: String = "1.9.0"
+    }
+
+    object ComposeFoundation : AndroidLibrary() {
+        override val group: String = "androidx.compose.foundation"
+        override val name: String = "foundation"
+        override val version: String = "1.9.0"
     }
 
     object ConstraintLayout : AndroidLibrary() {
@@ -279,6 +285,10 @@ sealed class AndroidLibrary : Library() {
 
         object LifecycleRuntimeCompose : Lifecycle() {
             override val name: String = "lifecycle-runtime-compose"
+        }
+
+        object LifecycleViewmodelCompose : Lifecycle() {
+            override val name: String = "lifecycle-viewmodel-compose"
         }
     }
 

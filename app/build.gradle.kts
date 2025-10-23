@@ -4,6 +4,7 @@ import com.black.gradle.lib.junit.JUnitLibrary
 import com.black.gradle.version.JdkVersion
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import java.util.Properties
 
 plugins {
     kotlin(module = "android")
@@ -11,7 +12,15 @@ plugins {
     id("com.google.dagger.hilt.android")
     kotlin(module = "kapt")
     id ("com.google.relay") version "0.3.12"
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.gms.google-services")
 }
+
+// Properties 객체 생성
+val properties = Properties()
+// 최상위 프로젝트의 local.properties 파일 로드
+properties.load(project.rootProject.file("local.properties").inputStream())
+
 
 android {
     namespace = "com.black.kcalsearch"
@@ -28,6 +37,7 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        buildConfigField("String", "apiKey", "\"${properties.getProperty("apiKey")}\"")
     }
 
     buildTypes {
@@ -41,8 +51,8 @@ android {
     }
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JdkVersion.SOURCE_COMPAT
+        targetCompatibility = JdkVersion.TARGET_COMPAT
     }
     kotlinOptions {
         jvmTarget = "1.8"
@@ -50,9 +60,6 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.3"
     }
     packaging {
         resources {
@@ -83,21 +90,28 @@ dependencies {
 
     kapt(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
 
-    implementation(AndroidLibrary.Core.Ktx.notation)
-    implementation(AndroidLibrary.Lifecycle.LifecycleRuntimeCompose.notation)
-    implementation(AndroidLibrary.Lifecycle.LifecycleViewModelKtx.notation)
     implementation(AndroidLibrary.Activity.ActivityCompose.notation)
+    implementation(AndroidLibrary.Core.Ktx.notation)
     implementation(AndroidLibrary.ComposeUi.notation)
     implementation(AndroidLibrary.ComposeMaterial3.Material3.notation)
-    implementation(GoogleLibrary.GoogleAi.Generativeai.notation)
+    implementation(AndroidLibrary.ComposeRuntime.notation)
+    implementation(AndroidLibrary.ComposeFoundation.notation)
+//    implementation(GoogleLibrary.GoogleAi.Generativeai.notation)
+    implementation(AndroidLibrary.Lifecycle.LifecycleRuntimeCompose.notation)
+    implementation(AndroidLibrary.Lifecycle.LifecycleViewModelKtx.notation)
+    implementation(AndroidLibrary.Lifecycle.LifecycleViewmodelCompose.notation)
     implementation(JUnitLibrary.JUnit.notation)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.ai)
 
 
 //    implementation(libs.androidx.core.ktx)
 //    implementation(libs.androidx.lifecycle.runtime.ktx)
 //    implementation(libs.androidx.lifecycle.viewmodel.compose)
 //    implementation(libs.androidx.activity.compose)
-    implementation(platform(libs.androidx.compose.bom))
+//    implementation(platform(libs.androidx.compose.bom))
 //    implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
@@ -106,7 +120,7 @@ dependencies {
 //    testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
+//    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
@@ -115,3 +129,10 @@ dependencies {
 tasks.withType<KotlinCompile>().configureEach {
     kotlinOptions.jvmTarget = JdkVersion.JVM_TARGET
 }
+
+//tasks.withType<KotlinCompile>().configureEach {
+//    compilerOptions {
+////        optIn.add("kotlin.RequiresOptIn")
+//        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+//    }
+//}
