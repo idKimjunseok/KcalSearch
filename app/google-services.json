@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "211924962623",
+    "project_id": "kcalsearch",
+    "storage_bucket": "kcalsearch.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:211924962623:android:de2354c55ad3294465978a",
+        "android_client_info": {
+          "package_name": "com.black.kcalsearch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ5N-ioPn4OPEY_xuW78_qQYztxRHtRoo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
