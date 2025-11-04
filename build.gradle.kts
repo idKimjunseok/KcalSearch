@@ -18,3 +18,6 @@ buildscript {
         plugins.forEach { plugin -> classpath(plugin.notation) }
     }
 }
+plugins {
+    alias(libs.plugins.android.library) apply false
+}

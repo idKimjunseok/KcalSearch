@@ -56,3 +56,4 @@ fun projectDirPath(parentName: String, childName: String): String =
     } else {
         "module/${parentName.replace(oldValue = ":", newValue = "/")}/$childName"
     }
+include(":camera")
