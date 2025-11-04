@@ -3,7 +3,7 @@ package com.black.gradle.version
 import org.gradle.api.JavaVersion
 
 object JdkVersion {
-    private val JAVA_VERSION: JavaVersion = JavaVersion.VERSION_11
+    private val JAVA_VERSION: JavaVersion = JavaVersion.VERSION_17
 
     val SOURCE_COMPAT: JavaVersion = JAVA_VERSION
     val TARGET_COMPAT: JavaVersion = JAVA_VERSION

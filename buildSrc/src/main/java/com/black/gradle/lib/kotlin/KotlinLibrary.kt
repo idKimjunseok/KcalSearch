@@ -8,7 +8,7 @@ sealed class KotlinLibrary : Library() {
 
     object ComposeCompilerPlugin : KotlinLibrary() {
         override val group: String = "org.jetbrains.kotlin.plugin.compose"
-        override val name: String = "org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+        override val name: String = "gradle.plugin"
     }
 
     object GradlePlugin : KotlinLibrary() {

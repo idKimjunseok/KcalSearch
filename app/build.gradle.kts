@@ -2,17 +2,17 @@ import com.black.gradle.lib.android.AndroidLibrary
 import com.black.gradle.lib.google.GoogleLibrary
 import com.black.gradle.lib.junit.JUnitLibrary
 import com.black.gradle.version.JdkVersion
-import org.gradle.kotlin.dsl.withType
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import java.util.Properties
 
 plugins {
-    kotlin(module = "android")
     id("com.android.application")
+    kotlin("android") // Use this standard declaration for the Kotlin Android plugin
     id("com.google.dagger.hilt.android")
-    kotlin(module = "kapt")
-    id ("com.google.relay") version "0.3.12"
-    id("org.jetbrains.kotlin.plugin.compose")
+    kotlin("kapt")
+    id("com.google.relay") version "0.3.12"
+    alias(libs.plugins.compose.compiler)
     id("com.google.gms.google-services")
 }
 
@@ -54,8 +54,16 @@ android {
         sourceCompatibility = JdkVersion.SOURCE_COMPAT
         targetCompatibility = JdkVersion.TARGET_COMPAT
     }
-    kotlinOptions {
-        jvmTarget = "1.8"
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+    composeCompiler {
+        enableStrongSkippingMode = true
+        includeSourceInformation = true
+        // composeCompiler 블록내의 설정들은 하단 Reference를 참고해보세요
+        // Compose compiler -> Compose compiler options dsl
     }
     buildFeatures {
         compose = true
@@ -126,13 +134,8 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
-tasks.withType<KotlinCompile>().configureEach {
-    kotlinOptions.jvmTarget = JdkVersion.JVM_TARGET
+extensions.getByType<KotlinAndroidProjectExtension>().apply {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
 }
-
-//tasks.withType<KotlinCompile>().configureEach {
-//    compilerOptions {
-////        optIn.add("kotlin.RequiresOptIn")
-//        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
-//    }
-//}

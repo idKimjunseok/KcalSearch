@@ -5,8 +5,7 @@ buildscript {
     }
 
     dependencies {
-//        classpath(libs.kotlin.gradle.plugin)
-        classpath(libs.plugins.jetbrains.kotlin.android)
+        classpath(libs.kotlin.gradle.plugin)
         val plugins = setOf(
             com.black.gradle.lib.android.AndroidLibrary.BuildGradle,
             com.black.gradle.lib.android.AndroidLibrary.Navigation.SafeArgsGradlePlugin,
@@ -14,8 +13,7 @@ buildscript {
             com.black.gradle.lib.google.GoogleLibrary.Dagger.HiltAndroidGradlePlugin,
             com.black.gradle.lib.google.GoogleLibrary.GoogleServices,
             com.black.gradle.lib.google.GoogleLibrary.KspGradlePlugin,
-            com.black.gradle.lib.kotlin.KotlinLibrary.GradlePlugin,
-            com.black.gradle.lib.kotlin.KotlinLibrary.ComposeCompilerPlugin
+            com.black.gradle.lib.kotlin.KotlinLibrary.GradlePlugin
         )
         plugins.forEach { plugin -> classpath(plugin.notation) }
     }
