@@ -2,6 +2,7 @@ import com.black.gradle.lib.android.AndroidLibrary
 import com.black.gradle.lib.kotlin.KotlinLibrary
 import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin(module = "android")
@@ -28,6 +29,8 @@ android {
     }
 
     kotlin {
+        jvmToolchain(17)
+
         sourceSets.all {
             languageSettings.apply {
                 languageVersion = KotlinLibrary.Stdlib.languageVersion
@@ -53,6 +56,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+    implementation(AndroidLibrary.Camera.Core.notation)
+    implementation(AndroidLibrary.Camera.Camera2.notation)
+    implementation(AndroidLibrary.Camera.Lifecycle.notation)
+    implementation(AndroidLibrary.Camera.View.notation)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

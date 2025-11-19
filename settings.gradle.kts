@@ -11,6 +11,9 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -32,6 +35,7 @@ includeProject(childName = "gson")
 includeProject(childName = "retrofit")
 includeProject(childName = "api-call-adapter")
 
+includeProject(childName = "camera")
 
 fun includeProjects(parentName: String, childNames: Set<String>) =
     childNames.forEach { childName -> includeProject(parentName, childName) }
@@ -56,4 +60,3 @@ fun projectDirPath(parentName: String, childName: String): String =
     } else {
         "module/${parentName.replace(oldValue = ":", newValue = "/")}/$childName"
     }
-include(":camera")
