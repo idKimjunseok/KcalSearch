@@ -49,7 +49,11 @@ sealed class AndroidLibrary : Library() {
 
     sealed class Camera : AndroidLibrary() {
         override val group: String = "androidx.camera"
-        override val version: String = "1.2.3"
+        override val version: String = "1.5.1"
+
+        object Core : Camera() {
+            override val name: String = "camera-core"
+        }
 
         object Camera2 : Camera() {
             override val name: String = "camera-camera2"

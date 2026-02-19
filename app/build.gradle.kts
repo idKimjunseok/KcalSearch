@@ -1,6 +1,7 @@
 import com.black.gradle.lib.android.AndroidLibrary
 import com.black.gradle.lib.google.GoogleLibrary
 import com.black.gradle.lib.junit.JUnitLibrary
+import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
@@ -24,7 +25,7 @@ properties.load(project.rootProject.file("local.properties").inputStream())
 
 android {
     namespace = "com.black.kcalsearch"
-    compileSdk = 36
+    compileSdk = AndroidSdkVersion.COMPILE
 
     defaultConfig {
         applicationId = "com.black.kcalsearch"
@@ -92,6 +93,8 @@ dependencies {
 
     coreLibraryDesugaring(AndroidLibrary.DesugarJdkLibs.notation)
 
+    implementation(project(path = ":camera"))
+
     implementation(AndroidLibrary.Hilt.Work.notation)
     implementation(AndroidLibrary.Work.RuntimeKtx.notation)
     implementation(GoogleLibrary.Dagger.HiltAndroid.notation)
@@ -104,6 +107,8 @@ dependencies {
     implementation(AndroidLibrary.ComposeMaterial3.Material3.notation)
     implementation(AndroidLibrary.ComposeRuntime.notation)
     implementation(AndroidLibrary.ComposeFoundation.notation)
+    implementation(AndroidLibrary.Camera.Core.notation)
+    implementation(AndroidLibrary.Camera.View.notation)
 //    implementation(GoogleLibrary.GoogleAi.Generativeai.notation)
     implementation(AndroidLibrary.Lifecycle.LifecycleRuntimeCompose.notation)
     implementation(AndroidLibrary.Lifecycle.LifecycleViewModelKtx.notation)
