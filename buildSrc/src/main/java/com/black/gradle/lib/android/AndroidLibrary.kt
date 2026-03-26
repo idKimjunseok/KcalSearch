@@ -5,7 +5,7 @@ import com.black.gradle.lib.core.Library
 sealed class AndroidLibrary : Library() {
     sealed class Activity : AndroidLibrary() {
         override val group: String = "androidx.activity"
-        override val version: String = "1.11.0"
+        override val version: String = "1.13.0"
 
         object ActivityKtx : Activity() {
             override val name: String = "activity-ktx"
@@ -19,7 +19,7 @@ sealed class AndroidLibrary : Library() {
     object Annotation : AndroidLibrary() {
         override val group: String = "androidx.annotation"
         override val name: String = "annotation"
-        override val version: String = "1.6.0"
+        override val version: String = "1.8.1"
     }
 
     sealed class ArchCore : AndroidLibrary() {
@@ -38,13 +38,13 @@ sealed class AndroidLibrary : Library() {
     object AppCompat : AndroidLibrary() {
         override val group: String = "androidx.appcompat"
         override val name: String = "appcompat"
-        override val version: String = "1.6.1"
+        override val version: String = "1.7.1"
     }
 
     object BuildGradle : AndroidLibrary() {
         override val group: String = "com.android.tools.build"
         override val name: String = "gradle"
-        override val version: String = "8.13.0"
+        override val version: String = "9.1.0"
     }
 
     sealed class Camera : AndroidLibrary() {
@@ -71,7 +71,7 @@ sealed class AndroidLibrary : Library() {
     object ComposeAnimation : AndroidLibrary() {
         override val group: String = "androidx.compose.animation"
         override val name: String = "animation"
-        override val version: String = "1.9.0"
+        override val version: String = "1.8.1"
     }
 
     object ComposeCompiler : AndroidLibrary() {
@@ -82,7 +82,7 @@ sealed class AndroidLibrary : Library() {
 
     sealed class ComposeMaterial3 : AndroidLibrary() {
         override val group: String = "androidx.compose.material3"
-        override val version: String = "1.3.2"
+        override val version: String = "1.4.0"
 
         object Material3 : ComposeMaterial3() {
             override val name: String = "material3"
@@ -100,20 +100,20 @@ sealed class AndroidLibrary : Library() {
     object ComposeRuntime : AndroidLibrary() {
         override val group: String = "androidx.compose.runtime"
         override val name: String = "runtime"
-        override val version: String = "1.9.0"
+        override val version: String = "1.10.5"
     }
 
 
     object ComposeUi : AndroidLibrary() {
         override val group: String = "androidx.compose.ui"
         override val name: String = "ui"
-        override val version: String = "1.9.0"
+        override val version: String = "1.10.5"
     }
 
     object ComposeFoundation : AndroidLibrary() {
         override val group: String = "androidx.compose.foundation"
         override val name: String = "foundation"
-        override val version: String = "1.9.0"
+        override val version: String = "1.8.1"
     }
 
     object ConstraintLayout : AndroidLibrary() {
@@ -127,7 +127,7 @@ sealed class AndroidLibrary : Library() {
 
         object Ktx : Core() {
             override val name: String = "core-ktx"
-            override val version: String = "1.17.0"
+            override val version: String = "1.18.0"
         }
 
         object SplashScreen : Core() {
@@ -261,7 +261,7 @@ sealed class AndroidLibrary : Library() {
 
     sealed class Lifecycle : AndroidLibrary() {
         override val group: String = "androidx.lifecycle"
-        override val version: String = "2.9.4"
+        override val version: String = "2.10.0"
 
         object LifecycleCommonJava8 : Lifecycle() {
             override val name: String = "lifecycle-common-java8"
@@ -299,7 +299,7 @@ sealed class AndroidLibrary : Library() {
     object Material : AndroidLibrary() {
         override val group: String = "com.google.android.material"
         override val name: String = "material"
-        override val version: String = "1.9.0"
+        override val version: String = "1.13.0"
     }
 
     sealed class Paging : AndroidLibrary() {

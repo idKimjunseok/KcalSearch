@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
@@ -15,7 +16,6 @@ java {
 
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
-//        optIn.add("kotlin.RequiresOptIn")
-        kotlinOptions.jvmTarget = JavaVersion.VERSION_11.toString()
+        jvmTarget.set(JvmTarget.fromTarget(JavaVersion.VERSION_11.toString()))
     }
 }

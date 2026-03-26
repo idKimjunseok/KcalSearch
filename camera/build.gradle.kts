@@ -5,7 +5,7 @@ import com.black.gradle.version.JdkVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin(module = "android")
+    kotlin("android")
     id("com.android.library")
 }
 
@@ -13,10 +13,8 @@ android {
     namespace = "com.black.camera"
     compileSdk = AndroidSdkVersion.COMPILE
 
-
     defaultConfig {
         minSdk = AndroidSdkVersion.MIN
-        targetSdk = AndroidSdkVersion.TARGET
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -31,6 +29,10 @@ android {
     kotlin {
         jvmToolchain(17)
 
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+
         sourceSets.all {
             languageSettings.apply {
                 languageVersion = KotlinLibrary.Stdlib.languageVersion
@@ -44,7 +46,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }

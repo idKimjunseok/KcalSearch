@@ -1,6 +1,7 @@
 import com.black.gradle.lib.android.AndroidLibrary
 import com.black.gradle.lib.google.GoogleLibrary
 import com.black.gradle.lib.junit.JUnitLibrary
+import com.black.gradle.lib.kotlin.KotlinLibrary
 import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -9,7 +10,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    kotlin("android") // Use this standard declaration for the Kotlin Android plugin
+    kotlin("android")
     id("com.google.dagger.hilt.android")
     kotlin("kapt")
     id("com.google.relay") version "0.3.12"
@@ -21,7 +22,6 @@ plugins {
 val properties = Properties()
 // 최상위 프로젝트의 local.properties 파일 로드
 properties.load(project.rootProject.file("local.properties").inputStream())
-
 
 android {
     namespace = "com.black.kcalsearch"
@@ -46,7 +46,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -80,7 +80,7 @@ android {
         correctErrorTypes = true
 
         javacOptions {
-            option(name = "-Xmaxerrs", value = 1_000)
+            option(name = "-Xmaxerrs", value = "1000")
         }
 
         arguments {
@@ -119,12 +119,11 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.ai)
 
-
 //    implementation(libs.androidx.core.ktx)
 //    implementation(libs.androidx.lifecycle.runtime.ktx)
 //    implementation(libs.androidx.lifecycle.viewmodel.compose)
 //    implementation(libs.androidx.activity.compose)
-//    implementation(platform(libs.androidx.compose.bom))
+    implementation(platform(libs.androidx.compose.bom))
 //    implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
@@ -133,7 +132,7 @@ dependencies {
 //    testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-//    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)

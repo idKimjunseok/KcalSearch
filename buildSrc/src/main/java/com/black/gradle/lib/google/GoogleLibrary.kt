@@ -11,7 +11,7 @@ sealed class GoogleLibrary : Library() {
 
     sealed class Dagger : GoogleLibrary() {
         override val group: String = "com.google.dagger"
-        override val version: String = "2.50"
+        override val version: String = "2.59.2"
 
         object HiltAndroid : Dagger() {
             override val name: String = "hilt-android"
@@ -94,8 +94,8 @@ sealed class GoogleLibrary : Library() {
 
     object KspGradlePlugin : GoogleLibrary() {
         override val group: String = "com.google.devtools.ksp"
-        override val name: String = "com.google.devtools.ksp.gradle.plugin"
-        override val version: String = "1.9.10-1.0.13"
+        override val name: String = "symbol-processing-gradle-plugin"
+        override val version: String = "2.1.20-1.0.28"
     }
 
     object Recaptcha : GoogleLibrary() {
@@ -104,12 +104,12 @@ sealed class GoogleLibrary : Library() {
         override val version: String = "18.4.0"
     }
 
-    sealed class GoogleAi: GoogleLibrary() {
+    sealed class GoogleAi : GoogleLibrary() {
         override val group: String = "com.google.ai.client.generativeai"
 
-        object Generativeai: GoogleAi() {
+        object Generativeai : GoogleAi() {
             override val name: String = "generativeai"
-            override val version: String = "0.2.2"
+            override val version: String = "0.9.0"
         }
     }
 }

@@ -20,9 +20,8 @@ import java.util.concurrent.Executors
 class CameraManager(
     private val context: Context,
     private val lifecycleOwner: LifecycleOwner,
-    private val previewView: PreviewView
+    private val previewView: PreviewView,
 ) {
-
     private var cameraProvider: ProcessCameraProvider? = null
     private val cameraProviderFuture: ListenableFuture<ProcessCameraProvider> by lazy {
         ProcessCameraProvider.getInstance(context)
@@ -38,20 +37,24 @@ class CameraManager(
     }
 
     private fun bindCameraUseCases() {
-        val cameraProvider = cameraProvider ?: run {
-            Log.e("CameraManager", "Camera initialization failed.")
-            return
-        }
+        val cameraProvider =
+            cameraProvider ?: run {
+                Log.e("CameraManager", "Camera initialization failed.")
+                return
+            }
 
-        val preview = Preview.Builder().build().also {
-            it.setSurfaceProvider(previewView.surfaceProvider)
-        }
+        val preview =
+            Preview.Builder().build().also {
+                it.surfaceProvider = previewView.surfaceProvider
+            }
 
         imageCapture = ImageCapture.Builder().build()
 
-        val cameraSelector = CameraSelector.Builder()
-            .requireLensFacing(CameraSelector.LENS_FACING_BACK)
-            .build()
+        val cameraSelector =
+            CameraSelector
+                .Builder()
+                .requireLensFacing(CameraSelector.LENS_FACING_BACK)
+                .build()
 
         try {
             cameraProvider.unbindAll()
@@ -59,7 +62,7 @@ class CameraManager(
                 lifecycleOwner,
                 cameraSelector,
                 preview,
-                imageCapture
+                imageCapture,
             )
         } catch (exc: Exception) {
             Log.e("CameraManager", "Use case binding failed", exc)
@@ -70,18 +73,19 @@ class CameraManager(
         val imageCapture = imageCapture ?: return
 
         val name = "KcalSearch_${System.currentTimeMillis()}.jpg"
-        val contentValues = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-            put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
-        }
+        val contentValues =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+            }
 
-        val outputOptions = ImageCapture.OutputFileOptions
-            .Builder(
-                context.contentResolver,
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                contentValues
-            )
-            .build()
+        val outputOptions =
+            ImageCapture.OutputFileOptions
+                .Builder(
+                    context.contentResolver,
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    contentValues,
+                ).build()
 
         imageCapture.takePicture(
             outputOptions,
@@ -94,7 +98,7 @@ class CameraManager(
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                     output.savedUri?.let(onImageSaved)
                 }
-            }
+            },
         )
     }
 

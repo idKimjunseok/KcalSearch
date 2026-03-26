@@ -7,13 +7,13 @@ import com.black.gradle.lib.robolectric.RobolectricLibrary
 import com.black.gradle.lib.squareup.RetrofitLibrary
 import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin(module = "android")
+    kotlin("android")
     id("com.android.library")
     id("com.google.dagger.hilt.android")
-    kotlin(module = "kapt")
+    kotlin("kapt")
 }
 
 android {
@@ -32,7 +32,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -43,6 +43,9 @@ android {
     }
 
     kotlin {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
         sourceSets.all {
             languageSettings.apply {
                 languageVersion = KotlinLibrary.Stdlib.languageVersion
@@ -55,7 +58,7 @@ android {
         correctErrorTypes = true
 
         javacOptions {
-            option(name = "-Xmaxerrs", value = 1_000)
+            option(name = "-Xmaxerrs", value = "1000")
         }
 
         arguments {
@@ -83,7 +86,4 @@ dependencies {
     testImplementation(MockitoLibrary.Kotlin.notation)
     testImplementation(RetrofitLibrary.ConverterGson.notation)
     testImplementation(RobolectricLibrary.Robolectric.notation)
-}
-tasks.withType<KotlinCompile>().configureEach {
-    kotlinOptions.jvmTarget = JdkVersion.JVM_TARGET
 }

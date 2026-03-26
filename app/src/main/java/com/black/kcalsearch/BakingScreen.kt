@@ -35,29 +35,31 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.black.kcalsearch.ui.view.CameraPermissionButton
 
-val images = arrayOf(
-    // Image generated using Gemini from the prompt "cupcake image"
-    R.drawable.baked_goods_1,
-    // Image generated using Gemini from the prompt "cookies images"
-    R.drawable.baked_goods_2,
-    // Image generated using Gemini from the prompt "cake images"
-    R.drawable.baked_goods_3,
-)
-val imageDescriptions = arrayOf(
-    R.string.image1_description,
-    R.string.image2_description,
-    R.string.image3_description,
-)
+val images =
+    arrayOf(
+        // Image generated using Gemini from the prompt "cupcake image"
+        R.drawable.baked_goods_1,
+        // Image generated using Gemini from the prompt "cookies images"
+        R.drawable.baked_goods_2,
+        // Image generated using Gemini from the prompt "cake images"
+        R.drawable.baked_goods_3,
+    )
+val imageDescriptions =
+    arrayOf(
+        R.string.image1_description,
+        R.string.image2_description,
+        R.string.image3_description,
+    )
 
-@Preview
+@Suppress("ktlint:standard:function-naming")
+@PreviewScreenSizes
 @Composable
-fun BakingScreen(
-    bakingViewModel: BakingViewModel = viewModel()
-) {
+fun BakingScreen(bakingViewModel: BakingViewModel = viewModel()) {
     val selectedImage = remember { mutableIntStateOf(0) }
     val placeholderPrompt = stringResource(R.string.prompt_placeholder)
     val placeholderResult = stringResource(R.string.results_placeholder)
@@ -67,24 +69,25 @@ fun BakingScreen(
     val context = LocalContext.current
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         Text(
             text = stringResource(R.string.baking_title),
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
 
         LazyRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             itemsIndexed(images) { index, image ->
-                var imageModifier = Modifier
-                    .padding(start = 8.dp, end = 8.dp)
-                    .requiredSize(200.dp)
-                    .clickable {
-                        selectedImage.intValue = index
-                    }
+                var imageModifier =
+                    Modifier
+                        .padding(start = 8.dp, end = 8.dp)
+                        .requiredSize(200.dp)
+                        .clickable {
+                            selectedImage.intValue = index
+                        }
                 if (index == selectedImage.intValue) {
                     imageModifier =
                         imageModifier.border(BorderStroke(4.dp, MaterialTheme.colorScheme.primary))
@@ -92,43 +95,45 @@ fun BakingScreen(
                 Image(
                     painter = painterResource(image),
                     contentDescription = stringResource(imageDescriptions[index]),
-                    modifier = imageModifier
+                    modifier = imageModifier,
                 )
             }
         }
 
         Row(
-            modifier = Modifier.padding(all = 16.dp)
+            modifier = Modifier.padding(all = 16.dp),
         ) {
             TextField(
                 value = prompt,
                 label = { Text(stringResource(R.string.label_prompt)) },
                 onValueChange = { prompt = it },
-                modifier = Modifier
-                    .weight(0.8f)
-                    .padding(end = 16.dp)
-                    .align(Alignment.CenterVertically)
+                modifier =
+                    Modifier
+                        .weight(0.8f)
+                        .padding(end = 16.dp)
+                        .align(Alignment.CenterVertically),
             )
 
             Button(
                 onClick = {
-                    val bitmap = BitmapFactory.decodeResource(
-                        context.resources,
-                        images[selectedImage.intValue]
-                    )
+                    val bitmap =
+                        BitmapFactory.decodeResource(
+                            context.resources,
+                            images[selectedImage.intValue],
+                        )
                     bakingViewModel.sendPrompt(bitmap, prompt)
                 },
                 enabled = prompt.isNotEmpty(),
-                modifier = Modifier
-                    .align(Alignment.CenterVertically)
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterVertically),
             ) {
                 Text(text = stringResource(R.string.action_go))
             }
 
             CameraPermissionButton(
                 onPermissionGranted = {
-
-                }
+                },
             )
         }
 
@@ -148,11 +153,12 @@ fun BakingScreen(
                 text = result,
                 textAlign = TextAlign.Start,
                 color = textColor,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(16.dp)
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(16.dp)
+                        .fillMaxSize()
+                        .verticalScroll(scrollState),
             )
         }
     }

@@ -9,11 +9,11 @@ import com.black.gradle.lib.squareup.OkHttpLibrary
 import com.black.gradle.lib.squareup.RetrofitLibrary
 import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin(module = "android")
     id("com.android.library")
+    kotlin("android")
 }
 
 android {
@@ -22,7 +22,6 @@ android {
 
     defaultConfig {
         minSdk = AndroidSdkVersion.MIN
-        targetSdk = AndroidSdkVersion.TARGET
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -34,22 +33,25 @@ android {
         targetCompatibility = JdkVersion.TARGET_COMPAT
     }
 
-    kotlin {
-        sourceSets.all {
-            languageSettings.apply {
-                languageVersion = KotlinLibrary.Stdlib.languageVersion
-                progressiveMode = KotlinLibrary.Stdlib.isProgressiveMode
-            }
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.fromTarget(JdkVersion.JVM_TARGET))
+    }
+    sourceSets.all {
+        languageSettings.apply {
+            languageVersion = KotlinLibrary.Stdlib.languageVersion
+            progressiveMode = KotlinLibrary.Stdlib.isProgressiveMode
         }
     }
 }
@@ -71,8 +73,4 @@ dependencies {
     testImplementation(MockitoLibrary.Inline.notation)
     testImplementation(MockitoLibrary.Kotlin.notation)
     testImplementation(RobolectricLibrary.Robolectric.notation)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    kotlinOptions.jvmTarget = JdkVersion.JVM_TARGET
 }

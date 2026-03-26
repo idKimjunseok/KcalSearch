@@ -1,10 +1,11 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import com.black.gradle.lib.google.GoogleLibrary
 import com.black.gradle.lib.kotlin.KotlinLibrary
 import com.black.gradle.version.JdkVersion
 
 plugins {
-    kotlin(module = "jvm")
+    kotlin("jvm")
 }
 
 java {
@@ -13,6 +14,9 @@ java {
 }
 
 kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.fromTarget(JdkVersion.JVM_TARGET))
+    }
     sourceSets.all {
         languageSettings.apply {
             languageVersion = KotlinLibrary.Stdlib.languageVersion
@@ -24,8 +28,4 @@ kotlin {
 dependencies {
     implementation(KotlinLibrary.Stdlib.notation)
     implementation(GoogleLibrary.Gson.notation)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    kotlinOptions.jvmTarget = JdkVersion.JVM_TARGET
 }

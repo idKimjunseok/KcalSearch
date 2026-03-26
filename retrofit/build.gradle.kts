@@ -6,12 +6,12 @@ import com.black.gradle.lib.squareup.OkHttpLibrary
 import com.black.gradle.lib.squareup.RetrofitLibrary
 import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin(module = "android")
+    kotlin("android")
     id("com.android.library")
-    kotlin(module = "kapt")
+    kotlin("kapt")
 }
 
 android {
@@ -41,6 +41,9 @@ android {
     }
 
     kotlin {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
         sourceSets.all {
             languageSettings.apply {
                 languageVersion = KotlinLibrary.Stdlib.languageVersion
@@ -53,15 +56,12 @@ android {
         correctErrorTypes = true
 
         javacOptions {
-            option(name = "-Xmaxerrs", value = 1_000)
+            option(name = "-Xmaxerrs", value = "1000")
         }
 
         arguments {
             arg(name = "dagger.experimentalDaggerErrorMessages", values = arrayOf("enabled"))
         }
-    }
-    kotlinOptions {
-        jvmTarget = "1.8"
     }
 }
 
@@ -83,8 +83,4 @@ dependencies {
     implementation(RetrofitLibrary.Retrofit.notation)
 
     kapt(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    kotlinOptions.jvmTarget = JdkVersion.JVM_TARGET
 }

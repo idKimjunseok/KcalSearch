@@ -20,25 +20,28 @@ class BakingViewModel : ViewModel() {
     val uiState: StateFlow<UiState> =
         _uiState.asStateFlow()
 
-    val generativeModel = Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel("gemini-2.5-flash")
+    val generativeModel =
+        Firebase
+            .ai(backend = GenerativeBackend.googleAI())
+            .generativeModel("gemini-2.5-flash")
 
     fun sendPrompt(
         bitmap: Bitmap,
-        promptText: String
+        promptText: String,
     ) {
         _uiState.value = UiState.Loading
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val prompt = content {
-                    image(bitmap)
-                    text(promptText)
-                }
+                val prompt =
+                    content {
+                        image(bitmap)
+                        text(promptText)
+                    }
                 val response = generativeModel.generateContent(prompt)
 
                 response.text?.let { outputContent ->
-                    Log.e("BakingViewModel", "outputContent: ${outputContent}")
+                    Log.e("BakingViewModel", "outputContent: $outputContent")
 
                     _uiState.value = UiState.Success(outputContent)
                 }
