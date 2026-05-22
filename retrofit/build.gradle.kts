@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     kotlin("android")
     id("com.android.library")
-    kotlin("kapt")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -51,18 +51,6 @@ android {
             }
         }
     }
-
-    kapt {
-        correctErrorTypes = true
-
-        javacOptions {
-            option(name = "-Xmaxerrs", value = "1000")
-        }
-
-        arguments {
-            arg(name = "dagger.experimentalDaggerErrorMessages", values = arrayOf("enabled"))
-        }
-    }
 }
 
 dependencies {
@@ -82,5 +70,5 @@ dependencies {
     implementation(RetrofitLibrary.ConverterGson.notation)
     implementation(RetrofitLibrary.Retrofit.notation)
 
-    kapt(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
+    ksp(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
 }

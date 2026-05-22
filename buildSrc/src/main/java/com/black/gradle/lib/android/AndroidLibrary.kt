@@ -104,10 +104,33 @@ sealed class AndroidLibrary : Library() {
     }
 
 
-    object ComposeUi : AndroidLibrary() {
+    sealed class ComposeUi : AndroidLibrary() {
         override val group: String = "androidx.compose.ui"
-        override val name: String = "ui"
         override val version: String = "1.10.5"
+
+        object Ui: ComposeUi() {
+            override val name: String = "ui"
+        }
+
+        object UiGraphics: ComposeUi() {
+            override val name: String = "ui-graphics"
+        }
+
+        object UiToolingPreview: ComposeUi() {
+            override val name: String = "ui-tooling-preview"
+        }
+
+        object UiTooling: ComposeUi() {
+            override val name: String = "ui-tooling"
+        }
+
+        object UiTestManifest: ComposeUi() {
+            override val name: String = "ui-test-manifest"
+        }
+
+        object UiTestJunit4: ComposeUi() {
+            override val name: String = "ui-test-junit4"
+        }
     }
 
     object ComposeFoundation : AndroidLibrary() {
@@ -179,10 +202,14 @@ sealed class AndroidLibrary : Library() {
 
     sealed class Hilt : AndroidLibrary() {
         override val group: String = "androidx.hilt"
-        override val version: String = "1.0.0"
+        override val version: String = "1.3.0"
 
         object NavigationFragment : Hilt() {
             override val name: String = "hilt-navigation-fragment"
+        }
+
+        object NavigationCompose : Hilt() {
+            override val name: String = "hilt-navigation-compose"
         }
 
         object Work : Hilt() {

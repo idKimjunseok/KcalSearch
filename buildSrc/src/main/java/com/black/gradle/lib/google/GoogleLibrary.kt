@@ -24,7 +24,13 @@ sealed class GoogleLibrary : Library() {
         object HiltAndroidCompiler : Dagger() {
             override val name: String = "hilt-android-compiler"
         }
+
+        object HiltAndroidTesting : Dagger() {
+            override val name: String = "hilt-android-testing"
+        }
+
     }
+
 
     object GoogleServices : GoogleLibrary() {
         override val group: String = "com.google.gms"
@@ -95,7 +101,7 @@ sealed class GoogleLibrary : Library() {
     object KspGradlePlugin : GoogleLibrary() {
         override val group: String = "com.google.devtools.ksp"
         override val name: String = "symbol-processing-gradle-plugin"
-        override val version: String = "2.1.20-1.0.28"
+        override val version: String = "2.3.8"
     }
 
     object Recaptcha : GoogleLibrary() {

@@ -32,4 +32,8 @@ sealed class KotlinLibrary : Library() {
     object Test : KotlinLibrary() {
         override val name: String = "kotlin-test"
     }
+
+    object MetadataJvm : KotlinLibrary() {
+        override val name: String = "kotlin-metadata-jvm"
+    }
 }

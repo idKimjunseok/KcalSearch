@@ -1,0 +1,20 @@
+package com.black.kcalsearch.data.di
+
+import com.black.kcalsearch.data.repository.NutritionRepositoryImpl
+import com.black.kcalsearch.domain.repository.NutritionRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindNutritionRepository(
+        nutritionRepositoryImpl: NutritionRepositoryImpl
+    ): NutritionRepository
+}

@@ -13,7 +13,7 @@ plugins {
     kotlin("android")
     id("com.android.library")
     id("com.google.dagger.hilt.android")
-    kotlin("kapt")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -54,18 +54,6 @@ android {
         }
     }
 
-    kapt {
-        correctErrorTypes = true
-
-        javacOptions {
-            option(name = "-Xmaxerrs", value = "1000")
-        }
-
-        arguments {
-            arg(name = "dagger.experimentalDaggerErrorMessages", values = arrayOf("enabled"))
-        }
-    }
-
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -78,7 +66,7 @@ dependencies {
 
     implementation(GoogleLibrary.Dagger.HiltAndroid.notation)
 
-    kapt(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
+    ksp(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
 
     testImplementation(JUnitLibrary.JUnit.notation)
     testImplementation(KotlinLibrary.Test.notation)
