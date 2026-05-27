@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.black.kcalsearch.ui.screen.BakingScreen
+import com.black.kcalsearch.ui.screen.KcalApp
 import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -22,7 +23,7 @@ class MainActivity: ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    BakingScreen()
+                    KcalApp()
                 }
             }
         }

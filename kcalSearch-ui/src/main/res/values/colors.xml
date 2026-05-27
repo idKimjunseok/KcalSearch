@@ -7,4 +7,31 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 앱 브랜드 컬러 -->
+    <color name="brand_green">#1D9E75</color>
+    <color name="brand_green_dark">#0F6E56</color>
+    <color name="brand_green_light">#E1F5EE</color>
+
+    <!-- 네비게이션 아이콘 -->
+    <color name="nav_icon">#AAAAAA</color>
+    <color name="nav_icon_active">#1D9E75</color>
+
+    <!-- 배경 -->
+    <color name="bg_page">#F7F7F5</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_surface">#F0EEE8</color>
+
+    <!-- 텍스트 -->
+    <color name="text_primary">#1A1A1A</color>
+    <color name="text_secondary">#6B6B6B</color>
+    <color name="text_tertiary">#AAAAAA</color>
+
+    <!-- 영양소 -->
+    <color name="nutrient_protein">#378ADD</color>
+    <color name="nutrient_carbs">#EF9F27</color>
+    <color name="nutrient_fat">#D85A30</color>
+
+    <!-- 구분선 -->
+    <color name="divider">#EBEBEB</color>
 </resources>

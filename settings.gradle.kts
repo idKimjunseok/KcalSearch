@@ -33,6 +33,7 @@ includeProject(childName = "retrofit")
 includeProject(childName = "api-call-adapter")
 
 includeProject(childName = "camera")
+includeProject(childName = "kcalSearch-database")
 includeProject(childName = "kcalSearch-data")
 includeProject(childName = "kcalSearch-domain")
 includeProject(childName = "kcalSearch-ui")

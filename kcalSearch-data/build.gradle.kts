@@ -62,6 +62,7 @@ dependencies {
     implementation(project(":retrofit"))
     implementation(project(":api-call-adapter"))
     implementation(project(":kcalSearch-domain"))
+    implementation(project(":kcalSearch-database"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
