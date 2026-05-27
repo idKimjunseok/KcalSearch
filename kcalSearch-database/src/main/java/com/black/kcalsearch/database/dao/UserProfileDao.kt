@@ -16,10 +16,10 @@ interface UserProfileDao {
      * id = 1 고정이므로 REPLACE 전략으로 항상 단일 row 유지.
      */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(profile: UserProfileEntity)
+    suspend fun upsert(profile: UserProfileEntity): Long
 
     @Update
-    suspend fun update(profile: UserProfileEntity)
+    suspend fun update(profile: UserProfileEntity): Int
 
     /** 유저 프로필 실시간 관찰 (최초 가입 전엔 null) */
     @Query("SELECT * FROM user_profile WHERE id = 1 LIMIT 1")

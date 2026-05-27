@@ -18,13 +18,13 @@ interface FoodRecordDao {
     suspend fun insert(record: FoodRecordEntity): Long
 
     @Update
-    suspend fun update(record: FoodRecordEntity)
+    suspend fun update(record: FoodRecordEntity): Int
 
     @Delete
-    suspend fun delete(record: FoodRecordEntity)
+    suspend fun delete(record: FoodRecordEntity): Int
 
     @Query("DELETE FROM food_record WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    suspend fun deleteById(id: Long): Int
 
     // ── 날짜별 조회 ──────────────────────────────────────────────────────────
 

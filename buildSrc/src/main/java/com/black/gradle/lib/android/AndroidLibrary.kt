@@ -263,7 +263,7 @@ sealed class AndroidLibrary : Library() {
 
     sealed class Room : AndroidLibrary() {
         override val group: String = "androidx.room"
-        override val version: String = "2.5.2"
+        override val version: String = "2.8.4"
 
         object RoomCompiler : Room() {
             override val name: String = "room-compiler"
