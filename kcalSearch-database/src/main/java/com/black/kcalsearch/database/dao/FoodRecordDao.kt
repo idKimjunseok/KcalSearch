@@ -1,0 +1,73 @@
+package com.black.kcalsearch.database.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import com.black.kcalsearch.database.entity.FoodRecordEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface FoodRecordDao {
+
+    // ── 삽입 / 수정 / 삭제 ────────────────────────────────────────────────────
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(record: FoodRecordEntity): Long
+
+    @Update
+    suspend fun update(record: FoodRecordEntity)
+
+    @Delete
+    suspend fun delete(record: FoodRecordEntity)
+
+    @Query("DELETE FROM food_record WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    // ── 날짜별 조회 ──────────────────────────────────────────────────────────
+
+    /** 특정 날짜(년/월/일)의 모든 식단 기록 — Flow로 실시간 관찰 */
+    @Query(
+        """
+        SELECT * FROM food_record
+        WHERE year = :year AND month = :month AND day = :day
+        ORDER BY meal_type ASC
+        """
+    )
+    fun getRecordsByDate(year: Int, month: Int, day: Int): Flow<List<FoodRecordEntity>>
+
+    /** 특정 월의 모든 식단 기록 */
+    @Query(
+        """
+        SELECT * FROM food_record
+        WHERE year = :year AND month = :month
+        ORDER BY day ASC, meal_type ASC
+        """
+    )
+    fun getRecordsByMonth(year: Int, month: Int): Flow<List<FoodRecordEntity>>
+
+    /** 특정 날짜의 총 칼로리 합계 */
+    @Query(
+        """
+        SELECT COALESCE(SUM(calories), 0) FROM food_record
+        WHERE year = :year AND month = :month AND day = :day
+        """
+    )
+    fun getTotalCaloriesByDate(year: Int, month: Int, day: Int): Flow<Int>
+
+    /** 특정 날짜의 영양소 합계 (지방/탄수화물/단백질) */
+    @Query(
+        """
+        SELECT * FROM food_record
+        WHERE year = :year AND month = :month AND day = :day
+        """
+    )
+    fun getNutrientsByDate(year: Int, month: Int, day: Int): Flow<List<FoodRecordEntity>>
+
+    // ── 전체 조회 ─────────────────────────────────────────────────────────────
+
+    @Query("SELECT * FROM food_record ORDER BY year DESC, month DESC, day DESC")
+    fun getAllRecords(): Flow<List<FoodRecordEntity>>
+}

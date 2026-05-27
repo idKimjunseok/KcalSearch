@@ -1,0 +1,1 @@
+-keep class com.black.kcalsearch.database.entity.** { *; }
