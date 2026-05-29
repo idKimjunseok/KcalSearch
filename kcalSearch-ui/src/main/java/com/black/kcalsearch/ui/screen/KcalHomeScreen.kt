@@ -1,9 +1,5 @@
 package com.black.kcalsearch.ui.screen
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -27,8 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -54,7 +48,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,10 +62,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.black.camera.isCameraPermissionGranted
 import com.black.kcalsearch.ui.R
-import com.black.kcalsearch.ui.camera.CameraView
-import coil.compose.AsyncImage
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 
@@ -327,107 +317,9 @@ fun HomeScreen(navController: NavController) {
     }
 }
 
-@Composable
-fun RecordScreen() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("기록 화면", fontSize = 20.sp, color = TextSecondary)
-    }
-}
+// RecordScreen → RecordScreen.kt 로 분리
 
-@Composable
-fun MeasureScreen() {
-    var capturedImageUri by remember { mutableStateOf<Uri?>(null) }
-    var showCamera by remember { mutableStateOf(false) }
-    val context = LocalContext.current
-
-    val galleryLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-        onResult = { uri -> capturedImageUri = uri }
-    )
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-        onResult = { isGranted ->
-            if (isGranted) {
-                showCamera = true
-            }
-        }
-    )
-
-    if (showCamera) {
-        CameraView(onImageCaptured = { uri ->
-            capturedImageUri = uri
-            showCamera = false
-        })
-        return
-    }
-
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        if (capturedImageUri != null) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                AsyncImage(
-                    model = capturedImageUri,
-                    contentDescription = "선택된 이미지",
-                    modifier = Modifier
-                        .size(300.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                )
-                Spacer(Modifier.height(24.dp))
-                Button(
-                    onClick = { /* 분석 로직 실행 */ },
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentGreen)
-                ) {
-                    Text("이미지 분석하기", color = Color.White)
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "다시 선택하기",
-                    color = TextSecondary,
-                    modifier = Modifier.clickable { capturedImageUri = null }
-                )
-            }
-        } else {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_nav_measure),
-                    contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                    tint = TextSecondary
-                )
-                Spacer(Modifier.height(16.dp))
-                Text("식단을 분석할 방법을 선택하세요", color = TextPrimary, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(32.dp))
-
-                Button(
-                    onClick = {
-                        if (context.isCameraPermissionGranted()) {
-                            showCamera = true
-                        } else {
-                            permissionLauncher.launch(android.Manifest.permission.CAMERA)
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(0.7f),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
-                ) {
-                    Text("카메라로 촬영")
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                Button(
-                    onClick = {
-                        galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    modifier = Modifier.fillMaxWidth(0.7f),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
-                ) {
-                    Text("갤러리에서 선택", color = TextPrimary)
-                }
-            }
-        }
-    }
-}
+// MeasureScreen → MeasureScreen.kt 로 분리 (BakingViewModel 연동 포함)
 
 @Composable
 fun StatsScreen() {

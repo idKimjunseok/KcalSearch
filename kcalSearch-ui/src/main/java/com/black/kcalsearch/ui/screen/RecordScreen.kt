@@ -1,0 +1,365 @@
+package com.black.kcalsearch.ui.screen
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.black.kcalsearch.domain.model.FoodRecord
+import com.black.kcalsearch.domain.model.MealType
+import com.black.kcalsearch.ui.viewmodel.MealSection
+import com.black.kcalsearch.ui.viewmodel.RecordViewModel
+import kotlin.math.roundToInt
+
+// ─── Design tokens ────────────────────────────────────────────────────────────
+
+private val RcBgGray        = Color(0xFFF5F5F5)
+private val RcCardWhite     = Color.White
+private val RcAccentGreen   = Color(0xFF1D9E75)
+private val RcTextPrimary   = Color(0xFF1A1A1A)
+private val RcTextSecondary = Color(0xFF9E9E9E)
+private val RcDivider       = Color(0xFFEBEBEB)
+private val RcTrackGray     = Color(0xFFEEEEEE)
+private val RcProteinBlue   = Color(0xFF378ADD)
+private val RcCarbsOrange   = Color(0xFFEF9F27)
+private val RcFatRed        = Color(0xFFD85A30)
+
+private val MealType.icon get() = when (this) {
+    MealType.BREAKFAST -> "🌅"
+    MealType.LUNCH     -> "☀️"
+    MealType.DINNER    -> "🌙"
+    MealType.SNACK     -> "🍌"
+}
+
+// ─── Screen ───────────────────────────────────────────────────────────────────
+
+@Composable
+fun RecordScreen(viewModel: RecordViewModel = hiltViewModel()) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(RcBgGray)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 20.dp),
+    ) {
+        // ── 날짜 헤더 ─────────────────────────────────────────────────────────
+        DateHeader(label = uiState.todayLabel)
+        Spacer(Modifier.height(16.dp))
+
+        // ── 식사별 카드 ───────────────────────────────────────────────────────
+        uiState.meals.forEach { section ->
+            MealCard(section = section)
+            Spacer(Modifier.height(12.dp))
+        }
+
+        // ── 총 섭취 요약 ──────────────────────────────────────────────────────
+        SummaryCard(
+            totalCalories = uiState.grandTotalCalories,
+            totalCarbs    = uiState.grandTotalCarbs,
+            totalFat      = uiState.grandTotalFat,
+            totalProtein  = uiState.grandTotalProtein,
+        )
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+// ─── 날짜 헤더 ────────────────────────────────────────────────────────────────
+
+@Composable
+private fun DateHeader(label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text       = "오늘",
+            fontSize   = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color      = RcTextPrimary,
+        )
+        if (label.isNotEmpty()) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text     = "· $label",
+                fontSize = 15.sp,
+                color    = RcTextSecondary,
+            )
+        }
+    }
+}
+
+// ─── 식사 카드 ────────────────────────────────────────────────────────────────
+
+@Composable
+private fun MealCard(section: MealSection) {
+    Card(
+        modifier  = Modifier.fillMaxWidth(),
+        shape     = RoundedCornerShape(20.dp),
+        colors    = CardDefaults.cardColors(containerColor = RcCardWhite),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+
+            // ── 식사 헤더 ─────────────────────────────────────────────────────
+            Row(
+                modifier              = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment     = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(section.mealType.icon, fontSize = 18.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text       = section.mealType.displayName,
+                        fontSize   = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color      = RcTextPrimary,
+                    )
+                }
+                if (section.totalCalories > 0) {
+                    Text(
+                        text       = "${section.totalCalories} kcal",
+                        fontSize   = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color      = RcAccentGreen,
+                    )
+                }
+            }
+
+            // ── 음식 목록 or 빈 상태 ──────────────────────────────────────────
+            if (section.items.isEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text     = "아직 기록이 없어요",
+                    fontSize = 13.sp,
+                    color    = RcTextSecondary,
+                )
+            } else {
+                Spacer(Modifier.height(12.dp))
+                section.items.forEachIndexed { idx, record ->
+                    FoodRecordRow(record)
+                    if (idx < section.items.lastIndex) {
+                        HorizontalDivider(
+                            modifier  = Modifier.padding(vertical = 8.dp),
+                            color     = RcDivider,
+                            thickness = 0.5.dp,
+                        )
+                    }
+                }
+
+                // ── 식사 영양소 합계 ───────────────────────────────────────────
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color = RcDivider, thickness = 1.dp)
+                Spacer(Modifier.height(10.dp))
+                NutrientSummaryRow(
+                    carbs   = section.totalCarbs,
+                    fat     = section.totalFat,
+                    protein = section.totalProtein,
+                )
+            }
+        }
+    }
+}
+
+// ─── 음식 기록 행 ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun FoodRecordRow(record: FoodRecord) {
+    Row(
+        modifier          = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text       = record.foodName,
+                fontSize   = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color      = RcTextPrimary,
+            )
+            Spacer(Modifier.height(3.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NutrientBadge(label = "탄수화물", value = record.carbohydrate, color = RcCarbsOrange)
+                NutrientBadge(label = "단백질",   value = record.protein,      color = RcProteinBlue)
+                NutrientBadge(label = "지방",     value = record.fat,          color = RcFatRed)
+            }
+        }
+        Text(
+            text     = "${record.calories} kcal",
+            fontSize = 13.sp,
+            color    = RcTextSecondary,
+        )
+    }
+}
+
+// ─── 영양소 뱃지 (탄·단·지 작은 라벨) ──────────────────────────────────────
+
+@Composable
+private fun NutrientBadge(label: String, value: Float, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Spacer(Modifier.width(3.dp))
+        Text(
+            text     = "$label ${value.roundToInt()}g",
+            fontSize = 11.sp,
+            color    = RcTextSecondary,
+        )
+    }
+}
+
+// ─── 식사 영양소 합계 행 ─────────────────────────────────────────────────────
+
+@Composable
+private fun NutrientSummaryRow(carbs: Float, fat: Float, protein: Float) {
+    Row(
+        modifier              = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        NutrientSummaryItem("탄수화물", carbs,   RcCarbsOrange,  modifier = Modifier.weight(1f))
+        NutrientSummaryItem("단백질",   protein, RcProteinBlue,  modifier = Modifier.weight(1f))
+        NutrientSummaryItem("지방",     fat,     RcFatRed,       modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun NutrientSummaryItem(label: String, value: Float, color: Color, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, fontSize = 11.sp, color = RcTextSecondary)
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text       = "${value.roundToInt()}g",
+            fontSize   = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color      = color,
+        )
+    }
+}
+
+// ─── 총 섭취 요약 카드 ────────────────────────────────────────────────────────
+
+@Composable
+private fun SummaryCard(
+    totalCalories: Int,
+    totalCarbs:    Float,
+    totalFat:      Float,
+    totalProtein:  Float,
+) {
+    val maxG = maxOf(totalCarbs, totalFat, totalProtein).coerceAtLeast(1f)
+
+    Card(
+        modifier  = Modifier.fillMaxWidth(),
+        shape     = RoundedCornerShape(20.dp),
+        colors    = CardDefaults.cardColors(containerColor = RcCardWhite),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+
+            // ── 헤더 ──────────────────────────────────────────────────────────
+            Text(
+                text       = "오늘 총 섭취",
+                fontSize   = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color      = RcTextPrimary,
+            )
+            Spacer(Modifier.height(12.dp))
+
+            // ── 총 칼로리 ─────────────────────────────────────────────────────
+            Row(
+                modifier              = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment     = Alignment.Bottom,
+            ) {
+                Text(
+                    text       = "$totalCalories",
+                    fontSize   = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color      = RcAccentGreen,
+                )
+                Text(
+                    text     = "kcal",
+                    fontSize = 15.sp,
+                    color    = RcTextSecondary,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            HorizontalDivider(color = RcDivider, thickness = 0.5.dp)
+            Spacer(Modifier.height(16.dp))
+
+            // ── 영양소 프로그레스 바 ───────────────────────────────────────────
+            Text(
+                text       = "영양소 섭취",
+                fontSize   = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color      = RcTextSecondary,
+            )
+            Spacer(Modifier.height(12.dp))
+
+            SummaryMacroRow("단백질",   totalProtein, maxG, RcProteinBlue)
+            Spacer(Modifier.height(10.dp))
+            SummaryMacroRow("탄수화물", totalCarbs,   maxG, RcCarbsOrange)
+            Spacer(Modifier.height(10.dp))
+            SummaryMacroRow("지방",     totalFat,     maxG, RcFatRed)
+        }
+    }
+}
+
+// ─── 요약 영양소 막대 행 ──────────────────────────────────────────────────────
+
+@Composable
+private fun SummaryMacroRow(label: String, valueG: Float, maxG: Float, color: Color) {
+    val progress = (valueG / maxG).coerceIn(0f, 1f)
+    Row(
+        modifier          = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(8.dp))
+        Text(label, fontSize = 13.sp, color = RcTextPrimary, modifier = Modifier.width(56.dp))
+        Spacer(Modifier.width(8.dp))
+        Canvas(modifier = Modifier.weight(1f).height(8.dp)) {
+            val r = size.height / 2
+            drawRoundRect(color = RcTrackGray, size = size, cornerRadius = CornerRadius(r))
+            if (progress > 0f) drawRoundRect(
+                color        = color,
+                size         = Size(size.width * progress, size.height),
+                cornerRadius = CornerRadius(r),
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Text("${valueG.roundToInt()}g", fontSize = 13.sp, color = RcTextSecondary)
+    }
+}

@@ -6,5 +6,5 @@ data class ConsensusDetailsDto(
     val geminiCalories: Double?,
     val claudeCalories: Double?,
     val differencePercent: Double?,
-    val resolutionStrategy: String
+    val resolutionStrategy: String?,
 )

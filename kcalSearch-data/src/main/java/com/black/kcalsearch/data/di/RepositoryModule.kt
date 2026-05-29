@@ -1,6 +1,8 @@
 package com.black.kcalsearch.data.di
 
+import com.black.kcalsearch.data.repository.FoodRecordRepositoryImpl
 import com.black.kcalsearch.data.repository.NutritionRepositoryImpl
+import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.NutritionRepository
 import dagger.Binds
 import dagger.Module
@@ -15,6 +17,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindNutritionRepository(
-        nutritionRepositoryImpl: NutritionRepositoryImpl
+        impl: NutritionRepositoryImpl,
     ): NutritionRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFoodRecordRepository(
+        impl: FoodRecordRepositoryImpl,
+    ): FoodRecordRepository
 }

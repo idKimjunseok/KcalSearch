@@ -3,52 +3,44 @@ package com.black.kcalsearch.data.mapper
 import com.black.kcalsearch.data.model.CalorieResultDto
 import com.black.kcalsearch.data.model.ConsensusDetailsDto
 import com.black.kcalsearch.data.model.DetectedFoodItemDto
-import com.black.kcalsearch.data.model.NutritionEstimateDto
+import com.black.kcalsearch.data.model.MacrosDto
 import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.model.ConsensusDetails
 import com.black.kcalsearch.domain.model.DetectedFoodItem
-import com.black.kcalsearch.domain.model.NutritionEstimate
+import com.black.kcalsearch.domain.model.Macros
 
-fun NutritionEstimateDto.toDomain(): NutritionEstimate {
-    return NutritionEstimate(
-        name = name,
-        amountG = amountG,
-        note = note
-    )
-}
+fun MacrosDto.toDomain(): Macros = Macros(
+    carbohydrateG = carbohydrateG ?: 0f,
+    proteinG      = proteinG      ?: 0f,
+    fatG          = fatG          ?: 0f,
+)
 
-fun DetectedFoodItemDto.toDomain(): DetectedFoodItem {
-    return DetectedFoodItem(
-        foodName = foodName,
-        confidence = confidence,
-        portionDescription = portionDescription,
-        caloriesKcal = caloriesKcal,
-        macros = macros.map { it.toDomain() }
-    )
-}
+fun DetectedFoodItemDto.toDomain(): DetectedFoodItem = DetectedFoodItem(
+    foodName           = foodName.orEmpty(),
+    confidence         = confidence         ?: 0f,
+    portionDescription = portionDescription.orEmpty(),
+    caloriesKcal       = caloriesKcal       ?: 0f,
+    macros             = macros?.toDomain() ?: Macros(0f, 0f, 0f),
+)
 
-fun ConsensusDetailsDto.toDomain(): ConsensusDetails {
-    return ConsensusDetails(
-        geminiFoodName = geminiFoodName,
-        claudeFoodName = claudeFoodName,
-        geminiCalories = geminiCalories,
-        claudeCalories = claudeCalories,
-        differencePercent = differencePercent,
-        resolutionStrategy = resolutionStrategy
-    )
-}
+fun ConsensusDetailsDto.toDomain(): ConsensusDetails = ConsensusDetails(
+    geminiFoodName     = geminiFoodName.orEmpty(),
+    claudeFoodName     = claudeFoodName.orEmpty(),
+    geminiCalories     = geminiCalories     ?: 0.0,
+    claudeCalories     = claudeCalories     ?: 0.0,
+    differencePercent  = differencePercent  ?: 0.0,
+    resolutionStrategy = resolutionStrategy.orEmpty(),
+)
 
-fun CalorieResultDto.toDomain(): CalorieResult {
-    return CalorieResult(
-        requestId = requestId,
-        analyzedAt = analyzedAt,
-        imageReceived = imageReceived,
-        imageSizeBytes = imageSizeBytes,
-        message = message,
-        consensusInfo = consensusInfo?.toDomain(),
-        consensusItems = consensusItems.map { it.toDomain() },
-        items = items.map { it.toDomain() },
-        totalCaloriesKcal = totalCaloriesKcal,
-        disclaimer = disclaimer
-    )
-}
+fun CalorieResultDto.toDomain(): CalorieResult = CalorieResult(
+    requestId         = requestId.orEmpty(),
+    analyzedAt        = analyzedAt.orEmpty(),
+    imageReceived     = imageReceived     ?: false,
+    imageSizeBytes    = imageSizeBytes,
+    message           = message.orEmpty(),
+    consensusInfo     = consensusInfo?.toDomain(),
+    consensusItems    = consensusItems.orEmpty().map { it.toDomain() },
+    items             = items.orEmpty().map { it.toDomain() },
+    totalCaloriesKcal = totalCaloriesKcal ?: 0.0,
+    disclaimer        = disclaimer.orEmpty(),
+)
