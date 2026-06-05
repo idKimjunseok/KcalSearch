@@ -92,7 +92,8 @@ private object Route {
     const val RECORD = "Record"
     const val MEASURE = "Measure"
     const val STATS = "Stats"
-    const val MORE = "More"
+    const val MORE    = "More"
+    const val MY_INFO = "MyInfo"
 }
 
 // UI 모델은 HomeViewModel.kt 로 이동 (HomeUiState, MacroNutrient, DietItem, WeekDay, DayStatus)
@@ -140,7 +141,15 @@ fun KcalApp() {
             }
             composable(Route.MEASURE) { MeasureScreen() }
             composable(Route.STATS) { StatsScreen() }
-            composable(Route.MORE) { MoreScreen() }
+            composable(Route.MORE) {
+                MoreScreen(
+                    onNavigateToMyInfo = { navController.navigate(Route.MY_INFO) },
+                    onNavigateToFeedback = { /* 추후 개발 */ },
+                )
+            }
+            composable(Route.MY_INFO) {
+                MyInfoScreen(onNavigateBack = { navController.popBackStack() })
+            }
         }
     }
 }
@@ -316,12 +325,7 @@ fun HomeScreen(
 
 // StatsScreen → StatsScreen.kt 로 분리
 
-@Composable
-fun MoreScreen() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("더보기 화면", fontSize = 20.sp, color = TextSecondary)
-    }
-}
+// MoreScreen → MoreScreen.kt 로 분리
 
 // ─── Home: CalorieSummaryCard ─────────────────────────────────────────────────
 

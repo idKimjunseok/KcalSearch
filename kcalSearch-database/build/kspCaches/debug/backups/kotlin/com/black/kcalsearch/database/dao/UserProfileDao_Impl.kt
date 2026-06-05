@@ -12,6 +12,7 @@ import com.black.kcalsearch.database.entity.Gender
 import com.black.kcalsearch.database.entity.SnsType
 import com.black.kcalsearch.database.entity.UserProfileEntity
 import javax.`annotation`.processing.Generated
+import kotlin.Float
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
@@ -35,7 +36,7 @@ public class UserProfileDao_Impl(
   init {
     this.__db = __db
     this.__insertAdapterOfUserProfileEntity = object : EntityInsertAdapter<UserProfileEntity>() {
-      protected override fun createQuery(): String = "INSERT OR REPLACE INTO `user_profile` (`id`,`nickname`,`sns_type`,`age`,`gender`) VALUES (?,?,?,?,?)"
+      protected override fun createQuery(): String = "INSERT OR REPLACE INTO `user_profile` (`id`,`nickname`,`sns_type`,`age`,`gender`,`height_cm`,`weight_kg`) VALUES (?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: UserProfileEntity) {
         statement.bindLong(1, entity.id)
@@ -45,10 +46,22 @@ public class UserProfileDao_Impl(
         statement.bindLong(4, entity.age.toLong())
         val _tmp_1: String = __converters.genderToString(entity.gender)
         statement.bindText(5, _tmp_1)
+        val _tmpHeightCm: Float? = entity.heightCm
+        if (_tmpHeightCm == null) {
+          statement.bindNull(6)
+        } else {
+          statement.bindDouble(6, _tmpHeightCm.toDouble())
+        }
+        val _tmpWeightKg: Float? = entity.weightKg
+        if (_tmpWeightKg == null) {
+          statement.bindNull(7)
+        } else {
+          statement.bindDouble(7, _tmpWeightKg.toDouble())
+        }
       }
     }
     this.__updateAdapterOfUserProfileEntity = object : EntityDeleteOrUpdateAdapter<UserProfileEntity>() {
-      protected override fun createQuery(): String = "UPDATE OR ABORT `user_profile` SET `id` = ?,`nickname` = ?,`sns_type` = ?,`age` = ?,`gender` = ? WHERE `id` = ?"
+      protected override fun createQuery(): String = "UPDATE OR ABORT `user_profile` SET `id` = ?,`nickname` = ?,`sns_type` = ?,`age` = ?,`gender` = ?,`height_cm` = ?,`weight_kg` = ? WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: UserProfileEntity) {
         statement.bindLong(1, entity.id)
@@ -58,7 +71,19 @@ public class UserProfileDao_Impl(
         statement.bindLong(4, entity.age.toLong())
         val _tmp_1: String = __converters.genderToString(entity.gender)
         statement.bindText(5, _tmp_1)
-        statement.bindLong(6, entity.id)
+        val _tmpHeightCm: Float? = entity.heightCm
+        if (_tmpHeightCm == null) {
+          statement.bindNull(6)
+        } else {
+          statement.bindDouble(6, _tmpHeightCm.toDouble())
+        }
+        val _tmpWeightKg: Float? = entity.weightKg
+        if (_tmpWeightKg == null) {
+          statement.bindNull(7)
+        } else {
+          statement.bindDouble(7, _tmpWeightKg.toDouble())
+        }
+        statement.bindLong(8, entity.id)
       }
     }
   }
@@ -84,6 +109,8 @@ public class UserProfileDao_Impl(
         val _columnIndexOfSnsType: Int = getColumnIndexOrThrow(_stmt, "sns_type")
         val _columnIndexOfAge: Int = getColumnIndexOrThrow(_stmt, "age")
         val _columnIndexOfGender: Int = getColumnIndexOrThrow(_stmt, "gender")
+        val _columnIndexOfHeightCm: Int = getColumnIndexOrThrow(_stmt, "height_cm")
+        val _columnIndexOfWeightKg: Int = getColumnIndexOrThrow(_stmt, "weight_kg")
         val _result: UserProfileEntity?
         if (_stmt.step()) {
           val _tmpId: Long
@@ -100,7 +127,19 @@ public class UserProfileDao_Impl(
           val _tmp_1: String
           _tmp_1 = _stmt.getText(_columnIndexOfGender)
           _tmpGender = __converters.stringToGender(_tmp_1)
-          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender)
+          val _tmpHeightCm: Float?
+          if (_stmt.isNull(_columnIndexOfHeightCm)) {
+            _tmpHeightCm = null
+          } else {
+            _tmpHeightCm = _stmt.getDouble(_columnIndexOfHeightCm).toFloat()
+          }
+          val _tmpWeightKg: Float?
+          if (_stmt.isNull(_columnIndexOfWeightKg)) {
+            _tmpWeightKg = null
+          } else {
+            _tmpWeightKg = _stmt.getDouble(_columnIndexOfWeightKg).toFloat()
+          }
+          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender,_tmpHeightCm,_tmpWeightKg)
         } else {
           _result = null
         }
@@ -121,6 +160,8 @@ public class UserProfileDao_Impl(
         val _columnIndexOfSnsType: Int = getColumnIndexOrThrow(_stmt, "sns_type")
         val _columnIndexOfAge: Int = getColumnIndexOrThrow(_stmt, "age")
         val _columnIndexOfGender: Int = getColumnIndexOrThrow(_stmt, "gender")
+        val _columnIndexOfHeightCm: Int = getColumnIndexOrThrow(_stmt, "height_cm")
+        val _columnIndexOfWeightKg: Int = getColumnIndexOrThrow(_stmt, "weight_kg")
         val _result: UserProfileEntity?
         if (_stmt.step()) {
           val _tmpId: Long
@@ -137,7 +178,19 @@ public class UserProfileDao_Impl(
           val _tmp_1: String
           _tmp_1 = _stmt.getText(_columnIndexOfGender)
           _tmpGender = __converters.stringToGender(_tmp_1)
-          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender)
+          val _tmpHeightCm: Float?
+          if (_stmt.isNull(_columnIndexOfHeightCm)) {
+            _tmpHeightCm = null
+          } else {
+            _tmpHeightCm = _stmt.getDouble(_columnIndexOfHeightCm).toFloat()
+          }
+          val _tmpWeightKg: Float?
+          if (_stmt.isNull(_columnIndexOfWeightKg)) {
+            _tmpWeightKg = null
+          } else {
+            _tmpWeightKg = _stmt.getDouble(_columnIndexOfWeightKg).toFloat()
+          }
+          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender,_tmpHeightCm,_tmpWeightKg)
         } else {
           _result = null
         }

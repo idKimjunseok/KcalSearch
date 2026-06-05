@@ -2,8 +2,10 @@ package com.black.kcalsearch.data.di
 
 import com.black.kcalsearch.data.repository.FoodRecordRepositoryImpl
 import com.black.kcalsearch.data.repository.NutritionRepositoryImpl
+import com.black.kcalsearch.data.repository.UserProfileRepositoryImpl
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.NutritionRepository
+import com.black.kcalsearch.domain.repository.UserProfileRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,4 +27,10 @@ abstract class RepositoryModule {
     abstract fun bindFoodRecordRepository(
         impl: FoodRecordRepositoryImpl,
     ): FoodRecordRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserProfileRepository(
+        impl: UserProfileRepositoryImpl,
+    ): UserProfileRepository
 }

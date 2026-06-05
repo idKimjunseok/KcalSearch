@@ -14,7 +14,7 @@ import com.black.kcalsearch.database.entity.UserProfileEntity
         FoodRecordEntity::class,
         UserProfileEntity::class,
     ],
-    version = 1,
+    version = 2,  // v2: user_profile에 height_cm, weight_kg 추가
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

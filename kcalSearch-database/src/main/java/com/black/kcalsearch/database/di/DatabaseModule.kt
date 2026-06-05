@@ -2,6 +2,8 @@ package com.black.kcalsearch.database.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.black.kcalsearch.database.KcalDatabase
 import com.black.kcalsearch.database.dao.FoodRecordDao
 import com.black.kcalsearch.database.dao.UserProfileDao
@@ -11,6 +13,13 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+
+private val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN height_cm REAL")
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN weight_kg REAL")
+    }
+}
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -25,7 +34,7 @@ object DatabaseModule {
         KcalDatabase::class.java,
         KcalDatabase.DATABASE_NAME,
     )
-        .fallbackToDestructiveMigration() // 개발 단계: 스키마 변경 시 DB 재생성
+        .addMigrations(MIGRATION_1_2)
         .build()
 
     @Provides

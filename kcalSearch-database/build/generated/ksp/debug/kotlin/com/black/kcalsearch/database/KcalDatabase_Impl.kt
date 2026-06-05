@@ -40,12 +40,12 @@ public class KcalDatabase_Impl : KcalDatabase() {
   }
 
   protected override fun createOpenDelegate(): RoomOpenDelegate {
-    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(1, "0cea40ceec5ad2ce149dc7e03cbf71ae", "df5a08f796104ac78f3b3b9a536620e2") {
+    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(2, "8b168039091db7f80d5f15908dbc34e0", "cc7c39dfeb39811f8ffdc47b547089cd") {
       public override fun createAllTables(connection: SQLiteConnection) {
         connection.execSQL("CREATE TABLE IF NOT EXISTS `food_record` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `meal_type` TEXT NOT NULL, `food_name` TEXT NOT NULL, `calories` INTEGER NOT NULL, `fat` REAL NOT NULL, `carbohydrate` REAL NOT NULL, `protein` REAL NOT NULL, `year` INTEGER NOT NULL, `month` INTEGER NOT NULL, `day` INTEGER NOT NULL, `day_of_week` TEXT NOT NULL)")
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `user_profile` (`id` INTEGER NOT NULL, `nickname` TEXT NOT NULL, `sns_type` TEXT NOT NULL, `age` INTEGER NOT NULL, `gender` TEXT NOT NULL, PRIMARY KEY(`id`))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `user_profile` (`id` INTEGER NOT NULL, `nickname` TEXT NOT NULL, `sns_type` TEXT NOT NULL, `age` INTEGER NOT NULL, `gender` TEXT NOT NULL, `height_cm` REAL, `weight_kg` REAL, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
-        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0cea40ceec5ad2ce149dc7e03cbf71ae')")
+        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8b168039091db7f80d5f15908dbc34e0')")
       }
 
       public override fun dropAllTables(connection: SQLiteConnection) {
@@ -99,6 +99,8 @@ public class KcalDatabase_Impl : KcalDatabase() {
         _columnsUserProfile.put("sns_type", TableInfo.Column("sns_type", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
         _columnsUserProfile.put("age", TableInfo.Column("age", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
         _columnsUserProfile.put("gender", TableInfo.Column("gender", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
+        _columnsUserProfile.put("height_cm", TableInfo.Column("height_cm", "REAL", false, 0, null, TableInfo.CREATED_FROM_ENTITY))
+        _columnsUserProfile.put("weight_kg", TableInfo.Column("weight_kg", "REAL", false, 0, null, TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysUserProfile: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesUserProfile: MutableSet<TableInfo.Index> = mutableSetOf()
         val _infoUserProfile: TableInfo = TableInfo("user_profile", _columnsUserProfile, _foreignKeysUserProfile, _indicesUserProfile)
