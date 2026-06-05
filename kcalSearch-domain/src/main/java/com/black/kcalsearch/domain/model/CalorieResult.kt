@@ -6,9 +6,9 @@ data class CalorieResult(
     val imageReceived: Boolean,
     val imageSizeBytes: Int?,
     val message: String,
-    val consensusInfo: ConsensusDetails?,
-    val consensusItems: List<ConsensusDetails>,  // mapper에서 emptyList() 보장
-    val items: List<DetectedFoodItem>,            // mapper에서 emptyList() 보장
-    val totalCaloriesKcal: Double,
+    val geminiItems: List<DetectedFoodItem>,
+    val claudeItems: List<DetectedFoodItem>,
+    val geminiTotalCaloriesKcal: Double,
+    val claudeTotalCaloriesKcal: Double,
     val disclaimer: String,
 )

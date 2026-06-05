@@ -13,41 +13,47 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed interface SaveState {
-    object Idle    : SaveState
-    object Saving  : SaveState
+    object Idle : SaveState
+
+    object Saving : SaveState
+
     object Success : SaveState
-    data class Error(val message: String) : SaveState
+
+    data class Error(
+        val message: String,
+    ) : SaveState
 }
 
 @HiltViewModel
-class MeasureViewModel @Inject constructor(
-    private val saveFoodRecordUseCase: SaveFoodRecordUseCase,
-) : ViewModel() {
+class MeasureViewModel
+    @Inject
+    constructor(
+        private val saveFoodRecordUseCase: SaveFoodRecordUseCase,
+    ) : ViewModel() {
+        private val _saveState: MutableStateFlow<SaveState> = MutableStateFlow(SaveState.Idle)
+        val saveState: StateFlow<SaveState> = _saveState.asStateFlow()
 
-    private val _saveState: MutableStateFlow<SaveState> = MutableStateFlow(SaveState.Idle)
-    val saveState: StateFlow<SaveState> = _saveState.asStateFlow()
-
-    fun save(
-        items: List<DetectedFoodItem>,
-        mealType: MealType,
-        year: Int,
-        month: Int,
-        day: Int,
-    ) {
-        if (items.isEmpty()) return
-        _saveState.value = SaveState.Saving
-        viewModelScope.launch {
-            runCatching {
-                saveFoodRecordUseCase(items, mealType, year, month, day)
-            }.onSuccess {
-                _saveState.value = SaveState.Success
-            }.onFailure { e ->
-                _saveState.value = SaveState.Error(e.localizedMessage ?: "저장에 실패했습니다.")
+        fun save(
+            items: List<DetectedFoodItem>,
+            mealType: MealType,
+            year: Int,
+            month: Int,
+            day: Int,
+        ) {
+            if (items.isEmpty()) return
+            _saveState.value = SaveState.Saving
+            viewModelScope.launch {
+                runCatching {
+                    saveFoodRecordUseCase(items, mealType, year, month, day)
+                }.onSuccess {
+                    _saveState.value = SaveState.Success
+                }.onFailure { e ->
+                    _saveState.value = SaveState.Error(e.localizedMessage ?: "저장에 실패했습니다.")
+                }
             }
         }
-    }
 
-    fun resetSaveState() {
-        _saveState.value = SaveState.Idle
+        fun resetSaveState() {
+            _saveState.value = SaveState.Idle
+        }
     }
-}

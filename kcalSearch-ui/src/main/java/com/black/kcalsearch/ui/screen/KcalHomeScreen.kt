@@ -3,6 +3,7 @@ package com.black.kcalsearch.ui.screen
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,8 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -31,17 +31,16 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -56,6 +55,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -63,78 +64,38 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.black.kcalsearch.ui.R
+import com.black.kcalsearch.ui.viewmodel.DayStatus
+import com.black.kcalsearch.ui.viewmodel.DietItem
+import com.black.kcalsearch.ui.viewmodel.HomeUiState
+import com.black.kcalsearch.ui.viewmodel.HomeViewModel
+import com.black.kcalsearch.ui.viewmodel.MacroNutrient
+import com.black.kcalsearch.ui.viewmodel.WeekDay
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 
-private val BgGray        = Color(0xFFF5F5F5)
-private val CardWhite     = Color.White
-private val PrimaryBlue   = Color(0xFF4A90D9)
-private val MacroOrange   = Color(0xFFF5A623)
-private val MacroRed      = Color(0xFFE05858)
-private val AccentGreen   = Color(0xFF2BAE7E)
-private val GreenLight    = Color(0xFFE8F8F1)
-private val TextPrimary   = Color(0xFF1A1A1A)
+private val BgGray = Color(0xFFF5F5F5)
+private val CardWhite = Color.White
+private val PrimaryBlue = Color(0xFF4A90D9)
+private val MacroOrange = Color(0xFFF5A623)
+private val MacroRed = Color(0xFFE05858)
+private val AccentGreen = Color(0xFF2BAE7E)
+private val GreenLight = Color(0xFFE8F8F1)
+private val TextPrimary = Color(0xFF1A1A1A)
 private val TextSecondary = Color(0xFF9E9E9E)
-private val TrackGray     = Color(0xFFEEEEEE)
-private val SurfaceGray   = Color(0xFFF0F0F0)
+private val TrackGray = Color(0xFFEEEEEE)
+private val SurfaceGray = Color(0xFFF0F0F0)
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 
 private object Route {
-    const val HOME    = "Home"
-    const val RECORD  = "Record"
+    const val HOME = "Home"
+    const val RECORD = "Record"
     const val MEASURE = "Measure"
-    const val STATS   = "Stats"
-    const val MORE    = "More"
+    const val STATS = "Stats"
+    const val MORE = "More"
 }
 
-// ─── Domain Models ────────────────────────────────────────────────────────────
-
-data class MacroNutrient(
-    val name: String,
-    val current: Float,
-    val goal: Float,
-    val color: Color,
-)
-
-data class DietItem(
-    val emoji: String,
-    val mealTime: String,
-    val name: String,
-    val kcal: Int?,
-    val isAddSlot: Boolean = false,
-)
-
-enum class DayStatus { DONE, TODAY, FUTURE }
-
-data class WeekDay(val label: String, val status: DayStatus)
-
-// ─── UI State ─────────────────────────────────────────────────────────────────
-
-data class HomeUiState(
-    val todayKcal: Int = 1240,
-    val goalKcal: Int = 2000,
-    val macros: List<MacroNutrient> = listOf(
-        MacroNutrient("단백질",  82f,  117f, PrimaryBlue),
-        MacroNutrient("탄수화물", 120f, 368f, MacroOrange),
-        MacroNutrient("지방",    38f,   91f, MacroRed),
-    ),
-    val weekDays: List<WeekDay> = listOf(
-        WeekDay("월", DayStatus.DONE),
-        WeekDay("화", DayStatus.DONE),
-        WeekDay("수", DayStatus.DONE),
-        WeekDay("목", DayStatus.TODAY),
-        WeekDay("금", DayStatus.FUTURE),
-        WeekDay("토", DayStatus.FUTURE),
-        WeekDay("일", DayStatus.FUTURE),
-    ),
-    val dietItems: List<DietItem> = listOf(
-        DietItem("🌅", "아침", "계란 2개, 토스트",   430),
-        DietItem("☀️", "점심", "닭가슴살 샐러드",   546),
-        DietItem("🍌", "간식", "바나나 1개",          89),
-        DietItem("🌙", "저녁", "아직 기록 없음",    null, isAddSlot = true),
-    ),
-)
+// UI 모델은 HomeViewModel.kt 로 이동 (HomeUiState, MacroNutrient, DietItem, WeekDay, DayStatus)
 
 // ─── App Navigation Root ──────────────────────────────────────────────────────
 @Preview
@@ -155,11 +116,31 @@ fun KcalApp() {
             startDestination = Route.HOME,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable(Route.HOME)    { HomeScreen(navController) }
-            composable(Route.RECORD)  { RecordScreen() }
+            composable(Route.HOME) {
+                HomeScreen(
+                    onNavigateToMeasure = {
+                        navController.navigate(Route.MEASURE) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+            composable(Route.RECORD) {
+                RecordScreen(
+                    onNavigateToMeasure = {
+                        navController.navigate(Route.MEASURE) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
             composable(Route.MEASURE) { MeasureScreen() }
-            composable(Route.STATS)   { StatsScreen() }
-            composable(Route.MORE)    { MoreScreen() }
+            composable(Route.STATS) { StatsScreen() }
+            composable(Route.MORE) { MoreScreen() }
         }
     }
 }
@@ -179,16 +160,19 @@ fun KcalApp() {
 // • Scaffold content padding = NavigationBar 높이만 → 회색 여백 없음
 
 @Composable
-fun BottomNavBar(navController: NavController, currentRoute: String?) {
-    val activeColor   = colorResource(R.color.nav_icon_active)
+fun BottomNavBar(
+    navController: NavController,
+    currentRoute: String?,
+) {
+    val activeColor = colorResource(R.color.nav_icon_active)
     val inactiveColor = colorResource(R.color.nav_icon)
-    val isMeasure     = currentRoute == Route.MEASURE
+    val isMeasure = currentRoute == Route.MEASURE
 
     fun navigateTo(route: String) {
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
-            restoreState    = true
+            restoreState = true
         }
     }
 
@@ -200,21 +184,22 @@ fun BottomNavBar(navController: NavController, currentRoute: String?) {
         ) {
             // 왼쪽 2탭: 홈, 기록
             listOf(
-                Triple("홈",   Route.HOME,   R.drawable.ic_nav_home),
+                Triple("홈", Route.HOME, R.drawable.ic_nav_home),
                 Triple("기록", Route.RECORD, R.drawable.ic_nav_record),
             ).forEach { (label, route, iconRes) ->
                 NavigationBarItem(
                     selected = currentRoute == route,
-                    onClick  = { navigateTo(route) },
-                    icon     = { Icon(painterResource(iconRes), contentDescription = label) },
-                    label    = { Text(label, fontSize = 11.sp) },
-                    colors   = NavigationBarItemDefaults.colors(
-                        selectedIconColor   = activeColor,
-                        selectedTextColor   = activeColor,
-                        unselectedIconColor = inactiveColor,
-                        unselectedTextColor = inactiveColor,
-                        indicatorColor      = Color.Transparent,
-                    ),
+                    onClick = { navigateTo(route) },
+                    icon = { Icon(painterResource(iconRes), contentDescription = label) },
+                    label = { Text(label, fontSize = 11.sp) },
+                    colors =
+                        NavigationBarItemDefaults.colors(
+                            selectedIconColor = activeColor,
+                            selectedTextColor = activeColor,
+                            unselectedIconColor = inactiveColor,
+                            unselectedTextColor = inactiveColor,
+                            indicatorColor = Color.Transparent,
+                        ),
                 )
             }
 
@@ -222,33 +207,35 @@ fun BottomNavBar(navController: NavController, currentRoute: String?) {
             // 실제 카메라 아이콘은 FAB overlay가 담당
             NavigationBarItem(
                 selected = isMeasure,
-                onClick  = { navigateTo(Route.MEASURE) },
-                icon     = { Spacer(modifier = Modifier.size(24.dp)) },
-                label    = { Text("측정", fontSize = 11.sp) },
-                colors   = NavigationBarItemDefaults.colors(
-                    selectedTextColor   = activeColor,
-                    unselectedTextColor = inactiveColor,
-                    indicatorColor      = Color.Transparent,
-                ),
+                onClick = { navigateTo(Route.MEASURE) },
+                icon = { Spacer(modifier = Modifier.size(24.dp)) },
+                label = { Text("측정", fontSize = 11.sp) },
+                colors =
+                    NavigationBarItemDefaults.colors(
+                        selectedTextColor = activeColor,
+                        unselectedTextColor = inactiveColor,
+                        indicatorColor = Color.Transparent,
+                    ),
             )
 
             // 오른쪽 2탭: 통계, 더보기
             listOf(
-                Triple("통계",   Route.STATS, R.drawable.ic_nav_stats),
-                Triple("더보기", Route.MORE,  R.drawable.ic_nav_more),
+                Triple("통계", Route.STATS, R.drawable.ic_nav_stats),
+                Triple("더보기", Route.MORE, R.drawable.ic_nav_more),
             ).forEach { (label, route, iconRes) ->
                 NavigationBarItem(
                     selected = currentRoute == route,
-                    onClick  = { navigateTo(route) },
-                    icon     = { Icon(painterResource(iconRes), contentDescription = label) },
-                    label    = { Text(label, fontSize = 11.sp) },
-                    colors   = NavigationBarItemDefaults.colors(
-                        selectedIconColor   = activeColor,
-                        selectedTextColor   = activeColor,
-                        unselectedIconColor = inactiveColor,
-                        unselectedTextColor = inactiveColor,
-                        indicatorColor      = Color.Transparent,
-                    ),
+                    onClick = { navigateTo(route) },
+                    icon = { Icon(painterResource(iconRes), contentDescription = label) },
+                    label = { Text(label, fontSize = 11.sp) },
+                    colors =
+                        NavigationBarItemDefaults.colors(
+                            selectedIconColor = activeColor,
+                            selectedTextColor = activeColor,
+                            unselectedIconColor = inactiveColor,
+                            unselectedTextColor = inactiveColor,
+                            indicatorColor = Color.Transparent,
+                        ),
                 )
             }
         }
@@ -257,21 +244,22 @@ fun BottomNavBar(navController: NavController, currentRoute: String?) {
         // align(TopCenter) + offset(y = -16.dp): FAB 상단이 nav bar 위로 16dp 돌출
         // (FAB 56dp 기준: 16dp 위 / 40dp 아래 → 이미지와 유사한 비율)
         Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = (-16).dp)
-                .size(56.dp)
-                .shadow(elevation = 6.dp, shape = CircleShape)
-                .clip(CircleShape)
-                .background(activeColor)
-                .clickable { navigateTo(Route.MEASURE) },
+            modifier =
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = (-16).dp)
+                    .size(56.dp)
+                    .shadow(elevation = 6.dp, shape = CircleShape)
+                    .clip(CircleShape)
+                    .background(activeColor)
+                    .clickable { navigateTo(Route.MEASURE) },
             contentAlignment = Alignment.Center,
         ) {
             // ic_nav_measure는 자체 색상(흰 카메라 + 초록 렌즈) 보유 → tint 미적용
             Image(
-                painter            = painterResource(R.drawable.ic_nav_measure),
+                painter = painterResource(R.drawable.ic_nav_measure),
                 contentDescription = "측정",
-                modifier           = Modifier.size(28.dp),
+                modifier = Modifier.size(28.dp),
             )
         }
     }
@@ -280,20 +268,24 @@ fun BottomNavBar(navController: NavController, currentRoute: String?) {
 // ─── Screens ──────────────────────────────────────────────────────────────────
 
 @Composable
-fun HomeScreen(navController: NavController) {
-    val uiState by remember { mutableStateOf(HomeUiState()) }
+fun HomeScreen(
+    viewModel: HomeViewModel = hiltViewModel(),
+    onNavigateToMeasure: () -> Unit = {},
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BgGray)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(BgGray)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
     ) {
         Spacer(Modifier.height(20.dp))
 
         Text(
-            text = "오늘 · 5월 22일 목요일",
+            text = uiState.dateLabel,
             color = TextSecondary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
@@ -310,7 +302,8 @@ fun HomeScreen(navController: NavController) {
         Spacer(Modifier.height(16.dp))
         WeeklyDietCard(
             uiState = uiState,
-            onAddClick = { navController.navigate(Route.RECORD) },
+            onDaySelected = { viewModel.selectDate(it) },
+            onAddClick = onNavigateToMeasure,
         )
 
         Spacer(Modifier.height(28.dp))
@@ -321,12 +314,7 @@ fun HomeScreen(navController: NavController) {
 
 // MeasureScreen → MeasureScreen.kt 로 분리 (BakingViewModel 연동 포함)
 
-@Composable
-fun StatsScreen() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("통계 화면", fontSize = 20.sp, color = TextSecondary)
-    }
-}
+// StatsScreen → StatsScreen.kt 로 분리
 
 @Composable
 fun MoreScreen() {
@@ -344,9 +332,10 @@ fun CalorieSummaryCard(uiState: HomeUiState) {
 
     HomeCard {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DonutChart(
@@ -432,10 +421,11 @@ private fun MacroRow(macro: MacroNutrient) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(macro.color),
+            modifier =
+                Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(macro.color),
         )
         Spacer(Modifier.width(8.dp))
         Text(
@@ -452,9 +442,10 @@ private fun MacroRow(macro: MacroNutrient) {
         )
         Spacer(Modifier.width(10.dp))
         Text(
-            text = buildString {
-                append("${macro.current.toInt()} /\n${macro.goal.toInt()}g")
-            },
+            text =
+                buildString {
+                    append("${macro.current.toInt()} /\n${macro.goal.toInt()}g")
+                },
             fontSize = 12.sp,
             color = TextSecondary,
             textAlign = TextAlign.End,
@@ -467,7 +458,11 @@ private fun MacroRow(macro: MacroNutrient) {
 // ─── Home: WeeklyDietCard ─────────────────────────────────────────────────────
 
 @Composable
-fun WeeklyDietCard(uiState: HomeUiState, onAddClick: () -> Unit) {
+fun WeeklyDietCard(
+    uiState: HomeUiState,
+    onDaySelected: (java.time.LocalDate) -> Unit,
+    onAddClick: () -> Unit,
+) {
     HomeCard {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -482,16 +477,23 @@ fun WeeklyDietCard(uiState: HomeUiState, onAddClick: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                uiState.weekDays.forEach { WeekDayChip(it) }
+                uiState.weekDays.forEach { day ->
+                    WeekDayChip(
+                        weekDay = day,
+                        isSelected = day.date.isEqual(uiState.selectedDate),
+                        onClick = { onDaySelected(day.date) },
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
 
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(TrackGray),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(TrackGray),
             )
 
             uiState.dietItems.forEach { item ->
@@ -502,18 +504,27 @@ fun WeeklyDietCard(uiState: HomeUiState, onAddClick: () -> Unit) {
 }
 
 @Composable
-private fun WeekDayChip(weekDay: WeekDay) {
-    val iconRes = when (weekDay.status) {
-        DayStatus.TODAY  -> R.drawable.ic_check_today
-        DayStatus.DONE   -> R.drawable.ic_check_done
-        DayStatus.FUTURE -> R.drawable.ic_check_empty
-    }
+private fun WeekDayChip(
+    weekDay: WeekDay,
+    isSelected: Boolean = false,
+    onClick: () -> Unit = {},
+) {
+    val iconRes =
+        when (weekDay.status) {
+            DayStatus.TODAY -> R.drawable.ic_check_today
+            DayStatus.DONE -> R.drawable.ic_check_done
+            DayStatus.FUTURE -> R.drawable.ic_check_empty
+        }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable(onClick = onClick),
+    ) {
         Text(
             weekDay.label,
             fontSize = 12.sp,
-            color = TextSecondary,
+            color = if (isSelected) AccentGreen else TextSecondary,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
             modifier = Modifier.padding(bottom = 6.dp),
         )
         Image(
@@ -527,18 +538,23 @@ private fun WeekDayChip(weekDay: WeekDay) {
 // ─── Home: DietListItem ───────────────────────────────────────────────────────
 
 @Composable
-fun DietListItem(item: DietItem, onAddClick: () -> Unit) {
+fun DietListItem(
+    item: DietItem,
+    onAddClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 10.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier
-                .size(50.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(BgGray),
+            modifier =
+                Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(BgGray),
             contentAlignment = Alignment.Center,
         ) {
             Text(item.emoji, fontSize = 24.sp)

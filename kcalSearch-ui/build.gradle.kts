@@ -57,17 +57,15 @@ android {
         compose = true
     }
 
-
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
-
 }
 
 dependencies {
@@ -93,6 +91,9 @@ dependencies {
     implementation(GoogleLibrary.AutoFactory.notation)
     implementation(GoogleLibrary.Dagger.HiltAndroid.notation)
     implementation(JavaLibrary.Inject.notation)
+
+    // Compose 성능 — Stable 컬렉션 (CLAUDE.md Section 7)
+    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.7")
 
     // Coil for image loading
     implementation(CoilLibrary.CoilCompose.notation)

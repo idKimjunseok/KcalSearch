@@ -103,32 +103,31 @@ sealed class AndroidLibrary : Library() {
         override val version: String = "1.10.5"
     }
 
-
     sealed class ComposeUi : AndroidLibrary() {
         override val group: String = "androidx.compose.ui"
         override val version: String = "1.10.5"
 
-        object Ui: ComposeUi() {
+        object Ui : ComposeUi() {
             override val name: String = "ui"
         }
 
-        object UiGraphics: ComposeUi() {
+        object UiGraphics : ComposeUi() {
             override val name: String = "ui-graphics"
         }
 
-        object UiToolingPreview: ComposeUi() {
+        object UiToolingPreview : ComposeUi() {
             override val name: String = "ui-tooling-preview"
         }
 
-        object UiTooling: ComposeUi() {
+        object UiTooling : ComposeUi() {
             override val name: String = "ui-tooling"
         }
 
-        object UiTestManifest: ComposeUi() {
+        object UiTestManifest : ComposeUi() {
             override val name: String = "ui-test-manifest"
         }
 
-        object UiTestJunit4: ComposeUi() {
+        object UiTestJunit4 : ComposeUi() {
             override val name: String = "ui-test-junit4"
         }
     }
@@ -236,6 +235,7 @@ sealed class AndroidLibrary : Library() {
         object UiKtx : Navigation() {
             override val name: String = "navigation-ui-ktx"
         }
+
         object Compose : Navigation() {
             override val name: String = "navigation-compose"
         }

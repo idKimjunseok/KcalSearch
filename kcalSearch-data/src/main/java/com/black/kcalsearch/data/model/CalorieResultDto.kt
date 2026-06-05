@@ -6,10 +6,10 @@ data class CalorieResultDto(
     val imageReceived: Boolean?,
     val imageSizeBytes: Int?,
     val message: String?,
-    val consensusInfo: ConsensusDetailsDto?,
-    // Gson은 Kotlin null-safety를 우회하므로 리스트 필드도 반드시 nullable로 선언
-    val consensusItems: List<ConsensusDetailsDto>?,
-    val items: List<DetectedFoodItemDto>?,
-    val totalCaloriesKcal: Double?,
+    // items → geminiItems / claudeItems 로 분리됨
+    val geminiItems: List<DetectedFoodItemDto>?,
+    val claudeItems: List<DetectedFoodItemDto>?,
+    val geminiTotalCaloriesKcal: Double?,
+    val claudeTotalCaloriesKcal: Double?,
     val disclaimer: String?,
 )

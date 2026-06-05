@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- 10.0.2.2 (로컬 테스트 서버) 에 대해서만 HTTP 통신 허용 -->
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">10.0.2.2</domain>
-        <!-- 실기기 테스트를 위해 개발 PC의 내부 IP (예: 192.168.0.x)를 쓴다면 여기 추가하세요 -->
+        <domain includeSubdomains="true">10.0.2.2</domain>       <!-- 에뮬레이터 -->
+        <domain includeSubdomains="true">192.168.1.152</domain>  <!-- 실제 기기 -->
     </domain-config>
 </network-security-config>

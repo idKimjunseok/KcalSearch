@@ -31,43 +31,48 @@ data class RecordUiState(
 )
 
 @HiltViewModel
-class RecordViewModel @Inject constructor(
-    getTodayFoodRecordsUseCase: GetTodayFoodRecordsUseCase,
-) : ViewModel() {
+class RecordViewModel
+    @Inject
+    constructor(
+        getTodayFoodRecordsUseCase: GetTodayFoodRecordsUseCase,
+    ) : ViewModel() {
+        val uiState: StateFlow<RecordUiState> =
+            getTodayFoodRecordsUseCase()
+                .map { records -> records.toUiState() }
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5_000),
+                    initialValue = RecordUiState(),
+                )
 
-    val uiState: StateFlow<RecordUiState> = getTodayFoodRecordsUseCase()
-        .map { records -> records.toUiState() }
-        .stateIn(
-            scope         = viewModelScope,
-            started       = SharingStarted.WhileSubscribed(5_000),
-            initialValue  = RecordUiState(),
-        )
+        private fun List<FoodRecord>.toUiState(): RecordUiState {
+            val today = java.time.LocalDate.now()
+            val label =
+                today.format(
+                    java.time.format.DateTimeFormatter
+                        .ofPattern("M월 d일 (E)", java.util.Locale.KOREAN),
+                )
 
-    private fun List<FoodRecord>.toUiState(): RecordUiState {
-        val today = java.time.LocalDate.now()
-        val label = today.format(
-            java.time.format.DateTimeFormatter.ofPattern("M월 d일 (E)", java.util.Locale.KOREAN)
-        )
+            val meals =
+                MealType.entries.map { mealType ->
+                    val items = filter { it.mealType == mealType }
+                    MealSection(
+                        mealType = mealType,
+                        items = items,
+                        totalCalories = items.sumOf { it.calories },
+                        totalCarbs = items.sumOf { it.carbohydrate.toDouble() }.toFloat(),
+                        totalFat = items.sumOf { it.fat.toDouble() }.toFloat(),
+                        totalProtein = items.sumOf { it.protein.toDouble() }.toFloat(),
+                    )
+                }
 
-        val meals = MealType.entries.map { mealType ->
-            val items = filter { it.mealType == mealType }
-            MealSection(
-                mealType     = mealType,
-                items        = items,
-                totalCalories = items.sumOf { it.calories },
-                totalCarbs   = items.sumOf { it.carbohydrate.toDouble() }.toFloat(),
-                totalFat     = items.sumOf { it.fat.toDouble() }.toFloat(),
-                totalProtein = items.sumOf { it.protein.toDouble() }.toFloat(),
+            return RecordUiState(
+                todayLabel = label,
+                meals = meals,
+                grandTotalCalories = sumOf { it.calories },
+                grandTotalCarbs = sumOf { it.carbohydrate.toDouble() }.toFloat(),
+                grandTotalFat = sumOf { it.fat.toDouble() }.toFloat(),
+                grandTotalProtein = sumOf { it.protein.toDouble() }.toFloat(),
             )
         }
-
-        return RecordUiState(
-            todayLabel          = label,
-            meals               = meals,
-            grandTotalCalories  = sumOf { it.calories },
-            grandTotalCarbs     = sumOf { it.carbohydrate.toDouble() }.toFloat(),
-            grandTotalFat       = sumOf { it.fat.toDouble() }.toFloat(),
-            grandTotalProtein   = sumOf { it.protein.toDouble() }.toFloat(),
-        )
     }
-}

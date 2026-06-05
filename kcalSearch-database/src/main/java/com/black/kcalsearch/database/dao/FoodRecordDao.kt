@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FoodRecordDao {
-
     // ── 삽입 / 수정 / 삭제 ────────────────────────────────────────────────────
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -34,9 +33,13 @@ interface FoodRecordDao {
         SELECT * FROM food_record
         WHERE year = :year AND month = :month AND day = :day
         ORDER BY meal_type ASC
-        """
+        """,
     )
-    fun getRecordsByDate(year: Int, month: Int, day: Int): Flow<List<FoodRecordEntity>>
+    fun getRecordsByDate(
+        year: Int,
+        month: Int,
+        day: Int,
+    ): Flow<List<FoodRecordEntity>>
 
     /** 특정 월의 모든 식단 기록 */
     @Query(
@@ -44,27 +47,54 @@ interface FoodRecordDao {
         SELECT * FROM food_record
         WHERE year = :year AND month = :month
         ORDER BY day ASC, meal_type ASC
-        """
+        """,
     )
-    fun getRecordsByMonth(year: Int, month: Int): Flow<List<FoodRecordEntity>>
+    fun getRecordsByMonth(
+        year: Int,
+        month: Int,
+    ): Flow<List<FoodRecordEntity>>
 
     /** 특정 날짜의 총 칼로리 합계 */
     @Query(
         """
         SELECT COALESCE(SUM(calories), 0) FROM food_record
         WHERE year = :year AND month = :month AND day = :day
-        """
+        """,
     )
-    fun getTotalCaloriesByDate(year: Int, month: Int, day: Int): Flow<Int>
+    fun getTotalCaloriesByDate(
+        year: Int,
+        month: Int,
+        day: Int,
+    ): Flow<Int>
 
     /** 특정 날짜의 영양소 합계 (지방/탄수화물/단백질) */
     @Query(
         """
         SELECT * FROM food_record
         WHERE year = :year AND month = :month AND day = :day
-        """
+        """,
     )
-    fun getNutrientsByDate(year: Int, month: Int, day: Int): Flow<List<FoodRecordEntity>>
+    fun getNutrientsByDate(
+        year: Int,
+        month: Int,
+        day: Int,
+    ): Flow<List<FoodRecordEntity>>
+
+    /**
+     * 날짜 범위 조회 (월 경계 포함).
+     * yyyyMMdd 정수 비교: 20250527 ~ 20250602
+     */
+    @Query(
+        """
+        SELECT * FROM food_record
+        WHERE (year * 10000 + month * 100 + day) BETWEEN :startInt AND :endInt
+        ORDER BY (year * 10000 + month * 100 + day) ASC, meal_type ASC
+        """,
+    )
+    fun getRecordsByDateRange(
+        startInt: Int,
+        endInt: Int,
+    ): Flow<List<FoodRecordEntity>>
 
     // ── 전체 조회 ─────────────────────────────────────────────────────────────
 

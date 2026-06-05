@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserProfileDao {
-
     /**
      * 유저 프로필 저장/갱신.
      * id = 1 고정이므로 REPLACE 전략으로 항상 단일 row 유지.

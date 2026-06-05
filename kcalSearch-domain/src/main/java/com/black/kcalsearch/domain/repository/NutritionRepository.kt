@@ -5,4 +5,6 @@ import com.black.kcalsearch.domain.model.FoodImageSource
 
 interface NutritionRepository {
     suspend fun analyzeFood(source: FoodImageSource): CalorieResult
+
+    suspend fun analyzeFoodFromText(foodName: String): CalorieResult
 }

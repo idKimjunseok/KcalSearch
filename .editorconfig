@@ -1,0 +1,21 @@
+# 프로젝트 전체 루트 설정
+root = true
+
+# 모든 파일에 적용
+[*]
+end_of_line = lf
+insert_final_newline = true
+charset = utf-8
+trim_trailing_whitespace = true
+
+# Kotlin/Java 파일에 적용
+[*.{kt,java}]
+indent_style = space
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# Kotlin 들여쓰기 추가 설정 (Ktlint 기준)
+[*.kt]
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,**

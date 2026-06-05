@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -45,17 +45,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.black.kcalsearch.domain.model.CalorieResult
@@ -74,77 +72,98 @@ import kotlin.math.roundToInt
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
-private val MsBgGray        = Color(0xFFF5F5F5)
-private val MsCardWhite     = Color.White
-private val MsAccentGreen   = Color(0xFF1D9E75)
-private val MsTextPrimary   = Color(0xFF1A1A1A)
+// 저장할 AI 분석 결과 선택
+private enum class AiSource { GEMINI, CLAUDE }
+
+private val MsBgGray = Color(0xFFF5F5F5)
+private val MsCardWhite = Color.White
+private val MsAccentGreen = Color(0xFF1D9E75)
+private val MsTextPrimary = Color(0xFF1A1A1A)
 private val MsTextSecondary = Color(0xFF9E9E9E)
-private val MsErrorBg       = Color(0xFFFFF0EC)
-private val MsErrorRed      = Color(0xFFD85A30)
-private val MsTrackGray     = Color(0xFFEEEEEE)
-private val MsProteinBlue   = Color(0xFF378ADD)
-private val MsCarbsOrange   = Color(0xFFEF9F27)
-private val MsFatRed        = Color(0xFFD85A30)
-private val MsDivider       = Color(0xFFEBEBEB)
-private val MsChipSelected  = Color(0xFFE8F5EE)
+private val MsErrorBg = Color(0xFFFFF0EC)
+private val MsErrorRed = Color(0xFFD85A30)
+private val MsTrackGray = Color(0xFFEEEEEE)
+private val MsDivider = Color(0xFFEBEBEB)
+private val MsChipSelected = Color(0xFFE8F5EE)
 
 private val dateFormatter = DateTimeFormatter.ofPattern("yyyy년 MM월 dd일 (E)")
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
+@Preview
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeasureScreen(
-    bakingVm:  BakingViewModel  = hiltViewModel(),
+    bakingVm: BakingViewModel = hiltViewModel(),
     measureVm: MeasureViewModel = hiltViewModel(),
 ) {
-    val uiState       by bakingVm.uiState.collectAsStateWithLifecycle()
+    val uiState by bakingVm.uiState.collectAsStateWithLifecycle()
     val analyzeResult by bakingVm.analyzeResult.collectAsStateWithLifecycle()
-    val saveState     by measureVm.saveState.collectAsStateWithLifecycle()
+    val saveState by measureVm.saveState.collectAsStateWithLifecycle()
 
-    val hasResult = analyzeResult != null && uiState is UiState.Success
+    // 이미지·URI 분석 성공 후 결과가 있으면 true (텍스트 재검색 중에도 이전 결과 유지)
+    val hasResult = analyzeResult != null
 
-    var selectedUri   by remember { mutableStateOf<Uri?>(null) }
-    var selectedMeal  by remember { mutableStateOf(MealType.BREAKFAST) }
-    var selectedDate  by remember { mutableStateOf(LocalDate.now()) }
+    var selectedUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedMeal by remember { mutableStateOf(MealType.BREAKFAST) }
+    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var selectedAi by remember { mutableStateOf(AiSource.GEMINI) }
+    var textQuery  by remember { mutableStateOf("") }
+
+    // 분석 결과 도착 시 결과가 있는 AI를 자동 선택 (Gemini 우선)
+    LaunchedEffect(analyzeResult) {
+        analyzeResult?.let { result ->
+            selectedAi =
+                when {
+                    result.geminiItems.isNotEmpty() -> AiSource.GEMINI
+                    result.claudeItems.isNotEmpty() -> AiSource.CLAUDE
+                    else -> AiSource.GEMINI
+                }
+        }
+    }
 
     // 저장 성공 시 1.5초 후 초기 화면으로 완전 초기화
     LaunchedEffect(saveState) {
         if (saveState is SaveState.Success) {
             kotlinx.coroutines.delay(1_500)
-            selectedUri  = null          // 선택된 이미지 제거
-            bakingVm.resetState()        // 분석 결과 + uiState 초기화
-            measureVm.resetSaveState()   // 저장 상태 초기화
+            selectedUri = null // 선택된 이미지 제거
+            bakingVm.resetState() // 분석 결과 + uiState 초기화
+            measureVm.resetSaveState() // 저장 상태 초기화
         }
     }
 
-    val pickMedia = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri: Uri? ->
-        if (uri != null) {
-            selectedUri = uri
-            bakingVm.resetState()
-            measureVm.resetSaveState()
+    val pickMedia =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.PickVisualMedia(),
+        ) { uri: Uri? ->
+            if (uri != null) {
+                selectedUri = uri
+                bakingVm.resetState()
+                measureVm.resetSaveState()
+            }
         }
-    }
 
     // ── DatePickerDialog ──────────────────────────────────────────────────────
     if (showDatePicker) {
-        val dpState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate
-                .atStartOfDay(ZoneId.systemDefault())
-                .toInstant()
-                .toEpochMilli(),
-        )
+        val dpState =
+            rememberDatePickerState(
+                initialSelectedDateMillis =
+                    selectedDate
+                        .atStartOfDay(ZoneId.systemDefault())
+                        .toInstant()
+                        .toEpochMilli(),
+            )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
                     dpState.selectedDateMillis?.let { millis ->
-                        selectedDate = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneId.systemDefault())
-                            .toLocalDate()
+                        selectedDate =
+                            Instant
+                                .ofEpochMilli(millis)
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDate()
                     }
                     showDatePicker = false
                 }) { Text("확인") }
@@ -159,70 +178,72 @@ fun MeasureScreen(
 
     // ── Main layout ───────────────────────────────────────────────────────────
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MsBgGray)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(MsBgGray)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
         // ── 헤더 ─────────────────────────────────────────────────────────────
         Text(
-            text       = "음식 분석",
-            fontSize   = 22.sp,
+            text = "음식 분석",
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color      = MsTextPrimary,
-            modifier   = Modifier.fillMaxWidth(),
+            color = MsTextPrimary,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text     = "음식 사진을 선택하면 AI가 칼로리와 영양소를 분석합니다.",
+            text = "음식 사진을 선택하면 AI가 칼로리와 영양소를 분석합니다.",
             fontSize = 13.sp,
-            color    = MsTextSecondary,
+            color = MsTextSecondary,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(20.dp))
 
         // ── 이미지 선택 카드 ──────────────────────────────────────────────────
         Card(
-            modifier  = Modifier
-                .fillMaxWidth()
-                .height(260.dp)
-                .clickable {
-                    pickMedia.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                    )
-                },
-            shape     = RoundedCornerShape(20.dp),
-            colors    = CardDefaults.cardColors(containerColor = MsCardWhite),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .clickable {
+                        pickMedia.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                        )
+                    },
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MsCardWhite),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         ) {
             if (selectedUri != null) {
                 AsyncImage(
-                    model              = selectedUri,
+                    model = selectedUri,
                     contentDescription = "선택된 음식 이미지",
-                    contentScale       = ContentScale.Crop,
-                    modifier           = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
                 )
             } else {
                 Column(
-                    modifier            = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box(
-                        modifier         = Modifier
-                            .size(72.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFE8F5EE)),
+                        modifier =
+                            Modifier
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color(0xFFE8F5EE)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Image(
-                            painter            = painterResource(R.drawable.ic_nav_measure),
+                            painter = painterResource(R.drawable.ic_nav_measure),
                             contentDescription = null,
-                            modifier           = Modifier.size(36.dp),
-                            colorFilter        = ColorFilter.tint(MsAccentGreen),
+                            modifier = Modifier.size(36.dp),
+                            colorFilter = ColorFilter.tint(MsAccentGreen),
                         )
                     }
                     Spacer(Modifier.height(12.dp))
@@ -236,15 +257,16 @@ fun MeasureScreen(
         if (selectedUri != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text       = "다른 사진 선택",
-                fontSize   = 13.sp,
-                color      = MsAccentGreen,
+                text = "다른 사진 선택",
+                fontSize = 13.sp,
+                color = MsAccentGreen,
                 fontWeight = FontWeight.Medium,
-                modifier   = Modifier.clickable {
-                    pickMedia.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                    )
-                },
+                modifier =
+                    Modifier.clickable {
+                        pickMedia.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                        )
+                    },
             )
         }
 
@@ -253,17 +275,22 @@ fun MeasureScreen(
         // ── 이미지 분석하기 버튼 — 결과가 있으면 숨김 ─────────────────────────
         if (!hasResult) {
             Button(
-                onClick  = { selectedUri?.let { bakingVm.analyzeFoodFromUri(it.toString()) } },
-                enabled  = selectedUri != null && uiState !is UiState.Loading,
+                onClick = { selectedUri?.let { bakingVm.analyzeFoodFromUri(it.toString()) } },
+                enabled = selectedUri != null && uiState !is UiState.Loading,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape    = RoundedCornerShape(14.dp),
-                colors   = ButtonDefaults.buttonColors(
-                    containerColor         = MsAccentGreen,
-                    disabledContainerColor = MsTrackGray,
-                ),
+                shape = RoundedCornerShape(14.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MsAccentGreen,
+                        disabledContainerColor = MsTrackGray,
+                    ),
             ) {
                 if (uiState is UiState.Loading) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.5.dp,
+                    )
                     Spacer(Modifier.width(10.dp))
                     Text("분석 중...", fontSize = 16.sp, color = Color.White)
                 } else {
@@ -280,38 +307,61 @@ fun MeasureScreen(
         }
 
         // ── 분석 결과 + 저장 영역 ─────────────────────────────────────────────
-        if (hasResult && analyzeResult != null) {
-            AnalysisResultCard(analyzeResult!!)
-            Spacer(Modifier.height(16.dp))
+        // analyzeResult는 위임 프로퍼티라 null 체크 후에도 smart cast 불가.
+        // let으로 로컬 val에 받아 !! 없이 사용.
+        if (hasResult) {
+            analyzeResult?.let { result ->
+                AnalysisResultCard(
+                    result = result,
+                    selectedAi = selectedAi,
+                    onAiSelected = { selectedAi = it },
+                )
+                Spacer(Modifier.height(12.dp))
 
-            // 식사 타입 선택
-            MealTypeSelector(
-                selected  = selectedMeal,
-                onSelect  = { selectedMeal = it },
-            )
-            Spacer(Modifier.height(12.dp))
+                // 텍스트 재검색 영역 (결과가 마음에 안들 때)
+                TextSearchSection(
+                    query = textQuery,
+                    onQueryChange = { textQuery = it },
+                    isLoading = uiState is UiState.Loading,
+                    onSearch = { bakingVm.analyzeFoodFromText(textQuery) },
+                )
 
-            // 날짜 선택
-            DateSelector(
-                date    = selectedDate,
-                onClick = { showDatePicker = true },
-            )
-            Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
 
-            // 저장하기 버튼
-            SaveButton(
-                saveState = saveState,
-                onSave    = {
-                    measureVm.save(
-                        items    = analyzeResult!!.items,
-                        mealType = selectedMeal,
-                        year     = selectedDate.year,
-                        month    = selectedDate.monthValue,
-                        day      = selectedDate.dayOfMonth,
-                    )
-                },
-            )
-            Spacer(Modifier.height(24.dp))
+                // 식사 타입 선택
+                MealTypeSelector(
+                    selected = selectedMeal,
+                    onSelect = { selectedMeal = it },
+                )
+                Spacer(Modifier.height(12.dp))
+
+                // 날짜 선택
+                DateSelector(
+                    date = selectedDate,
+                    onClick = { showDatePicker = true },
+                )
+                Spacer(Modifier.height(20.dp))
+
+                // 저장하기 버튼
+                SaveButton(
+                    saveState = saveState,
+                    onSave = {
+                        val itemsToSave =
+                            when (selectedAi) {
+                                AiSource.GEMINI -> result.geminiItems
+                                AiSource.CLAUDE -> result.claudeItems
+                            }
+                        measureVm.save(
+                            items = itemsToSave,
+                            mealType = selectedMeal,
+                            year = selectedDate.year,
+                            month = selectedDate.monthValue,
+                            day = selectedDate.dayOfMonth,
+                        )
+                    },
+                )
+                Spacer(Modifier.height(24.dp))
+            }
         }
     }
 }
@@ -319,51 +369,141 @@ fun MeasureScreen(
 // ─── 분석 결과 카드 ───────────────────────────────────────────────────────────
 
 @Composable
-private fun AnalysisResultCard(result: CalorieResult) {
-    val proteinG = result.items.sumOf { it.macros.proteinG.toDouble() }.toFloat()
-    val carbsG   = result.items.sumOf { it.macros.carbohydrateG.toDouble() }.toFloat()
-    val fatG     = result.items.sumOf { it.macros.fatG.toDouble() }.toFloat()
-    val maxG     = maxOf(proteinG, carbsG, fatG).coerceAtLeast(1f)
-
+private fun AnalysisResultCard(
+    result: CalorieResult,
+    selectedAi: AiSource,
+    onAiSelected: (AiSource) -> Unit,
+) {
     Card(
-        modifier  = Modifier.fillMaxWidth(),
-        shape     = RoundedCornerShape(20.dp),
-        colors    = CardDefaults.cardColors(containerColor = MsCardWhite),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MsCardWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
+            val showGemini = result.geminiItems.isNotEmpty()
+            val showClaude = result.claudeItems.isNotEmpty()
 
-            result.items.forEachIndexed { idx, item ->
-                FoodItemRow(item)
-                if (idx < result.items.lastIndex) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = MsDivider, thickness = 0.5.dp)
-                }
+            // ── Gemini 분석 — 결과 없으면 노출하지 않음 ─────────────────────
+            if (showGemini) {
+                AiSection(
+                    title = "Gemini 분석",
+                    items = result.geminiItems,
+                    totalKcal = result.geminiTotalCaloriesKcal,
+                    titleColor = Color(0xFF1D9E75),
+                    isSelected = selectedAi == AiSource.GEMINI,
+                    onSelect = { onAiSelected(AiSource.GEMINI) },
+                )
             }
 
-            if (result.items.isNotEmpty()) {
+            // 구분선: 두 섹션 모두 있을 때만 표시
+            if (showGemini && showClaude) {
                 Spacer(Modifier.height(16.dp))
                 HorizontalDivider(color = MsDivider, thickness = 1.dp)
                 Spacer(Modifier.height(16.dp))
             }
 
-            Row(
-                modifier              = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment     = Alignment.CenterVertically,
-            ) {
-                Text("총 칼로리", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MsTextPrimary)
-                Text("${result.totalCaloriesKcal.roundToInt()} kcal", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MsAccentGreen)
+            // ── Claude 분석 — 결과 없으면 노출하지 않음 ─────────────────────
+            if (showClaude) {
+                AiSection(
+                    title = "Claude 분석",
+                    items = result.claudeItems,
+                    totalKcal = result.claudeTotalCaloriesKcal,
+                    titleColor = Color(0xFF7B61FF),
+                    isSelected = selectedAi == AiSource.CLAUDE,
+                    onSelect = { onAiSelected(AiSource.CLAUDE) },
+                )
             }
+        }
+    }
+}
 
-            Spacer(Modifier.height(20.dp))
-            Text("영양소 섭취", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MsTextSecondary)
-            Spacer(Modifier.height(12.dp))
+@Composable
+private fun AiSection(
+    title: String,
+    items: List<DetectedFoodItem>,
+    totalKcal: Double,
+    titleColor: Color,
+    isSelected: Boolean,
+    onSelect: () -> Unit,
+) {
+    // 선택된 섹션은 연한 배경 + 테두리로 강조
+    val sectionBg = if (isSelected) titleColor.copy(alpha = 0.06f) else Color.Transparent
 
-            MacroRow("단백질",   proteinG, maxG, MsProteinBlue)
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(sectionBg)
+                .border(
+                    width = if (isSelected) 1.5.dp else 0.dp,
+                    color = if (isSelected) titleColor else Color.Transparent,
+                    shape = RoundedCornerShape(12.dp),
+                ).clickable(onClick = onSelect)
+                .padding(12.dp),
+    ) {
+        // 헤더: 라디오 버튼 + 제목 + 총 칼로리
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioDot(selected = isSelected, color = titleColor)
+                Spacer(Modifier.width(8.dp))
+                Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = titleColor)
+            }
+            Text(
+                text = "${totalKcal.roundToInt()} kcal",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isSelected) titleColor else MsTextSecondary,
+            )
+        }
+
+        // 음식 목록
+        if (items.isEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text("분석 결과 없음", fontSize = 13.sp, color = MsTextSecondary)
+        } else {
             Spacer(Modifier.height(10.dp))
-            MacroRow("탄수화물", carbsG,   maxG, MsCarbsOrange)
-            Spacer(Modifier.height(10.dp))
-            MacroRow("지방",     fatG,     maxG, MsFatRed)
+            items.forEachIndexed { idx, item ->
+                FoodItemRow(item)
+                if (idx < items.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MsDivider,
+                        thickness = 0.5.dp,
+                    )
+                }
+            }
+        }
+    }
+}
+
+// 라디오 버튼 (선택 / 미선택)
+@Composable
+private fun RadioDot(
+    selected: Boolean,
+    color: Color,
+) {
+    Box(
+        modifier =
+            Modifier
+                .size(20.dp)
+                .clip(CircleShape)
+                .border(2.dp, if (selected) color else Color(0xFFCCCCCC), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(color),
+            )
         }
     }
 }
@@ -371,41 +511,44 @@ private fun AnalysisResultCard(result: CalorieResult) {
 // ─── 식사 타입 선택 ───────────────────────────────────────────────────────────
 
 @Composable
-private fun MealTypeSelector(selected: MealType, onSelect: (MealType) -> Unit) {
+private fun MealTypeSelector(
+    selected: MealType,
+    onSelect: (MealType) -> Unit,
+) {
     Card(
-        modifier  = Modifier.fillMaxWidth(),
-        shape     = RoundedCornerShape(20.dp),
-        colors    = CardDefaults.cardColors(containerColor = MsCardWhite),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MsCardWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             Text("식사 구분", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MsTextSecondary)
             Spacer(Modifier.height(12.dp))
             Row(
-                modifier              = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MealType.entries.forEach { meal ->
                     val isSelected = meal == selected
                     Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) MsChipSelected else MsBgGray)
-                            .border(
-                                width = if (isSelected) 1.5.dp else 0.dp,
-                                color = if (isSelected) MsAccentGreen else Color.Transparent,
-                                shape = RoundedCornerShape(12.dp),
-                            )
-                            .clickable { onSelect(meal) }
-                            .padding(vertical = 10.dp),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelected) MsChipSelected else MsBgGray)
+                                .border(
+                                    width = if (isSelected) 1.5.dp else 0.dp,
+                                    color = if (isSelected) MsAccentGreen else Color.Transparent,
+                                    shape = RoundedCornerShape(12.dp),
+                                ).clickable { onSelect(meal) }
+                                .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text       = meal.displayName,
-                            fontSize   = 14.sp,
+                            text = meal.displayName,
+                            fontSize = 14.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color      = if (isSelected) MsAccentGreen else MsTextSecondary,
+                            color = if (isSelected) MsAccentGreen else MsTextSecondary,
                         )
                     }
                 }
@@ -417,29 +560,33 @@ private fun MealTypeSelector(selected: MealType, onSelect: (MealType) -> Unit) {
 // ─── 날짜 선택 ────────────────────────────────────────────────────────────────
 
 @Composable
-private fun DateSelector(date: LocalDate, onClick: () -> Unit) {
+private fun DateSelector(
+    date: LocalDate,
+    onClick: () -> Unit,
+) {
     Card(
-        modifier  = Modifier.fillMaxWidth(),
-        shape     = RoundedCornerShape(20.dp),
-        colors    = CardDefaults.cardColors(containerColor = MsCardWhite),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MsCardWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Row(
-            modifier              = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment     = Alignment.CenterVertically,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onClick)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
                 Text("날짜", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MsTextSecondary)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text       = date.format(dateFormatter),
-                    fontSize   = 15.sp,
+                    text = date.format(dateFormatter),
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
-                    color      = MsTextPrimary,
+                    color = MsTextPrimary,
                 )
             }
             Text("변경 >", fontSize = 13.sp, color = MsAccentGreen, fontWeight = FontWeight.Medium)
@@ -450,29 +597,35 @@ private fun DateSelector(date: LocalDate, onClick: () -> Unit) {
 // ─── 저장하기 버튼 ────────────────────────────────────────────────────────────
 
 @Composable
-private fun SaveButton(saveState: SaveState, onSave: () -> Unit) {
+private fun SaveButton(
+    saveState: SaveState,
+    onSave: () -> Unit,
+) {
     when (saveState) {
         is SaveState.Success -> {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF4CAF50)),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF4CAF50)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("저장 완료!", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         }
+
         is SaveState.Error -> {
             Column {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MsErrorRed)
-                        .clickable(onClick = onSave),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MsErrorRed)
+                            .clickable(onClick = onSave),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("다시 시도", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
@@ -481,19 +634,25 @@ private fun SaveButton(saveState: SaveState, onSave: () -> Unit) {
                 Text(saveState.message, fontSize = 12.sp, color = MsErrorRed, modifier = Modifier.fillMaxWidth())
             }
         }
+
         else -> {
             Button(
-                onClick  = onSave,
-                enabled  = saveState !is SaveState.Saving,
+                onClick = onSave,
+                enabled = saveState !is SaveState.Saving,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape    = RoundedCornerShape(14.dp),
-                colors   = ButtonDefaults.buttonColors(
-                    containerColor         = MsAccentGreen,
-                    disabledContainerColor = MsTrackGray,
-                ),
+                shape = RoundedCornerShape(14.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MsAccentGreen,
+                        disabledContainerColor = MsTrackGray,
+                    ),
             ) {
                 if (saveState is SaveState.Saving) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.5.dp,
+                    )
                     Spacer(Modifier.width(10.dp))
                     Text("저장 중...", fontSize = 16.sp, color = Color.White)
                 } else {
@@ -508,47 +667,92 @@ private fun SaveButton(saveState: SaveState, onSave: () -> Unit) {
 
 @Composable
 private fun FoodItemRow(item: DetectedFoodItem) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(item.foodName, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MsTextPrimary)
+            Text(item.foodName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MsTextPrimary)
             if (item.portionDescription.isNotBlank()) {
-                Spacer(Modifier.height(2.dp))
-                Text(item.portionDescription, fontSize = 12.sp, color = MsTextSecondary)
+                Text(item.portionDescription, fontSize = 11.sp, color = MsTextSecondary)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("탄 ${item.macros.carbohydrateG.roundToInt()}g", fontSize = 11.sp, color = Color(0xFFEF9F27))
+                Text("단 ${item.macros.proteinG.roundToInt()}g", fontSize = 11.sp, color = Color(0xFF378ADD))
+                Text("지 ${item.macros.fatG.roundToInt()}g", fontSize = 11.sp, color = Color(0xFFD85A30))
             }
         }
-        Text("${item.caloriesKcal.roundToInt()} kcal", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MsTextPrimary)
+        Text(
+            "${item.caloriesKcal.roundToInt()} kcal",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = MsTextPrimary,
+        )
     }
 }
 
-@Composable
-private fun MacroRow(label: String, valueG: Float, maxG: Float, color: Color) {
-    val progress = (valueG / maxG).coerceIn(0f, 1f)
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(8.dp))
-        Text(label, fontSize = 13.sp, color = MsTextPrimary, modifier = Modifier.width(56.dp))
-        Spacer(Modifier.width(8.dp))
-        MsLinearProgressBar(progress = progress, color = color, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(10.dp))
-        Text("${valueG.roundToInt()}g", fontSize = 13.sp, color = MsTextSecondary)
-    }
-}
+// ─── 텍스트 재검색 영역 ───────────────────────────────────────────────────────
 
 @Composable
-private fun MsLinearProgressBar(progress: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 8.dp) {
-    Canvas(modifier = modifier.height(height)) {
-        val r = size.height / 2
-        drawRoundRect(color = MsTrackGray, size = size, cornerRadius = CornerRadius(r))
-        if (progress > 0f) drawRoundRect(color = color, size = Size(size.width * progress, size.height), cornerRadius = CornerRadius(r))
+private fun TextSearchSection(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    isLoading: Boolean,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = "결과가 마음에 안들면 텍스트로 검색해 보세요",
+            fontSize = 12.sp,
+            color = MsTextSecondary,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                placeholder = {
+                    Text(
+                        text = "음식 이름을 입력하세요",
+                        fontSize = 13.sp,
+                        color = MsTextSecondary,
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                onClick = onSearch,
+                enabled = query.isNotBlank() && !isLoading,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MsAccentGreen,
+                    disabledContainerColor = MsTrackGray,
+                ),
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Text("검색", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
     }
 }
 
 @Composable
 private fun AnalysisErrorCard(message: String) {
     Card(
-        modifier  = Modifier.fillMaxWidth(),
-        shape     = RoundedCornerShape(20.dp),
-        colors    = CardDefaults.cardColors(containerColor = MsErrorBg),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MsErrorBg),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
