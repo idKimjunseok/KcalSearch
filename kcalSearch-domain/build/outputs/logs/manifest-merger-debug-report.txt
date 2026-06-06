@@ -1,16 +1,16 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml:2:13-83
-INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml:2:13-83
+ADDED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml:2:13-83
+INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml:2:13-83
 	package
-		INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml
+		INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml
 	xmlns:android
-		ADDED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml:2:23-81
+		ADDED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml:2:23-81
 uses-sdk
-INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml reason: use-sdk injection requested
-INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml
-INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml
+INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml reason: use-sdk injection requested
+INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml
+INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml
 	android:targetSdkVersion
-		INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml
+		INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml
 	android:minSdkVersion
-		INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest7343414255102596133.xml
+		INJECTED from /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest243687329197853996.xml

@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import com.black.kcalsearch.data.api.KcalSearchApi
 import com.black.kcalsearch.data.mapper.toDomain
-import com.black.kcalsearch.data.model.TextAnalysisRequestDto
 import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.model.FoodImageSource
 import com.black.kcalsearch.domain.repository.NutritionRepository
@@ -22,7 +21,7 @@ class NutritionRepositoryImpl
         private val api: KcalSearchApi,
     ) : NutritionRepository {
         override suspend fun analyzeFoodFromText(foodName: String): CalorieResult =
-            api.analyzeText(TextAnalysisRequestDto(text = foodName)).toDomain()
+            api.analyzeFoodText(foodName).toDomain()
 
         override suspend fun analyzeFood(source: FoodImageSource): CalorieResult {
             val (bytes, mime, filename) =

@@ -387,7 +387,11 @@ fun CalorieSummaryCard(uiState: HomeUiState) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "%,d kcal 남음".format(remaining),
+                    text = if (remaining >= 0) {
+                        "%,d kcal 남음".format(remaining)
+                    } else {
+                        "권장 대비 %,d kcal 넘김".format(-remaining)
+                    },
                     color = TextSecondary,
                     fontSize = 13.sp,
                 )

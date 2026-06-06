@@ -20,6 +20,9 @@ interface UserProfileDao {
     @Update
     suspend fun update(profile: UserProfileEntity): Int
 
+    @Query("UPDATE user_profile SET daily_calories_kcal = :dailyCaloriesKcal WHERE id = 1")
+    suspend fun updateDailyCaloriesKcal(dailyCaloriesKcal: Int): Int
+
     /** 유저 프로필 실시간 관찰 (최초 가입 전엔 null) */
     @Query("SELECT * FROM user_profile WHERE id = 1 LIMIT 1")
     fun getProfile(): Flow<UserProfileEntity?>

@@ -4,7 +4,9 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.black.kcalsearch.domain.model.FoodRecord
+import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
+import com.black.kcalsearch.domain.repository.UserProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -13,8 +15,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -36,13 +38,15 @@ data class StatsChartData(
     val title: String,
     val labels: ImmutableList<String>,
     val values: ImmutableList<Float>,
+    val recommendedKcal: Int? = null,
 )
 
 @Immutable
-data class StatsFoodRecord(
-    val date: String,
-    val name: String,
-    val kcal: Int,
+data class StatsFoodRow(
+    val depth: Int,          // 0: 그룹 헤더 / 1: leaf (음식 행)
+    val label: String,       // 그룹: "목"/"1주"/"4월" · leaf: "아침"/"월"/"1주차"
+    val foods: String,       // leaf에만 채워짐 (음식명 콤마 연결)
+    val kcal: Int,           // leaf에만 채워짐 (그룹은 0)
 )
 
 @Immutable
@@ -56,7 +60,7 @@ data class StatsUiState(
         labels = persistentListOf(),
         values = persistentListOf(),
     ),
-    val foodRecords: ImmutableList<StatsFoodRecord> = persistentListOf(),
+    val foodRecords: ImmutableList<StatsFoodRow> = persistentListOf(),
     val listTitle: String = "",
 )
 
@@ -66,6 +70,7 @@ data class StatsUiState(
 @HiltViewModel
 class StatsViewModel @Inject constructor(
     private val repository: FoodRecordRepository,
+    private val userProfileRepository: UserProfileRepository,
 ) : ViewModel() {
 
     private val _period = MutableStateFlow(StatsPeriod.WEEK)
@@ -73,8 +78,12 @@ class StatsViewModel @Inject constructor(
     val uiState: StateFlow<StatsUiState> = _period
         .flatMapLatest { period ->
             val (start, end) = period.dateRange()
-            repository.getByDateRange(start, end)
-                .map { records -> buildUiState(records, period) }
+            combine(
+                repository.getByDateRange(start, end),
+                userProfileRepository.getProfile(),
+            ) { records, profile ->
+                buildUiState(records, period, profile?.dailyCaloriesKcal)
+            }
         }
         .stateIn(
             scope = viewModelScope,
@@ -109,7 +118,11 @@ class StatsViewModel @Inject constructor(
 
     // ── UiState 빌더 ─────────────────────────────────────────────────────────
 
-    private fun buildUiState(records: List<FoodRecord>, period: StatsPeriod): StatsUiState {
+    private fun buildUiState(
+        records: List<FoodRecord>,
+        period: StatsPeriod,
+        dailyCaloriesKcal: Int?,
+    ): StatsUiState {
         val totalKcal = records.sumOf { it.calories }
         val recordDayCount = records.map { Triple(it.year, it.month, it.day) }.distinct().size
         val avgKcal = if (recordDayCount > 0) totalKcal / recordDayCount else 0
@@ -118,13 +131,17 @@ class StatsViewModel @Inject constructor(
             avgKcal = "%,d".format(avgKcal),
             totalKcal = "%,d".format(totalKcal),
             recordDays = "${recordDayCount}일",
-            chartData = buildChartData(records, period),
+            chartData = buildChartData(records, period, dailyCaloriesKcal),
             foodRecords = buildFoodRecords(records, period),
             listTitle = period.listTitle(),
         )
     }
 
-    private fun buildChartData(records: List<FoodRecord>, period: StatsPeriod): StatsChartData {
+    private fun buildChartData(
+        records: List<FoodRecord>,
+        period: StatsPeriod,
+        dailyCaloriesKcal: Int?,
+    ): StatsChartData {
         val today = LocalDate.now()
         return when (period) {
             StatsPeriod.WEEK -> {
@@ -141,6 +158,7 @@ class StatsViewModel @Inject constructor(
                             .sumOf { it.calories }
                             .toFloat()
                     }.toImmutableList(),
+                    recommendedKcal = dailyCaloriesKcal,
                 )
             }
             StatsPeriod.MONTH -> {
@@ -194,62 +212,110 @@ class StatsViewModel @Inject constructor(
     private fun buildFoodRecords(
         records: List<FoodRecord>,
         period: StatsPeriod,
-    ): ImmutableList<StatsFoodRecord> {
+    ): ImmutableList<StatsFoodRow> {
         val today = LocalDate.now()
-        return when (period) {
+        val rows = mutableListOf<StatsFoodRow>()
+
+        when (period) {
             StatsPeriod.WEEK -> {
                 val monday = today.with(DayOfWeek.MONDAY)
-                (0..6).mapNotNull { offset ->
+                (0..6).forEach { offset ->
                     val day = monday.plusDays(offset.toLong())
                     val dayRecs = records.filter {
                         it.year == day.year && it.month == day.monthValue && it.day == day.dayOfMonth
                     }
-                    if (dayRecs.isEmpty()) return@mapNotNull null
-                    StatsFoodRecord(
-                        date = day.format(DateTimeFormatter.ofPattern("E", Locale.KOREAN)).take(1),
-                        name = dayRecs.joinToString(", ") { it.foodName },
-                        kcal = dayRecs.sumOf { it.calories },
-                    )
-                }.toImmutableList()
+                    if (dayRecs.isEmpty()) return@forEach
+
+                    val dayLabel = day.format(DateTimeFormatter.ofPattern("E", Locale.KOREAN)).take(1)
+                    rows += StatsFoodRow(depth = 0, label = dayLabel, foods = "", kcal = 0)
+
+                    MealType.entries.forEach { meal ->
+                        val mealRecs = dayRecs.filter { it.mealType == meal }
+                        if (mealRecs.isEmpty()) return@forEach
+                        rows += StatsFoodRow(
+                            depth = 1,
+                            label = meal.displayName,
+                            foods = mealRecs.joinToString(", ") { it.foodName },
+                            kcal = mealRecs.sumOf { it.calories },
+                        )
+                    }
+                }
             }
+
             StatsPeriod.MONTH -> {
                 val firstDay = today.withDayOfMonth(1)
                 val lastDayOfMonth = today.lengthOfMonth()
-                listOf(1..7, 8..14, 15..21, 22..lastDayOfMonth).mapIndexedNotNull { idx, range ->
+                val weekRanges = listOf(1..7, 8..14, 15..21, 22..lastDayOfMonth)
+
+                weekRanges.forEachIndexed { weekIdx, range ->
                     val weekRecs = records.filter {
-                        it.year == firstDay.year && it.month == firstDay.monthValue && it.day in range
+                        it.year == firstDay.year &&
+                            it.month == firstDay.monthValue &&
+                            it.day in range
                     }
-                    if (weekRecs.isEmpty()) return@mapIndexedNotNull null
-                    StatsFoodRecord(
-                        date = "${idx + 1}주",
-                        name = weekRecs.map { it.foodName }.distinct().take(3).joinToString(", "),
-                        kcal = weekRecs.sumOf { it.calories },
-                    )
-                }.toImmutableList()
+                    if (weekRecs.isEmpty()) return@forEachIndexed
+
+                    rows += StatsFoodRow(depth = 0, label = "${weekIdx + 1}주", foods = "", kcal = 0)
+
+                    range.forEach { dayNum ->
+                        val dayRecs = weekRecs.filter { it.day == dayNum }
+                        if (dayRecs.isEmpty()) return@forEach
+                        val date = firstDay.withDayOfMonth(dayNum)
+                        val dayLabel = date
+                            .format(DateTimeFormatter.ofPattern("E", Locale.KOREAN))
+                            .take(1)
+                        rows += StatsFoodRow(
+                            depth = 1,
+                            label = dayLabel,
+                            foods = dayRecs.map { it.foodName }.distinct().joinToString(", "),
+                            kcal = dayRecs.sumOf { it.calories },
+                        )
+                    }
+                }
             }
+
             StatsPeriod.THREE_MONTH -> {
-                (2 downTo 0).mapNotNull { monthOffset ->
+                (2 downTo 0).forEach { monthOffset ->
                     val m = today.minusMonths(monthOffset.toLong())
-                    val monthRecs = records.filter { it.year == m.year && it.month == m.monthValue }
-                    if (monthRecs.isEmpty()) return@mapNotNull null
-                    StatsFoodRecord(
-                        date = m.format(DateTimeFormatter.ofPattern("M월")),
-                        name = monthRecs.map { it.foodName }.distinct().take(3).joinToString(", "),
-                        kcal = monthRecs.sumOf { it.calories },
-                    )
-                }.toImmutableList()
+                    val monthRecs = records.filter {
+                        it.year == m.year && it.month == m.monthValue
+                    }
+                    if (monthRecs.isEmpty()) return@forEach
+
+                    rows += StatsFoodRow(depth = 0, label = "${m.monthValue}월", foods = "", kcal = 0)
+                    rows += weeklyLeavesWithinMonth(monthRecs, m.lengthOfMonth())
+                }
             }
+
             StatsPeriod.YEAR -> {
-                (1..12).mapNotNull { m ->
+                (1..12).forEach { m ->
                     val monthRecs = records.filter { it.year == today.year && it.month == m }
-                    if (monthRecs.isEmpty()) return@mapNotNull null
-                    StatsFoodRecord(
-                        date = "${m}월",
-                        name = monthRecs.map { it.foodName }.distinct().take(3).joinToString(", "),
-                        kcal = monthRecs.sumOf { it.calories },
-                    )
-                }.toImmutableList()
+                    if (monthRecs.isEmpty()) return@forEach
+
+                    val lastDayOfMonth = LocalDate.of(today.year, m, 1).lengthOfMonth()
+                    rows += StatsFoodRow(depth = 0, label = "${m}월", foods = "", kcal = 0)
+                    rows += weeklyLeavesWithinMonth(monthRecs, lastDayOfMonth)
+                }
             }
+        }
+
+        return rows.toImmutableList()
+    }
+
+    private fun weeklyLeavesWithinMonth(
+        monthRecs: List<FoodRecord>,
+        lastDayOfMonth: Int,
+    ): List<StatsFoodRow> {
+        val weekRanges = listOf(1..7, 8..14, 15..21, 22..lastDayOfMonth)
+        return weekRanges.mapIndexedNotNull { weekIdx, range ->
+            val weekRecs = monthRecs.filter { it.day in range }
+            if (weekRecs.isEmpty()) return@mapIndexedNotNull null
+            StatsFoodRow(
+                depth = 1,
+                label = "${weekIdx + 1}주차",
+                foods = weekRecs.map { it.foodName }.distinct().joinToString(", "),
+                kcal = weekRecs.sumOf { it.calories },
+            )
         }
     }
 

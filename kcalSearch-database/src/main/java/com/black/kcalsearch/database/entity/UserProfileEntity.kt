@@ -27,6 +27,9 @@ data class UserProfileEntity(
 
     @ColumnInfo(name = "weight_kg")
     val weightKg: Float? = null,
+
+    @ColumnInfo(name = "daily_calories_kcal")
+    val dailyCaloriesKcal: Int? = null,
 )
 
 enum class SnsType(val displayName: String) {

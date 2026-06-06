@@ -5,6 +5,7 @@ import androidx.room.EntityInsertAdapter
 import androidx.room.RoomDatabase
 import androidx.room.coroutines.createFlow
 import androidx.room.util.getColumnIndexOrThrow
+import androidx.room.util.getTotalChangedRows
 import androidx.room.util.performSuspending
 import androidx.sqlite.SQLiteStatement
 import com.black.kcalsearch.database.converter.Converters
@@ -36,7 +37,7 @@ public class UserProfileDao_Impl(
   init {
     this.__db = __db
     this.__insertAdapterOfUserProfileEntity = object : EntityInsertAdapter<UserProfileEntity>() {
-      protected override fun createQuery(): String = "INSERT OR REPLACE INTO `user_profile` (`id`,`nickname`,`sns_type`,`age`,`gender`,`height_cm`,`weight_kg`) VALUES (?,?,?,?,?,?,?)"
+      protected override fun createQuery(): String = "INSERT OR REPLACE INTO `user_profile` (`id`,`nickname`,`sns_type`,`age`,`gender`,`height_cm`,`weight_kg`,`daily_calories_kcal`) VALUES (?,?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: UserProfileEntity) {
         statement.bindLong(1, entity.id)
@@ -57,11 +58,17 @@ public class UserProfileDao_Impl(
           statement.bindNull(7)
         } else {
           statement.bindDouble(7, _tmpWeightKg.toDouble())
+        }
+        val _tmpDailyCaloriesKcal: Int? = entity.dailyCaloriesKcal
+        if (_tmpDailyCaloriesKcal == null) {
+          statement.bindNull(8)
+        } else {
+          statement.bindLong(8, _tmpDailyCaloriesKcal.toLong())
         }
       }
     }
     this.__updateAdapterOfUserProfileEntity = object : EntityDeleteOrUpdateAdapter<UserProfileEntity>() {
-      protected override fun createQuery(): String = "UPDATE OR ABORT `user_profile` SET `id` = ?,`nickname` = ?,`sns_type` = ?,`age` = ?,`gender` = ?,`height_cm` = ?,`weight_kg` = ? WHERE `id` = ?"
+      protected override fun createQuery(): String = "UPDATE OR ABORT `user_profile` SET `id` = ?,`nickname` = ?,`sns_type` = ?,`age` = ?,`gender` = ?,`height_cm` = ?,`weight_kg` = ?,`daily_calories_kcal` = ? WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: UserProfileEntity) {
         statement.bindLong(1, entity.id)
@@ -83,7 +90,13 @@ public class UserProfileDao_Impl(
         } else {
           statement.bindDouble(7, _tmpWeightKg.toDouble())
         }
-        statement.bindLong(8, entity.id)
+        val _tmpDailyCaloriesKcal: Int? = entity.dailyCaloriesKcal
+        if (_tmpDailyCaloriesKcal == null) {
+          statement.bindNull(8)
+        } else {
+          statement.bindLong(8, _tmpDailyCaloriesKcal.toLong())
+        }
+        statement.bindLong(9, entity.id)
       }
     }
   }
@@ -111,6 +124,7 @@ public class UserProfileDao_Impl(
         val _columnIndexOfGender: Int = getColumnIndexOrThrow(_stmt, "gender")
         val _columnIndexOfHeightCm: Int = getColumnIndexOrThrow(_stmt, "height_cm")
         val _columnIndexOfWeightKg: Int = getColumnIndexOrThrow(_stmt, "weight_kg")
+        val _columnIndexOfDailyCaloriesKcal: Int = getColumnIndexOrThrow(_stmt, "daily_calories_kcal")
         val _result: UserProfileEntity?
         if (_stmt.step()) {
           val _tmpId: Long
@@ -139,7 +153,13 @@ public class UserProfileDao_Impl(
           } else {
             _tmpWeightKg = _stmt.getDouble(_columnIndexOfWeightKg).toFloat()
           }
-          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender,_tmpHeightCm,_tmpWeightKg)
+          val _tmpDailyCaloriesKcal: Int?
+          if (_stmt.isNull(_columnIndexOfDailyCaloriesKcal)) {
+            _tmpDailyCaloriesKcal = null
+          } else {
+            _tmpDailyCaloriesKcal = _stmt.getLong(_columnIndexOfDailyCaloriesKcal).toInt()
+          }
+          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender,_tmpHeightCm,_tmpWeightKg,_tmpDailyCaloriesKcal)
         } else {
           _result = null
         }
@@ -162,6 +182,7 @@ public class UserProfileDao_Impl(
         val _columnIndexOfGender: Int = getColumnIndexOrThrow(_stmt, "gender")
         val _columnIndexOfHeightCm: Int = getColumnIndexOrThrow(_stmt, "height_cm")
         val _columnIndexOfWeightKg: Int = getColumnIndexOrThrow(_stmt, "weight_kg")
+        val _columnIndexOfDailyCaloriesKcal: Int = getColumnIndexOrThrow(_stmt, "daily_calories_kcal")
         val _result: UserProfileEntity?
         if (_stmt.step()) {
           val _tmpId: Long
@@ -190,7 +211,13 @@ public class UserProfileDao_Impl(
           } else {
             _tmpWeightKg = _stmt.getDouble(_columnIndexOfWeightKg).toFloat()
           }
-          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender,_tmpHeightCm,_tmpWeightKg)
+          val _tmpDailyCaloriesKcal: Int?
+          if (_stmt.isNull(_columnIndexOfDailyCaloriesKcal)) {
+            _tmpDailyCaloriesKcal = null
+          } else {
+            _tmpDailyCaloriesKcal = _stmt.getLong(_columnIndexOfDailyCaloriesKcal).toInt()
+          }
+          _result = UserProfileEntity(_tmpId,_tmpNickname,_tmpSnsType,_tmpAge,_tmpGender,_tmpHeightCm,_tmpWeightKg,_tmpDailyCaloriesKcal)
         } else {
           _result = null
         }
@@ -215,6 +242,21 @@ public class UserProfileDao_Impl(
           _result = 0
         }
         _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun updateDailyCaloriesKcal(dailyCaloriesKcal: Int): Int {
+    val _sql: String = "UPDATE user_profile SET daily_calories_kcal = ? WHERE id = 1"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        _stmt.bindLong(_argIndex, dailyCaloriesKcal.toLong())
+        _stmt.step()
+        getTotalChangedRows(_connection)
       } finally {
         _stmt.close()
       }

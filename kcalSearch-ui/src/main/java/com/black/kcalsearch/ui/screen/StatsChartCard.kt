@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -37,6 +38,7 @@ private val StChartLabelX   = Color(0xFFAAAAAA)
 private val StChartCardBg   = Color.White
 private val StChartBorder   = Color(0xFFEBEBEB)
 private val StChartTitleColor = Color(0xFF6B6B6B)
+private val StChartRecommended = Color(0xFFE89A29)
 
 // ─── 차트 카드 ────────────────────────────────────────────────────────────────
 
@@ -63,6 +65,7 @@ fun StatsChartCard(
             StatsLineChart(
                 labels = chartData.labels,
                 values = chartData.values,
+                recommendedKcal = chartData.recommendedKcal,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(130.dp),
@@ -77,11 +80,17 @@ fun StatsChartCard(
 private fun StatsLineChart(
     labels: ImmutableList<String>,
     values: ImmutableList<Float>,
+    recommendedKcal: Int?,
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val yLabelStyle = TextStyle(fontSize = 7.sp, color = StChartLabelY)
     val xLabelStyle = TextStyle(fontSize = 8.sp, color = StChartLabelX)
+    val recommendedLabelStyle = TextStyle(
+        fontSize = 8.sp,
+        color = StChartRecommended,
+        fontWeight = FontWeight.SemiBold,
+    )
 
     Canvas(modifier = modifier) {
         if (values.isEmpty()) return@Canvas
@@ -93,7 +102,8 @@ private fun StatsLineChart(
         val chartW = size.width - padL - padR
         val chartH = size.height - padT - padB
 
-        val maxVal = (values.maxOrNull() ?: 0f).coerceAtLeast(100f) * 1.12f
+        val rawMax = listOfNotNull(values.maxOrNull(), recommendedKcal?.toFloat()).max()
+        val maxVal = rawMax.coerceAtLeast(100f) * 1.12f
         val minVal = (values.minOrNull() ?: 0f).let { if (it > 0f) it * 0.88f else 0f }
         val range = (maxVal - minVal).coerceAtLeast(1f)
 
@@ -108,6 +118,29 @@ private fun StatsLineChart(
                 start = Offset(padL, padT + chartH * t),
                 end = Offset(padL + chartW, padT + chartH * t),
                 strokeWidth = 0.5.dp.toPx(),
+            )
+        }
+
+        // ── 권장 칼로리 점선 라인 ────────────────────────────────────────────
+        if (recommendedKcal != null) {
+            val yRec = yPos(recommendedKcal.toFloat())
+            drawLine(
+                color = StChartRecommended,
+                start = Offset(padL, yRec),
+                end = Offset(padL + chartW, yRec),
+                strokeWidth = 1.2.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(
+                    intervals = floatArrayOf(8.dp.toPx(), 6.dp.toPx()),
+                    phase = 0f,
+                ),
+            )
+            val recLabel = textMeasurer.measure("권장", recommendedLabelStyle)
+            drawText(
+                textLayoutResult = recLabel,
+                topLeft = Offset(
+                    x = padL + 4.dp.toPx(),
+                    y = yRec - recLabel.size.height - 2.dp.toPx(),
+                ),
             )
         }
 

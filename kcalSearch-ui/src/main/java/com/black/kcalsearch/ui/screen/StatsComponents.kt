@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.black.kcalsearch.ui.viewmodel.StatsFoodRecord
+import com.black.kcalsearch.ui.viewmodel.StatsFoodRow
 import com.black.kcalsearch.ui.viewmodel.StatsPeriod
 import kotlinx.collections.immutable.ImmutableList
 
@@ -171,10 +171,10 @@ private fun StatsSummaryDivider(modifier: Modifier = Modifier) {
 @Composable
 fun StatsFoodListCard(
     title: String,
-    records: ImmutableList<StatsFoodRecord>,
+    records: ImmutableList<StatsFoodRow>,
     modifier: Modifier = Modifier,
 ) {
-    val maxKcal = records.maxOfOrNull { it.kcal } ?: 1
+    val maxKcal = records.filter { it.depth == 1 }.maxOfOrNull { it.kcal } ?: 1
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -198,14 +198,18 @@ fun StatsFoodListCard(
                     .fillMaxWidth()
                     .padding(bottom = 6.dp),
             ) {
-                Text("날짜", fontSize = 9.sp, color = StTextTertiary, modifier = Modifier.width(28.dp))
-                Spacer(modifier = Modifier.width(36.dp))
+                Text(
+                    text = "구분",
+                    fontSize = 9.sp,
+                    color = StTextTertiary,
+                    modifier = Modifier.width(48.dp),
+                )
                 Text("음식", fontSize = 9.sp, color = StTextTertiary, modifier = Modifier.weight(1f))
                 Text(
                     text = "칼로리",
                     fontSize = 9.sp,
                     color = StTextTertiary,
-                    modifier = Modifier.width(52.dp),
+                    modifier = Modifier.width(56.dp),
                 )
             }
             HorizontalDivider(color = StDivider, thickness = 0.5.dp)
@@ -220,13 +224,10 @@ fun StatsFoodListCard(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
             } else {
-                records.forEachIndexed { index, record ->
-                    StatsFoodListItem(
-                        record = record,
-                        maxKcal = maxKcal,
-                    )
-                    if (index < records.lastIndex) {
-                        HorizontalDivider(color = StBgPage, thickness = 0.5.dp)
+                records.forEach { row ->
+                    when (row.depth) {
+                        0 -> StatsFoodGroupHeader(label = row.label)
+                        else -> StatsFoodLeafRow(row = row, maxKcal = maxKcal)
                     }
                 }
             }
@@ -235,47 +236,62 @@ fun StatsFoodListCard(
 }
 
 @Composable
-private fun StatsFoodListItem(
-    record: StatsFoodRecord,
+private fun StatsFoodGroupHeader(
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = label,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = StTextPrimary,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun StatsFoodLeafRow(
+    row: StatsFoodRow,
     maxKcal: Int,
     modifier: Modifier = Modifier,
 ) {
-    val barProgress = if (maxKcal > 0) record.kcal.toFloat() / maxKcal else 0f
+    val barProgress = if (maxKcal > 0) row.kcal.toFloat() / maxKcal else 0f
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 7.dp),
+            .padding(start = 12.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = record.date,
+            text = "- ${row.label}",
             fontSize = 10.sp,
-            color = StTextTertiary,
-            modifier = Modifier.width(28.dp),
+            color = StTextSecondary,
+            modifier = Modifier.width(48.dp),
         )
-        Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = record.name,
+            text = row.foods,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             color = StTextPrimary,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+        Spacer(modifier = Modifier.width(6.dp))
         Column(
-            modifier = Modifier.width(52.dp),
+            modifier = Modifier.width(56.dp),
             horizontalAlignment = Alignment.End,
         ) {
             Text(
-                text = "%,d".format(record.kcal),
+                text = "%,d".format(row.kcal),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = StAccentGreen,
             )
             Spacer(modifier = Modifier.height(3.dp))
-            // 미니 프로그레스 바
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.black.kcalsearch.domain.model.FoodRecord
 import com.black.kcalsearch.domain.model.MealType
+import com.black.kcalsearch.domain.model.UserProfile
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
+import com.black.kcalsearch.domain.repository.UserProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +57,8 @@ data class HomeUiState(
     val dietItems: List<DietItem> = emptyList(),
 )
 
+private const val DEFAULT_GOAL_KCAL = 2000
+
 // ─── ViewModel ────────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -63,6 +67,7 @@ class HomeViewModel
     @Inject
     constructor(
         private val repository: FoodRecordRepository,
+        private val userProfileRepository: UserProfileRepository,
     ) : ViewModel() {
         private val _selectedDate = MutableStateFlow(LocalDate.now())
 
@@ -74,8 +79,9 @@ class HomeViewModel
                     combine(
                         repository.getByDateRange(monday, sunday),
                         repository.getByDate(date.year, date.monthValue, date.dayOfMonth),
-                    ) { weekRecs, dayRecs ->
-                        buildUiState(weekRecs, dayRecs, date)
+                        userProfileRepository.getProfile(),
+                    ) { weekRecs, dayRecs, profile ->
+                        buildUiState(weekRecs, dayRecs, profile, date)
                     }
                 }.stateIn(
                     scope = viewModelScope,
@@ -92,6 +98,7 @@ class HomeViewModel
         private fun buildUiState(
             weekRecs: List<FoodRecord>,
             dayRecs: List<FoodRecord>,
+            profile: UserProfile?,
             selected: LocalDate,
         ): HomeUiState {
             val today = LocalDate.now()
@@ -165,7 +172,7 @@ class HomeViewModel
                 dateLabel = dateLabel,
                 selectedDate = selected,
                 todayKcal = totalCal,
-                goalKcal = 2000,
+                goalKcal = profile?.dailyCaloriesKcal ?: DEFAULT_GOAL_KCAL,
                 macros = macros,
                 weekDays = weekDays,
                 dietItems = dietItems,
