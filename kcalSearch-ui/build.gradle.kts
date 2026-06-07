@@ -72,6 +72,7 @@ dependencies {
     coreLibraryDesugaring(AndroidLibrary.DesugarJdkLibs.notation)
 
     implementation(project(":kcalSearch-domain"))
+    implementation(project(":kcalSearch-resources"))
     implementation(project(":camera"))
 
     implementation(AndroidLibrary.Annotation.notation)

@@ -19,8 +19,12 @@ sealed interface SaveState {
 
     object Success : SaveState
 
+    /**
+     * message가 null이면 UI에서 기본 오류 메시지(R.string.error_save_failed_default)로 fallback.
+     * ViewModel은 Context를 받지 않으므로 리소스 해석은 UI 책임.
+     */
     data class Error(
-        val message: String,
+        val message: String?,
     ) : SaveState
 }
 
@@ -48,7 +52,7 @@ class MeasureViewModel
                 }.onSuccess {
                     _saveState.value = SaveState.Success
                 }.onFailure { e ->
-                    _saveState.value = SaveState.Error(e.localizedMessage ?: "저장에 실패했습니다.")
+                    _saveState.value = SaveState.Error(e.localizedMessage)
                 }
             }
         }

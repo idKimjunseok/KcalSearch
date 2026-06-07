@@ -63,27 +63,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.black.kcalsearch.ui.R
+import androidx.compose.ui.res.stringResource
+import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.viewmodel.DayStatus
 import com.black.kcalsearch.ui.viewmodel.DietItem
 import com.black.kcalsearch.ui.viewmodel.HomeUiState
 import com.black.kcalsearch.ui.viewmodel.HomeViewModel
+import com.black.kcalsearch.ui.viewmodel.MacroKind
 import com.black.kcalsearch.ui.viewmodel.MacroNutrient
 import com.black.kcalsearch.ui.viewmodel.WeekDay
-
-// ─── Design Tokens ────────────────────────────────────────────────────────────
-
-private val BgGray = Color(0xFFF5F5F5)
-private val CardWhite = Color.White
-private val PrimaryBlue = Color(0xFF4A90D9)
-private val MacroOrange = Color(0xFFF5A623)
-private val MacroRed = Color(0xFFE05858)
-private val AccentGreen = Color(0xFF2BAE7E)
-private val GreenLight = Color(0xFFE8F8F1)
-private val TextPrimary = Color(0xFF1A1A1A)
-private val TextSecondary = Color(0xFF9E9E9E)
-private val TrackGray = Color(0xFFEEEEEE)
-private val SurfaceGray = Color(0xFFF0F0F0)
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 
@@ -107,7 +96,7 @@ fun KcalApp() {
     val currentRoute = backStackEntry?.destination?.route
 
     Scaffold(
-        containerColor = BgGray,
+        containerColor = KcalColors.BgPage,
         bottomBar = {
             BottomNavBar(navController = navController, currentRoute = currentRoute)
         },
@@ -188,14 +177,15 @@ fun BottomNavBar(
     Box {
         // ── 5탭 NavigationBar ──────────────────────────────────────────────────
         NavigationBar(
-            containerColor = CardWhite,
+            containerColor = KcalColors.Surface,
             tonalElevation = 0.dp,
         ) {
             // 왼쪽 2탭: 홈, 기록
             listOf(
-                Triple("홈", Route.HOME, R.drawable.ic_nav_home),
-                Triple("기록", Route.RECORD, R.drawable.ic_nav_record),
-            ).forEach { (label, route, iconRes) ->
+                Triple(R.string.tab_home, Route.HOME, R.drawable.ic_nav_home),
+                Triple(R.string.tab_record, Route.RECORD, R.drawable.ic_nav_record),
+            ).forEach { (labelRes, route, iconRes) ->
+                val label = stringResource(labelRes)
                 NavigationBarItem(
                     selected = currentRoute == route,
                     onClick = { navigateTo(route) },
@@ -218,7 +208,7 @@ fun BottomNavBar(
                 selected = isMeasure,
                 onClick = { navigateTo(Route.MEASURE) },
                 icon = { Spacer(modifier = Modifier.size(24.dp)) },
-                label = { Text("측정", fontSize = 11.sp) },
+                label = { Text(stringResource(R.string.tab_measure), fontSize = 11.sp) },
                 colors =
                     NavigationBarItemDefaults.colors(
                         selectedTextColor = activeColor,
@@ -229,9 +219,10 @@ fun BottomNavBar(
 
             // 오른쪽 2탭: 통계, 더보기
             listOf(
-                Triple("통계", Route.STATS, R.drawable.ic_nav_stats),
-                Triple("더보기", Route.MORE, R.drawable.ic_nav_more),
-            ).forEach { (label, route, iconRes) ->
+                Triple(R.string.tab_stats, Route.STATS, R.drawable.ic_nav_stats),
+                Triple(R.string.tab_more, Route.MORE, R.drawable.ic_nav_more),
+            ).forEach { (labelRes, route, iconRes) ->
+                val label = stringResource(labelRes)
                 NavigationBarItem(
                     selected = currentRoute == route,
                     onClick = { navigateTo(route) },
@@ -267,7 +258,7 @@ fun BottomNavBar(
             // ic_nav_measure는 자체 색상(흰 카메라 + 초록 렌즈) 보유 → tint 미적용
             Image(
                 painter = painterResource(R.drawable.ic_nav_measure),
-                contentDescription = "측정",
+                contentDescription = stringResource(R.string.tab_measure),
                 modifier = Modifier.size(28.dp),
             )
         }
@@ -287,7 +278,7 @@ fun HomeScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(BgGray)
+                .background(KcalColors.BgPage)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
     ) {
@@ -295,7 +286,7 @@ fun HomeScreen(
 
         Text(
             text = uiState.dateLabel,
-            color = TextSecondary,
+            color = KcalColors.TextTertiary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.fillMaxWidth(),
@@ -344,8 +335,8 @@ fun CalorieSummaryCard(uiState: HomeUiState) {
         ) {
             DonutChart(
                 progress = progress,
-                trackColor = TrackGray,
-                progressColor = PrimaryBlue,
+                trackColor = KcalColors.Track,
+                progressColor = KcalColors.PrimaryBlue,
                 size = 104.dp,
                 strokeWidth = 12.dp,
             ) {
@@ -354,45 +345,45 @@ fun CalorieSummaryCard(uiState: HomeUiState) {
                         text = "%,d".format(uiState.todayKcal),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
+                        color = KcalColors.TextPrimary,
                     )
-                    Text("kcal", fontSize = 11.sp, color = TextSecondary)
+                    Text(stringResource(R.string.kcal_unit), fontSize = 11.sp, color = KcalColors.TextTertiary)
                 }
             }
 
             Spacer(Modifier.width(20.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text("오늘 섭취", color = TextSecondary, fontSize = 13.sp)
+                Text(stringResource(R.string.home_today_intake), color = KcalColors.TextTertiary, fontSize = 13.sp)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = "%,d".format(uiState.todayKcal),
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
+                        color = KcalColors.TextPrimary,
                     )
                     Text(
-                        text = " / %,d kcal".format(uiState.goalKcal),
+                        text = stringResource(R.string.kcal_goal_format, uiState.goalKcal),
                         fontSize = 14.sp,
-                        color = TextSecondary,
+                        color = KcalColors.TextTertiary,
                         modifier = Modifier.padding(bottom = 5.dp),
                     )
                 }
                 Spacer(Modifier.height(10.dp))
                 NutrientProgressBar(
                     progress = progress,
-                    color = PrimaryBlue,
+                    color = KcalColors.PrimaryBlue,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = if (remaining >= 0) {
-                        "%,d kcal 남음".format(remaining)
+                        stringResource(R.string.home_kcal_remaining, remaining)
                     } else {
-                        "권장 대비 %,d kcal 넘김".format(-remaining)
+                        stringResource(R.string.home_kcal_over, -remaining)
                     },
-                    color = TextSecondary,
+                    color = KcalColors.TextTertiary,
                     fontSize = 13.sp,
                 )
             }
@@ -407,10 +398,10 @@ fun MacroNutrientsCard(macros: List<MacroNutrient>) {
     HomeCard {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
-                "영양소 섭취",
+                stringResource(R.string.home_nutrients),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextPrimary,
+                color = KcalColors.TextPrimary,
             )
             Spacer(Modifier.height(16.dp))
             macros.forEachIndexed { index, macro ->
@@ -424,6 +415,18 @@ fun MacroNutrientsCard(macros: List<MacroNutrient>) {
 @Composable
 private fun MacroRow(macro: MacroNutrient) {
     val progress = (macro.current / macro.goal).coerceIn(0f, 1f)
+    val color = when (macro.kind) {
+        MacroKind.PROTEIN -> KcalColors.MacroProtein
+        MacroKind.CARBS -> KcalColors.MacroCarbs
+        MacroKind.FAT -> KcalColors.MacroFat
+    }
+    val name = stringResource(
+        when (macro.kind) {
+            MacroKind.PROTEIN -> R.string.nutrition_protein
+            MacroKind.CARBS -> R.string.nutrition_carbs
+            MacroKind.FAT -> R.string.nutrition_fat
+        }
+    )
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -433,19 +436,19 @@ private fun MacroRow(macro: MacroNutrient) {
                 Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(macro.color),
+                    .background(color),
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            macro.name,
+            name,
             fontSize = 14.sp,
-            color = TextPrimary,
+            color = KcalColors.TextPrimary,
             modifier = Modifier.width(52.dp),
         )
         Spacer(Modifier.width(8.dp))
         NutrientProgressBar(
             progress = progress,
-            color = macro.color,
+            color = color,
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(10.dp))
@@ -455,7 +458,7 @@ private fun MacroRow(macro: MacroNutrient) {
                     append("${macro.current.toInt()} /\n${macro.goal.toInt()}g")
                 },
             fontSize = 12.sp,
-            color = TextSecondary,
+            color = KcalColors.TextTertiary,
             textAlign = TextAlign.End,
             lineHeight = 16.sp,
             modifier = Modifier.width(52.dp),
@@ -474,10 +477,10 @@ fun WeeklyDietCard(
     HomeCard {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
-                "이번 주 식단",
+                stringResource(R.string.home_diet_this_week),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextPrimary,
+                color = KcalColors.TextPrimary,
             )
             Spacer(Modifier.height(16.dp))
 
@@ -501,7 +504,7 @@ fun WeeklyDietCard(
                     Modifier
                         .fillMaxWidth()
                         .height(1.dp)
-                        .background(TrackGray),
+                        .background(KcalColors.Track),
             )
 
             uiState.dietItems.forEach { item ->
@@ -531,7 +534,7 @@ private fun WeekDayChip(
         Text(
             weekDay.label,
             fontSize = 12.sp,
-            color = if (isSelected) AccentGreen else TextSecondary,
+            color = if (isSelected) KcalColors.AccentGreen else KcalColors.TextTertiary,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
             modifier = Modifier.padding(bottom = 6.dp),
         )
@@ -562,7 +565,7 @@ fun DietListItem(
                 Modifier
                     .size(50.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(BgGray),
+                    .background(KcalColors.BgPage),
             contentAlignment = Alignment.Center,
         ) {
             Text(item.emoji, fontSize = 24.sp)
@@ -571,31 +574,31 @@ fun DietListItem(
         Spacer(Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(item.mealTime, fontSize = 11.sp, color = TextSecondary)
+            Text(item.mealTime, fontSize = 11.sp, color = KcalColors.TextTertiary)
             Spacer(Modifier.height(2.dp))
             Text(
-                text = item.name,
+                text = item.name ?: stringResource(R.string.home_diet_no_record),
                 fontSize = 14.sp,
                 fontWeight = if (item.isAddSlot) FontWeight.Normal else FontWeight.Medium,
-                color = if (item.isAddSlot) TextSecondary else TextPrimary,
+                color = if (item.isAddSlot) KcalColors.TextTertiary else KcalColors.TextPrimary,
             )
         }
 
         if (item.isAddSlot) {
             Text(
-                text = "+ 추가",
+                text = stringResource(R.string.record_add),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = AccentGreen,
+                color = KcalColors.AccentGreen,
                 modifier = Modifier.clickable { onAddClick() },
             )
         } else {
             item.kcal?.let {
                 Text(
-                    text = "%,d kcal".format(it),
+                    text = stringResource(R.string.kcal_format, it),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = TextPrimary,
+                    color = KcalColors.TextPrimary,
                 )
             }
         }
@@ -661,7 +664,7 @@ fun NutrientProgressBar(
     progress: Float,
     color: Color,
     modifier: Modifier = Modifier,
-    trackColor: Color = TrackGray,
+    trackColor: Color = KcalColors.Track,
     barHeight: Dp = 7.dp,
 ) {
     var target by remember { mutableFloatStateOf(0f) }
@@ -691,7 +694,7 @@ fun NutrientProgressBar(
 private fun HomeCard(content: @Composable () -> Unit) {
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {

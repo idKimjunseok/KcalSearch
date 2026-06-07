@@ -44,7 +44,7 @@ class BakingViewModel @Inject constructor(
                 _uiState.value = UiState.Success(result.message)
             } catch (e: Exception) {
                 Log.e("BakingViewModel", "analyzeFood(bitmap) error: ${e.localizedMessage}")
-                _uiState.value = UiState.Error(e.localizedMessage ?: "알 수 없는 오류")
+                _uiState.value = UiState.Error(e.localizedMessage)
             }
         }
     }
@@ -60,7 +60,7 @@ class BakingViewModel @Inject constructor(
                 _uiState.value = UiState.Success(result.message)
             } catch (e: Exception) {
                 Log.e("BakingViewModel", "analyzeFoodFromUri error: ${e.localizedMessage}")
-                _uiState.value = UiState.Error(e.localizedMessage ?: "알 수 없는 오류")
+                _uiState.value = UiState.Error(e.localizedMessage)
             }
         }
     }
@@ -77,7 +77,7 @@ class BakingViewModel @Inject constructor(
                 _uiState.value = UiState.Success(result.message)
             } catch (e: Exception) {
                 Log.e("BakingViewModel", "analyzeFoodFromText error: ${e.localizedMessage}")
-                _uiState.value = UiState.Error(e.localizedMessage ?: "알 수 없는 오류")
+                _uiState.value = UiState.Error(e.localizedMessage)
             }
         }
     }

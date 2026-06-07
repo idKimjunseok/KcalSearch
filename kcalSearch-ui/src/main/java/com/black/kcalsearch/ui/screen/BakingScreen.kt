@@ -37,7 +37,7 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.black.kcalsearch.ui.R
+import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.camera.CameraPermissionButton
 import com.black.kcalsearch.ui.state.UiState
 import com.black.kcalsearch.ui.viewmodel.BakingViewModel
@@ -145,6 +145,7 @@ fun BakingScreen(bakingViewModel: BakingViewModel = hiltViewModel()) {
             if (uiState is UiState.Error) {
                 textColor = MaterialTheme.colorScheme.error
                 result = (uiState as UiState.Error).errorMessage
+                    ?: stringResource(R.string.error_unknown)
             } else if (uiState is UiState.Success) {
                 textColor = MaterialTheme.colorScheme.onSurface
                 result = (uiState as UiState.Success).outputText

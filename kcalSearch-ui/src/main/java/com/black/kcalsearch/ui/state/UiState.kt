@@ -22,9 +22,10 @@ sealed interface UiState {
     ) : UiState
 
     /**
-     * There was an error generating text
+     * There was an error generating text.
+     * errorMessage가 null이면 UI에서 기본 오류 메시지로 fallback.
      */
     data class Error(
-        val errorMessage: String,
+        val errorMessage: String?,
     ) : UiState
 }

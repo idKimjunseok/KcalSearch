@@ -26,16 +26,15 @@ import javax.inject.Inject
 
 // ─── UI 모델 ──────────────────────────────────────────────────────────────────
 
-enum class StatsPeriod(val displayName: String) {
-    WEEK("주"),
-    MONTH("월"),
-    THREE_MONTH("3개월"),
-    YEAR("년"),
+enum class StatsPeriod {
+    WEEK,
+    MONTH,
+    THREE_MONTH,
+    YEAR,
 }
 
 @Immutable
 data class StatsChartData(
-    val title: String,
     val labels: ImmutableList<String>,
     val values: ImmutableList<Float>,
     val recommendedKcal: Int? = null,
@@ -54,14 +53,12 @@ data class StatsUiState(
     val period: StatsPeriod = StatsPeriod.WEEK,
     val avgKcal: String = "0",
     val totalKcal: String = "0",
-    val recordDays: String = "0일",
+    val recordDayCount: Int = 0,
     val chartData: StatsChartData = StatsChartData(
-        title = "",
         labels = persistentListOf(),
         values = persistentListOf(),
     ),
     val foodRecords: ImmutableList<StatsFoodRow> = persistentListOf(),
-    val listTitle: String = "",
 )
 
 // ─── ViewModel ────────────────────────────────────────────────────────────────
@@ -130,10 +127,9 @@ class StatsViewModel @Inject constructor(
             period = period,
             avgKcal = "%,d".format(avgKcal),
             totalKcal = "%,d".format(totalKcal),
-            recordDays = "${recordDayCount}일",
+            recordDayCount = recordDayCount,
             chartData = buildChartData(records, period, dailyCaloriesKcal),
             foodRecords = buildFoodRecords(records, period),
-            listTitle = period.listTitle(),
         )
     }
 
@@ -148,7 +144,6 @@ class StatsViewModel @Inject constructor(
                 val monday = today.with(DayOfWeek.MONDAY)
                 val days = (0..6).map { monday.plusDays(it.toLong()) }
                 StatsChartData(
-                    title = "이번 주 칼로리 섭취",
                     labels = days.map {
                         it.format(DateTimeFormatter.ofPattern("E", Locale.KOREAN)).take(1)
                     }.toImmutableList(),
@@ -166,7 +161,6 @@ class StatsViewModel @Inject constructor(
                 val lastDayOfMonth = today.lengthOfMonth()
                 val weekRanges = listOf(1..7, 8..14, 15..21, 22..lastDayOfMonth)
                 StatsChartData(
-                    title = "이번 달 칼로리 섭취",
                     labels = listOf("1주", "2주", "3주", "4주").toImmutableList(),
                     values = weekRanges.map { range ->
                         records
@@ -181,7 +175,6 @@ class StatsViewModel @Inject constructor(
             StatsPeriod.THREE_MONTH -> {
                 val months = (2 downTo 0).map { today.minusMonths(it.toLong()) }
                 StatsChartData(
-                    title = "최근 3개월 칼로리 섭취",
                     labels = months.map {
                         it.format(DateTimeFormatter.ofPattern("M월"))
                     }.toImmutableList(),
@@ -196,7 +189,6 @@ class StatsViewModel @Inject constructor(
             StatsPeriod.YEAR -> {
                 val year = today.year
                 StatsChartData(
-                    title = "올해 월별 칼로리 섭취",
                     labels = (1..12).map { "${it}월" }.toImmutableList(),
                     values = (1..12).map { m ->
                         records
@@ -319,10 +311,4 @@ class StatsViewModel @Inject constructor(
         }
     }
 
-    private fun StatsPeriod.listTitle(): String = when (this) {
-        StatsPeriod.WEEK -> "이번 주 식단 기록"
-        StatsPeriod.MONTH -> "이번 달 주별 기록"
-        StatsPeriod.THREE_MONTH -> "3개월 월별 기록"
-        StatsPeriod.YEAR -> "월별 식단 기록"
-    }
 }

@@ -13,13 +13,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.viewmodel.StatsPeriod
 import com.black.kcalsearch.ui.viewmodel.StatsViewModel
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -34,15 +37,15 @@ fun StatsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F7F5))
+            .background(KcalColors.BgPageWarm)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 18.dp),
     ) {
         Text(
-            text = "통계",
+            text = stringResource(R.string.tab_stats),
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF1A1A1A),
+            color = KcalColors.TextPrimary,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -59,20 +62,46 @@ fun StatsScreen(
         StatsSummaryCard(
             avgKcal = uiState.avgKcal,
             totalKcal = uiState.totalKcal,
-            recordDays = uiState.recordDays,
+            recordDays = stringResource(R.string.stats_record_days_format, uiState.recordDayCount),
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        StatsChartCard(chartData = uiState.chartData)
+        StatsChartCard(
+            chartData = uiState.chartData,
+            title = stringResource(uiState.period.chartTitleRes()),
+        )
 
         Spacer(modifier = Modifier.height(10.dp))
 
         StatsFoodListCard(
-            title = uiState.listTitle,
+            title = stringResource(uiState.period.listTitleRes()),
             records = uiState.foodRecords,
         )
 
         Spacer(modifier = Modifier.height(24.dp))
     }
+}
+
+// ─── period → string resource 매핑 ────────────────────────────────────────────
+
+internal fun StatsPeriod.chartTitleRes(): Int = when (this) {
+    StatsPeriod.WEEK -> R.string.stats_chart_title_week
+    StatsPeriod.MONTH -> R.string.stats_chart_title_month
+    StatsPeriod.THREE_MONTH -> R.string.stats_chart_title_3month
+    StatsPeriod.YEAR -> R.string.stats_chart_title_year
+}
+
+internal fun StatsPeriod.listTitleRes(): Int = when (this) {
+    StatsPeriod.WEEK -> R.string.stats_list_title_week
+    StatsPeriod.MONTH -> R.string.stats_list_title_month
+    StatsPeriod.THREE_MONTH -> R.string.stats_list_title_3month
+    StatsPeriod.YEAR -> R.string.stats_list_title_year
+}
+
+internal fun StatsPeriod.tabLabelRes(): Int = when (this) {
+    StatsPeriod.WEEK -> R.string.stats_period_week
+    StatsPeriod.MONTH -> R.string.stats_period_month
+    StatsPeriod.THREE_MONTH -> R.string.stats_period_3month
+    StatsPeriod.YEAR -> R.string.stats_period_year
 }

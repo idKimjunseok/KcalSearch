@@ -59,8 +59,10 @@ import coil.compose.AsyncImage
 import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.model.DetectedFoodItem
 import com.black.kcalsearch.domain.model.MealType
-import com.black.kcalsearch.ui.R
+import com.black.kcalsearch.resources.R
+import androidx.compose.ui.res.stringResource
 import com.black.kcalsearch.ui.state.UiState
+import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.viewmodel.BakingViewModel
 import com.black.kcalsearch.ui.viewmodel.MeasureViewModel
 import com.black.kcalsearch.ui.viewmodel.SaveState
@@ -74,17 +76,6 @@ import kotlin.math.roundToInt
 
 // 저장할 AI 분석 결과 선택
 private enum class AiSource { GEMINI, CLAUDE }
-
-private val MsBgGray = Color(0xFFF5F5F5)
-private val MsCardWhite = Color.White
-private val MsAccentGreen = Color(0xFF1D9E75)
-private val MsTextPrimary = Color(0xFF1A1A1A)
-private val MsTextSecondary = Color(0xFF9E9E9E)
-private val MsErrorBg = Color(0xFFFFF0EC)
-private val MsErrorRed = Color(0xFFD85A30)
-private val MsTrackGray = Color(0xFFEEEEEE)
-private val MsDivider = Color(0xFFEBEBEB)
-private val MsChipSelected = Color(0xFFE8F5EE)
 
 private val dateFormatter = DateTimeFormatter.ofPattern("yyyy년 MM월 dd일 (E)")
 
@@ -166,10 +157,10 @@ fun MeasureScreen(
                                 .toLocalDate()
                     }
                     showDatePicker = false
-                }) { Text("확인") }
+                }) { Text(stringResource(R.string.common_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("취소") }
+                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             },
         ) {
             DatePicker(state = dpState)
@@ -181,24 +172,24 @@ fun MeasureScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MsBgGray)
+                .background(KcalColors.BgPage)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // ── 헤더 ─────────────────────────────────────────────────────────────
         Text(
-            text = "음식 분석",
+            text = stringResource(R.string.measure_title),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = MsTextPrimary,
+            color = KcalColors.TextPrimary,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "음식 사진을 선택하면 AI가 칼로리와 영양소를 분석합니다.",
+            text = stringResource(R.string.measure_description),
             fontSize = 13.sp,
-            color = MsTextSecondary,
+            color = KcalColors.TextTertiary,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(20.dp))
@@ -215,13 +206,13 @@ fun MeasureScreen(
                         )
                     },
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MsCardWhite),
+            colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         ) {
             if (selectedUri != null) {
                 AsyncImage(
                     model = selectedUri,
-                    contentDescription = "선택된 음식 이미지",
+                    contentDescription = stringResource(R.string.measure_selected_image),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -236,20 +227,20 @@ fun MeasureScreen(
                             Modifier
                                 .size(72.dp)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFE8F5EE)),
+                                .background(KcalColors.AccentGreenLight),
                         contentAlignment = Alignment.Center,
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_nav_measure),
                             contentDescription = null,
                             modifier = Modifier.size(36.dp),
-                            colorFilter = ColorFilter.tint(MsAccentGreen),
+                            colorFilter = ColorFilter.tint(KcalColors.AccentGreen),
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("사진을 선택해 주세요", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MsTextPrimary)
+                    Text(stringResource(R.string.measure_select_photo), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextPrimary)
                     Spacer(Modifier.height(4.dp))
-                    Text("탭하여 갤러리에서 불러오기", fontSize = 13.sp, color = MsTextSecondary)
+                    Text(stringResource(R.string.measure_choose_photo), fontSize = 13.sp, color = KcalColors.TextTertiary)
                 }
             }
         }
@@ -257,9 +248,9 @@ fun MeasureScreen(
         if (selectedUri != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "다른 사진 선택",
+                text = stringResource(R.string.measure_choose_another),
                 fontSize = 13.sp,
-                color = MsAccentGreen,
+                color = KcalColors.AccentGreen,
                 fontWeight = FontWeight.Medium,
                 modifier =
                     Modifier.clickable {
@@ -281,8 +272,8 @@ fun MeasureScreen(
                 shape = RoundedCornerShape(14.dp),
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = MsAccentGreen,
-                        disabledContainerColor = MsTrackGray,
+                        containerColor = KcalColors.AccentGreen,
+                        disabledContainerColor = KcalColors.Track,
                     ),
             ) {
                 if (uiState is UiState.Loading) {
@@ -292,9 +283,9 @@ fun MeasureScreen(
                         strokeWidth = 2.5.dp,
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("분석 중...", fontSize = 16.sp, color = Color.White)
+                    Text(stringResource(R.string.measure_analyzing), fontSize = 16.sp, color = Color.White)
                 } else {
-                    Text("이미지 분석하기", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.measure_analyze_image), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -302,7 +293,10 @@ fun MeasureScreen(
 
         // ── 에러 ─────────────────────────────────────────────────────────────
         if (uiState is UiState.Error) {
-            AnalysisErrorCard((uiState as UiState.Error).errorMessage)
+            AnalysisErrorCard(
+                (uiState as UiState.Error).errorMessage
+                    ?: stringResource(R.string.error_unknown),
+            )
             Spacer(Modifier.height(24.dp))
         }
 
@@ -377,7 +371,7 @@ private fun AnalysisResultCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MsCardWhite),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -387,10 +381,10 @@ private fun AnalysisResultCard(
             // ── Gemini 분석 — 결과 없으면 노출하지 않음 ─────────────────────
             if (showGemini) {
                 AiSection(
-                    title = "Gemini 분석",
+                    title = stringResource(R.string.measure_ai_gemini),
                     items = result.geminiItems,
                     totalKcal = result.geminiTotalCaloriesKcal,
-                    titleColor = Color(0xFF1D9E75),
+                    titleColor = KcalColors.BrandGemini,
                     isSelected = selectedAi == AiSource.GEMINI,
                     onSelect = { onAiSelected(AiSource.GEMINI) },
                 )
@@ -399,17 +393,17 @@ private fun AnalysisResultCard(
             // 구분선: 두 섹션 모두 있을 때만 표시
             if (showGemini && showClaude) {
                 Spacer(Modifier.height(16.dp))
-                HorizontalDivider(color = MsDivider, thickness = 1.dp)
+                HorizontalDivider(color = KcalColors.Border, thickness = 1.dp)
                 Spacer(Modifier.height(16.dp))
             }
 
             // ── Claude 분석 — 결과 없으면 노출하지 않음 ─────────────────────
             if (showClaude) {
                 AiSection(
-                    title = "Claude 분석",
+                    title = stringResource(R.string.measure_ai_claude),
                     items = result.claudeItems,
                     totalKcal = result.claudeTotalCaloriesKcal,
-                    titleColor = Color(0xFF7B61FF),
+                    titleColor = KcalColors.BrandClaude,
                     isSelected = selectedAi == AiSource.CLAUDE,
                     onSelect = { onAiSelected(AiSource.CLAUDE) },
                 )
@@ -458,14 +452,14 @@ private fun AiSection(
                 text = "${totalKcal.roundToInt()} kcal",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (isSelected) titleColor else MsTextSecondary,
+                color = if (isSelected) titleColor else KcalColors.TextTertiary,
             )
         }
 
         // 음식 목록
         if (items.isEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text("분석 결과 없음", fontSize = 13.sp, color = MsTextSecondary)
+            Text(stringResource(R.string.measure_no_result), fontSize = 13.sp, color = KcalColors.TextTertiary)
         } else {
             Spacer(Modifier.height(10.dp))
             items.forEachIndexed { idx, item ->
@@ -473,7 +467,7 @@ private fun AiSection(
                 if (idx < items.lastIndex) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MsDivider,
+                        color = KcalColors.Border,
                         thickness = 0.5.dp,
                     )
                 }
@@ -493,7 +487,7 @@ private fun RadioDot(
             Modifier
                 .size(20.dp)
                 .clip(CircleShape)
-                .border(2.dp, if (selected) color else Color(0xFFCCCCCC), CircleShape),
+                .border(2.dp, if (selected) color else KcalColors.Chevron, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
@@ -518,11 +512,11 @@ private fun MealTypeSelector(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MsCardWhite),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text("식사 구분", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MsTextSecondary)
+            Text(stringResource(R.string.record_meal_category), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextTertiary)
             Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -535,10 +529,10 @@ private fun MealTypeSelector(
                             Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSelected) MsChipSelected else MsBgGray)
+                                .background(if (isSelected) KcalColors.AccentGreenLight else KcalColors.BgPage)
                                 .border(
                                     width = if (isSelected) 1.5.dp else 0.dp,
-                                    color = if (isSelected) MsAccentGreen else Color.Transparent,
+                                    color = if (isSelected) KcalColors.AccentGreen else Color.Transparent,
                                     shape = RoundedCornerShape(12.dp),
                                 ).clickable { onSelect(meal) }
                                 .padding(vertical = 10.dp),
@@ -548,7 +542,7 @@ private fun MealTypeSelector(
                             text = meal.displayName,
                             fontSize = 14.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MsAccentGreen else MsTextSecondary,
+                            color = if (isSelected) KcalColors.AccentGreen else KcalColors.TextTertiary,
                         )
                     }
                 }
@@ -567,7 +561,7 @@ private fun DateSelector(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MsCardWhite),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Row(
@@ -580,16 +574,16 @@ private fun DateSelector(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
-                Text("날짜", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MsTextSecondary)
+                Text(stringResource(R.string.record_date), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextTertiary)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = date.format(dateFormatter),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
-                    color = MsTextPrimary,
+                    color = KcalColors.TextPrimary,
                 )
             }
-            Text("변경 >", fontSize = 13.sp, color = MsAccentGreen, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.home_change_chevron), fontSize = 13.sp, color = KcalColors.AccentGreen, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -609,10 +603,10 @@ private fun SaveButton(
                         .fillMaxWidth()
                         .height(52.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF4CAF50)),
+                        .background(KcalColors.Success),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("저장 완료!", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(stringResource(R.string.common_save_complete), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         }
 
@@ -624,14 +618,19 @@ private fun SaveButton(
                             .fillMaxWidth()
                             .height(52.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(MsErrorRed)
+                            .background(KcalColors.Error)
                             .clickable(onClick = onSave),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("다시 시도", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    Text(stringResource(R.string.common_retry), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(saveState.message, fontSize = 12.sp, color = MsErrorRed, modifier = Modifier.fillMaxWidth())
+                Text(
+                    text = saveState.message ?: stringResource(R.string.error_save_failed_default),
+                    fontSize = 12.sp,
+                    color = KcalColors.Error,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
@@ -643,8 +642,8 @@ private fun SaveButton(
                 shape = RoundedCornerShape(14.dp),
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = MsAccentGreen,
-                        disabledContainerColor = MsTrackGray,
+                        containerColor = KcalColors.AccentGreen,
+                        disabledContainerColor = KcalColors.Track,
                     ),
             ) {
                 if (saveState is SaveState.Saving) {
@@ -654,9 +653,9 @@ private fun SaveButton(
                         strokeWidth = 2.5.dp,
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("저장 중...", fontSize = 16.sp, color = Color.White)
+                    Text(stringResource(R.string.common_saving), fontSize = 16.sp, color = Color.White)
                 } else {
-                    Text("저장하기", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.common_save), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -669,21 +668,33 @@ private fun SaveButton(
 private fun FoodItemRow(item: DetectedFoodItem) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(item.foodName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MsTextPrimary)
+            Text(item.foodName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextPrimary)
             if (item.portionDescription.isNotBlank()) {
-                Text(item.portionDescription, fontSize = 11.sp, color = MsTextSecondary)
+                Text(item.portionDescription, fontSize = 11.sp, color = KcalColors.TextTertiary)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("탄 ${item.macros.carbohydrateG.roundToInt()}g", fontSize = 11.sp, color = Color(0xFFEF9F27))
-                Text("단 ${item.macros.proteinG.roundToInt()}g", fontSize = 11.sp, color = Color(0xFF378ADD))
-                Text("지 ${item.macros.fatG.roundToInt()}g", fontSize = 11.sp, color = Color(0xFFD85A30))
+                Text(
+                    text = stringResource(R.string.nutrition_carbs_short_value, item.macros.carbohydrateG.roundToInt()),
+                    fontSize = 11.sp,
+                    color = KcalColors.MacroCarbs,
+                )
+                Text(
+                    text = stringResource(R.string.nutrition_protein_short_value, item.macros.proteinG.roundToInt()),
+                    fontSize = 11.sp,
+                    color = KcalColors.MacroProtein,
+                )
+                Text(
+                    text = stringResource(R.string.nutrition_fat_short_value, item.macros.fatG.roundToInt()),
+                    fontSize = 11.sp,
+                    color = KcalColors.MacroFat,
+                )
             }
         }
         Text(
             "${item.caloriesKcal.roundToInt()} kcal",
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
-            color = MsTextPrimary,
+            color = KcalColors.TextPrimary,
         )
     }
 }
@@ -700,9 +711,9 @@ private fun TextSearchSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "결과가 마음에 안들면 텍스트로 검색해 보세요",
+            text = stringResource(R.string.measure_text_search_hint),
             fontSize = 12.sp,
-            color = MsTextSecondary,
+            color = KcalColors.TextTertiary,
             modifier = Modifier.padding(bottom = 8.dp),
         )
         Row(
@@ -715,9 +726,9 @@ private fun TextSearchSection(
                 onValueChange = onQueryChange,
                 placeholder = {
                     Text(
-                        text = "음식 이름을 입력하세요",
+                        text = stringResource(R.string.measure_input_food_name),
                         fontSize = 13.sp,
-                        color = MsTextSecondary,
+                        color = KcalColors.TextTertiary,
                     )
                 },
                 singleLine = true,
@@ -729,8 +740,8 @@ private fun TextSearchSection(
                 enabled = query.isNotBlank() && !isLoading,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MsAccentGreen,
-                    disabledContainerColor = MsTrackGray,
+                    containerColor = KcalColors.AccentGreen,
+                    disabledContainerColor = KcalColors.Track,
                 ),
             ) {
                 if (isLoading) {
@@ -740,7 +751,7 @@ private fun TextSearchSection(
                         strokeWidth = 2.dp,
                     )
                 } else {
-                    Text("검색", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.measure_search), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -752,13 +763,13 @@ private fun AnalysisErrorCard(message: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MsErrorBg),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.ErrorBg),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text("분석 실패", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MsErrorRed)
+            Text(stringResource(R.string.measure_analyze_failed), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KcalColors.Error)
             Spacer(Modifier.height(6.dp))
-            Text(message, fontSize = 13.sp, color = MsErrorRed, lineHeight = 20.sp)
+            Text(message, fontSize = 13.sp, color = KcalColors.Error, lineHeight = 20.sp)
         }
     }
 }

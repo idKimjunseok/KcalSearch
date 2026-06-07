@@ -36,6 +36,7 @@ includeProject(childName = "camera")
 includeProject(childName = "kcalSearch-database")
 includeProject(childName = "kcalSearch-data")
 includeProject(childName = "kcalSearch-domain")
+includeProject(childName = "kcalSearch-resources")
 includeProject(childName = "kcalSearch-ui")
 
 

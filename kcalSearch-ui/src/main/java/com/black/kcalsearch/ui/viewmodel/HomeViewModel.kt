@@ -1,6 +1,5 @@
 package com.black.kcalsearch.ui.viewmodel
 
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.black.kcalsearch.domain.model.FoodRecord
@@ -24,17 +23,22 @@ import javax.inject.Inject
 
 // ─── UI 모델 ──────────────────────────────────────────────────────────────────
 
+enum class MacroKind { PROTEIN, CARBS, FAT }
+
 data class MacroNutrient(
-    val name: String,
+    val kind: MacroKind,
     val current: Float,
     val goal: Float,
-    val color: Color,
 )
 
+/**
+ * UI 표시 모델. name이 null이면 placeholder("아직 기록 없음")로 표시한다.
+ * (ViewModel은 Context를 받지 않으므로 placeholder 문구는 UI에서 stringResource로 해석)
+ */
 data class DietItem(
     val emoji: String,
     val mealTime: String,
-    val name: String,
+    val name: String?,
     val kcal: Int?,
     val isAddSlot: Boolean = false,
 )
@@ -135,7 +139,7 @@ class HomeViewModel
                         DietItem(
                             emoji = mealType.icon,
                             mealTime = mealType.displayName,
-                            name = "아직 기록 없음",
+                            name = null,
                             kcal = null,
                             isAddSlot = true,
                         )
@@ -158,9 +162,9 @@ class HomeViewModel
 
             val macros =
                 listOf(
-                    MacroNutrient("단백질", totalProtein, 117f, Color(0xFF378ADD)),
-                    MacroNutrient("탄수화물", totalCarbs, 368f, Color(0xFFEF9F27)),
-                    MacroNutrient("지방", totalFat, 91f, Color(0xFFD85A30)),
+                    MacroNutrient(MacroKind.PROTEIN, totalProtein, 117f),
+                    MacroNutrient(MacroKind.CARBS, totalCarbs, 368f),
+                    MacroNutrient(MacroKind.FAT, totalFat, 91f),
                 )
 
             val dateLabel =

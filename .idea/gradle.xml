@@ -30,6 +30,7 @@
             <option value="$PROJECT_DIR$/kcalSearch-data" />
             <option value="$PROJECT_DIR$/kcalSearch-database" />
             <option value="$PROJECT_DIR$/kcalSearch-domain" />
+            <option value="$PROJECT_DIR$/kcalSearch-resources" />
             <option value="$PROJECT_DIR$/kcalSearch-ui" />
             <option value="$PROJECT_DIR$/retrofit" />
           </set>

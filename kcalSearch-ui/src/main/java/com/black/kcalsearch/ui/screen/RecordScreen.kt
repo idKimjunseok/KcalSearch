@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,23 +39,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.black.kcalsearch.domain.model.FoodRecord
 import com.black.kcalsearch.domain.model.MealType
+import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.viewmodel.MealSection
 import com.black.kcalsearch.ui.viewmodel.RecordViewModel
 import kotlin.math.roundToInt
-
-// ─── Design tokens ────────────────────────────────────────────────────────────
-
-private val RcBgGray = Color(0xFFF5F5F5)
-private val RcCardWhite = Color.White
-private val RcAccentGreen = Color(0xFF1D9E75)
-private val RcGreenLight = Color(0xFFE8F5EE)
-private val RcTextPrimary = Color(0xFF1A1A1A)
-private val RcTextSecondary = Color(0xFF9E9E9E)
-private val RcDivider = Color(0xFFEBEBEB)
-private val RcTrackGray = Color(0xFFEEEEEE)
-private val RcProteinBlue = Color(0xFF378ADD)
-private val RcCarbsOrange = Color(0xFFEF9F27)
-private val RcFatRed = Color(0xFFD85A30)
 
 private val MealType.icon get() =
     when (this) {
@@ -77,7 +66,7 @@ fun RecordScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(RcBgGray)
+                .background(KcalColors.BgPage)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 20.dp),
     ) {
@@ -108,10 +97,10 @@ fun RecordScreen(
 @Composable
 private fun DateHeader(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text = "오늘", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = RcTextPrimary)
+        Text(text = stringResource(R.string.home_today_short), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KcalColors.TextPrimary)
         if (label.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            Text(text = "· $label", fontSize = 15.sp, color = RcTextSecondary)
+            Text(text = "· $label", fontSize = 15.sp, color = KcalColors.TextTertiary)
         }
     }
 }
@@ -127,7 +116,7 @@ private fun MealCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = RcCardWhite),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -145,7 +134,7 @@ private fun MealCard(
                         text = section.mealType.displayName,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = RcTextPrimary,
+                        color = KcalColors.TextPrimary,
                     )
                 }
 
@@ -153,19 +142,19 @@ private fun MealCard(
                 if (section.items.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "수정",
+                            text = stringResource(R.string.common_edit),
                             fontSize = 13.sp,
-                            color = RcTextSecondary,
+                            color = KcalColors.TextTertiary,
                             modifier = Modifier.clickable(onClick = onEditClick),
                         )
                         Spacer(Modifier.width(10.dp))
-                        Box(modifier = Modifier.width(1.dp).height(12.dp).background(RcDivider))
+                        Box(modifier = Modifier.width(1.dp).height(12.dp).background(KcalColors.Border))
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "${section.totalCalories} kcal",
+                            text = stringResource(R.string.record_section_kcal_format, section.totalCalories),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = RcAccentGreen,
+                            color = KcalColors.AccentGreen,
                         )
                     }
                 }
@@ -181,9 +170,9 @@ private fun MealCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "아직 기록이 없어요",
+                        text = stringResource(R.string.home_no_records),
                         fontSize = 13.sp,
-                        color = RcTextSecondary,
+                        color = KcalColors.TextTertiary,
                     )
                     MeasureButton(onClick = onNavigateToMeasure)
                 }
@@ -195,13 +184,13 @@ private fun MealCard(
                     if (idx < section.items.lastIndex) {
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 8.dp),
-                            color = RcDivider,
+                            color = KcalColors.Border,
                             thickness = 0.5.dp,
                         )
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = RcDivider, thickness = 1.dp)
+                HorizontalDivider(color = KcalColors.Border, thickness = 1.dp)
                 Spacer(Modifier.height(10.dp))
                 NutrientSummaryRow(
                     carbs = section.totalCarbs,
@@ -221,17 +210,17 @@ private fun MeasureButton(onClick: () -> Unit) {
         modifier =
             Modifier
                 .clip(RoundedCornerShape(10.dp))
-                .background(RcGreenLight)
-                .border(width = 1.dp, color = RcAccentGreen, shape = RoundedCornerShape(10.dp))
+                .background(KcalColors.AccentGreenLight)
+                .border(width = 1.dp, color = KcalColors.AccentGreen, shape = RoundedCornerShape(10.dp))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "+ 측정하기",
+            text = stringResource(R.string.measure_start_button),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            color = RcAccentGreen,
+            color = KcalColors.AccentGreen,
         )
     }
 }
@@ -246,16 +235,16 @@ private fun FoodRecordRow(record: FoodRecord) {
                 text = record.foodName,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                color = RcTextPrimary,
+                color = KcalColors.TextPrimary,
             )
             Spacer(Modifier.height(3.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NutrientBadge("탄수화물", record.carbohydrate, RcCarbsOrange)
-                NutrientBadge("단백질", record.protein, RcProteinBlue)
-                NutrientBadge("지방", record.fat, RcFatRed)
+                NutrientBadge(stringResource(R.string.nutrition_carbs), record.carbohydrate, KcalColors.MacroCarbs)
+                NutrientBadge(stringResource(R.string.nutrition_protein), record.protein, KcalColors.MacroProtein)
+                NutrientBadge(stringResource(R.string.nutrition_fat), record.fat, KcalColors.MacroFat)
             }
         }
-        Text(text = "${record.calories} kcal", fontSize = 13.sp, color = RcTextSecondary)
+        Text(text = stringResource(R.string.record_section_kcal_format, record.calories), fontSize = 13.sp, color = KcalColors.TextTertiary)
     }
 }
 
@@ -270,7 +259,7 @@ private fun NutrientBadge(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(3.dp))
-        Text(text = "$label ${value.roundToInt()}g", fontSize = 11.sp, color = RcTextSecondary)
+        Text(text = "$label ${value.roundToInt()}g", fontSize = 11.sp, color = KcalColors.TextTertiary)
     }
 }
 
@@ -283,9 +272,9 @@ private fun NutrientSummaryRow(
     protein: Float,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        NutrientSummaryItem("탄수화물", carbs, RcCarbsOrange, Modifier.weight(1f))
-        NutrientSummaryItem("단백질", protein, RcProteinBlue, Modifier.weight(1f))
-        NutrientSummaryItem("지방", fat, RcFatRed, Modifier.weight(1f))
+        NutrientSummaryItem(stringResource(R.string.nutrition_carbs), carbs, KcalColors.MacroCarbs, Modifier.weight(1f))
+        NutrientSummaryItem(stringResource(R.string.nutrition_protein), protein, KcalColors.MacroProtein, Modifier.weight(1f))
+        NutrientSummaryItem(stringResource(R.string.nutrition_fat), fat, KcalColors.MacroFat, Modifier.weight(1f))
     }
 }
 
@@ -297,7 +286,7 @@ private fun NutrientSummaryItem(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, fontSize = 11.sp, color = RcTextSecondary)
+        Text(label, fontSize = 11.sp, color = KcalColors.TextTertiary)
         Spacer(Modifier.height(2.dp))
         Text(text = "${value.roundToInt()}g", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = color)
     }
@@ -317,11 +306,11 @@ private fun SummaryCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = RcCardWhite),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text(text = "오늘 총 섭취", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = RcTextPrimary)
+            Text(text = stringResource(R.string.home_today_total), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KcalColors.TextPrimary)
             Spacer(Modifier.height(12.dp))
 
             Row(
@@ -329,27 +318,27 @@ private fun SummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Text(text = "$totalCalories", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = RcAccentGreen)
+                Text(text = "$totalCalories", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = KcalColors.AccentGreen)
                 Text(
-                    text = "kcal",
+                    text = stringResource(R.string.kcal_unit),
                     fontSize = 15.sp,
-                    color = RcTextSecondary,
+                    color = KcalColors.TextTertiary,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
             }
 
             Spacer(Modifier.height(16.dp))
-            HorizontalDivider(color = RcDivider, thickness = 0.5.dp)
+            HorizontalDivider(color = KcalColors.Border, thickness = 0.5.dp)
             Spacer(Modifier.height(16.dp))
 
-            Text(text = "영양소 섭취", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RcTextSecondary)
+            Text(text = stringResource(R.string.home_nutrients), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextTertiary)
             Spacer(Modifier.height(12.dp))
 
-            SummaryMacroRow("단백질", totalProtein, maxG, RcProteinBlue)
+            SummaryMacroRow(stringResource(R.string.nutrition_protein), totalProtein, maxG, KcalColors.MacroProtein)
             Spacer(Modifier.height(10.dp))
-            SummaryMacroRow("탄수화물", totalCarbs, maxG, RcCarbsOrange)
+            SummaryMacroRow(stringResource(R.string.nutrition_carbs), totalCarbs, maxG, KcalColors.MacroCarbs)
             Spacer(Modifier.height(10.dp))
-            SummaryMacroRow("지방", totalFat, maxG, RcFatRed)
+            SummaryMacroRow(stringResource(R.string.nutrition_fat), totalFat, maxG, KcalColors.MacroFat)
         }
     }
 }
@@ -365,11 +354,11 @@ private fun SummaryMacroRow(
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(8.dp))
-        Text(label, fontSize = 13.sp, color = RcTextPrimary, modifier = Modifier.width(56.dp))
+        Text(label, fontSize = 13.sp, color = KcalColors.TextPrimary, modifier = Modifier.width(56.dp))
         Spacer(Modifier.width(8.dp))
         Canvas(modifier = Modifier.weight(1f).height(8.dp)) {
             val r = size.height / 2
-            drawRoundRect(color = RcTrackGray, size = size, cornerRadius = CornerRadius(r))
+            drawRoundRect(color = KcalColors.Track, size = size, cornerRadius = CornerRadius(r))
             if (progress > 0f) {
                 drawRoundRect(
                     color = color,
@@ -379,6 +368,6 @@ private fun SummaryMacroRow(
             }
         }
         Spacer(Modifier.width(10.dp))
-        Text("${valueG.roundToInt()}g", fontSize = 13.sp, color = RcTextSecondary)
+        Text("${valueG.roundToInt()}g", fontSize = 13.sp, color = KcalColors.TextTertiary)
     }
 }

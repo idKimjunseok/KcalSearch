@@ -20,20 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-// ─── Design tokens ────────────────────────────────────────────────────────────
-
-private val MrBgGray       = Color(0xFFF5F5F5)
-private val MrCardWhite    = Color.White
-private val MrBorder       = Color(0xFFEBEBEB)
-private val MrTextPrimary  = Color(0xFF1A1A1A)
-private val MrTextSecondary = Color(0xFF9E9E9E)
-private val MrChevron      = Color(0xFFCCCCCC)
+import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.theme.KcalColors
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -49,14 +42,14 @@ fun MoreScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MrBgGray)
+            .background(KcalColors.BgPage)
             .padding(horizontal = 16.dp, vertical = 20.dp),
     ) {
         Text(
-            text = "더보기",
+            text = stringResource(R.string.tab_more),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = MrTextPrimary,
+            color = KcalColors.TextPrimary,
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -64,27 +57,27 @@ fun MoreScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MrCardWhite),
-            border = androidx.compose.foundation.BorderStroke(0.5.dp, MrBorder),
+            colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
+            border = androidx.compose.foundation.BorderStroke(0.5.dp, KcalColors.Border),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Column {
                 MoreMenuItem(
-                    title = "내정보",
+                    title = stringResource(R.string.myinfo_title),
                     onClick = onNavigateToMyInfo,
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MrBorder,
+                    color = KcalColors.Border,
                     thickness = 0.5.dp,
                 )
                 MoreMenuItem(
-                    title = "피드백",
+                    title = stringResource(R.string.more_feedback),
                     onClick = onNavigateToFeedback,
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MrBorder,
+                    color = KcalColors.Border,
                     thickness = 0.5.dp,
                 )
                 MoreVersionItem(versionName = versionName)
@@ -112,13 +105,13 @@ private fun MoreMenuItem(
             text = title,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = MrTextPrimary,
+            color = KcalColors.TextPrimary,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = "›",
             fontSize = 20.sp,
-            color = MrChevron,
+            color = KcalColors.Chevron,
         )
     }
 }
@@ -137,16 +130,16 @@ private fun MoreVersionItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "버전정보",
+            text = stringResource(R.string.more_version),
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = MrTextPrimary,
+            color = KcalColors.TextPrimary,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = versionName,
             fontSize = 14.sp,
-            color = MrTextSecondary,
+            color = KcalColors.TextTertiary,
         )
     }
 }

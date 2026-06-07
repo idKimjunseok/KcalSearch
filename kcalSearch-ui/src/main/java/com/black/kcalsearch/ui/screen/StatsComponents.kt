@@ -22,28 +22,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.viewmodel.StatsFoodRow
 import com.black.kcalsearch.ui.viewmodel.StatsPeriod
 import kotlinx.collections.immutable.ImmutableList
-
-// ─── Design tokens ────────────────────────────────────────────────────────────
-
-private val StCardBg       = Color.White
-private val StBorder       = Color(0xFFEBEBEB)
-private val StBgPage       = Color(0xFFF7F7F5)
-private val StAccentGreen  = Color(0xFF1D9E75)
-private val StBlue         = Color(0xFF378ADD)
-private val StTextPrimary  = Color(0xFF1A1A1A)
-private val StTextSecondary = Color(0xFF6B6B6B)
-private val StTextTertiary = Color(0xFFAAAAAA)
-private val StTabSelected  = Color.White
-private val StTabBg        = Color(0xFFEBEBEB)
-private val StDivider      = Color(0xFFF0EEE8)
-private val StBarBg        = Color(0xFFF0EEE8)
 
 // ─── 기간 탭 ──────────────────────────────────────────────────────────────────
 
@@ -57,7 +45,7 @@ fun StatsPeriodTabBar(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(StTabBg)
+            .background(KcalColors.Border)
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -67,16 +55,16 @@ fun StatsPeriodTabBar(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(7.dp))
-                    .background(if (isSelected) StTabSelected else Color.Transparent)
+                    .background(if (isSelected) KcalColors.Surface else Color.Transparent)
                     .clickable { onSelect(period) }
                     .padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = period.displayName,
+                    text = stringResource(period.tabLabelRes()),
                     fontSize = 11.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isSelected) StAccentGreen else StTextTertiary,
+                    color = if (isSelected) KcalColors.AccentGreen else KcalColors.TextHint,
                 )
             }
         }
@@ -95,8 +83,8 @@ fun StatsSummaryCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = StCardBg),
-        border = androidx.compose.foundation.BorderStroke(0.5.dp, StBorder),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, KcalColors.Border),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
@@ -108,22 +96,22 @@ fun StatsSummaryCard(
         ) {
             StatsSummaryItem(
                 value = avgKcal,
-                label = "일평균 kcal",
-                valueColor = StAccentGreen,
+                label = stringResource(R.string.stats_avg_kcal),
+                valueColor = KcalColors.AccentGreen,
                 modifier = Modifier.weight(1f),
             )
             StatsSummaryDivider()
             StatsSummaryItem(
                 value = totalKcal,
-                label = "총 섭취 kcal",
-                valueColor = StAccentGreen,
+                label = stringResource(R.string.stats_total_kcal),
+                valueColor = KcalColors.AccentGreen,
                 modifier = Modifier.weight(1f),
             )
             StatsSummaryDivider()
             StatsSummaryItem(
                 value = recordDays,
-                label = "기록일수",
-                valueColor = StBlue,
+                label = stringResource(R.string.stats_record_days),
+                valueColor = KcalColors.MacroProtein,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -151,7 +139,7 @@ private fun StatsSummaryItem(
         Text(
             text = label,
             fontSize = 9.sp,
-            color = StTextTertiary,
+            color = KcalColors.TextHint,
         )
     }
 }
@@ -162,7 +150,7 @@ private fun StatsSummaryDivider(modifier: Modifier = Modifier) {
         modifier = modifier
             .width(0.5.dp)
             .height(30.dp)
-            .background(StBorder),
+            .background(KcalColors.Border),
     )
 }
 
@@ -179,8 +167,8 @@ fun StatsFoodListCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = StCardBg),
-        border = androidx.compose.foundation.BorderStroke(0.5.dp, StBorder),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, KcalColors.Border),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
@@ -188,7 +176,7 @@ fun StatsFoodListCard(
                 text = title,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                color = StTextSecondary,
+                color = KcalColors.TextSecondary,
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -199,27 +187,32 @@ fun StatsFoodListCard(
                     .padding(bottom = 6.dp),
             ) {
                 Text(
-                    text = "구분",
+                    text = stringResource(R.string.stats_list_header_category),
                     fontSize = 9.sp,
-                    color = StTextTertiary,
+                    color = KcalColors.TextHint,
                     modifier = Modifier.width(48.dp),
                 )
-                Text("음식", fontSize = 9.sp, color = StTextTertiary, modifier = Modifier.weight(1f))
                 Text(
-                    text = "칼로리",
+                    text = stringResource(R.string.stats_list_header_food),
                     fontSize = 9.sp,
-                    color = StTextTertiary,
+                    color = KcalColors.TextHint,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = stringResource(R.string.stats_list_header_calories),
+                    fontSize = 9.sp,
+                    color = KcalColors.TextHint,
                     modifier = Modifier.width(56.dp),
                 )
             }
-            HorizontalDivider(color = StDivider, thickness = 0.5.dp)
+            HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
 
             if (records.isEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "기록이 없어요",
+                    text = stringResource(R.string.stats_no_records),
                     fontSize = 13.sp,
-                    color = StTextTertiary,
+                    color = KcalColors.TextHint,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -244,7 +237,7 @@ private fun StatsFoodGroupHeader(
         text = label,
         fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
-        color = StTextPrimary,
+        color = KcalColors.TextPrimary,
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 10.dp, bottom = 4.dp),
@@ -268,14 +261,14 @@ private fun StatsFoodLeafRow(
         Text(
             text = "- ${row.label}",
             fontSize = 10.sp,
-            color = StTextSecondary,
+            color = KcalColors.TextSecondary,
             modifier = Modifier.width(48.dp),
         )
         Text(
             text = row.foods,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
-            color = StTextPrimary,
+            color = KcalColors.TextPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -289,7 +282,7 @@ private fun StatsFoodLeafRow(
                 text = "%,d".format(row.kcal),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                color = StAccentGreen,
+                color = KcalColors.AccentGreen,
             )
             Spacer(modifier = Modifier.height(3.dp))
             Box(
@@ -297,13 +290,13 @@ private fun StatsFoodLeafRow(
                     .fillMaxWidth()
                     .height(3.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(StBarBg),
+                    .background(KcalColors.Divider),
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(barProgress)
                         .height(3.dp)
-                        .background(StAccentGreen),
+                        .background(KcalColors.AccentGreen),
                 )
             }
         }

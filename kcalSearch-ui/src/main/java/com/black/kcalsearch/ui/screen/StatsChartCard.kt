@@ -20,46 +20,39 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.viewmodel.StatsChartData
 import kotlinx.collections.immutable.ImmutableList
-
-// ─── Design tokens ────────────────────────────────────────────────────────────
-
-private val StChartGreen    = Color(0xFF1D9E75)
-private val StChartGridLine = Color(0xFFF0EEE8)
-private val StChartLabelY   = Color(0xFFCCCCCC)
-private val StChartLabelX   = Color(0xFFAAAAAA)
-private val StChartCardBg   = Color.White
-private val StChartBorder   = Color(0xFFEBEBEB)
-private val StChartTitleColor = Color(0xFF6B6B6B)
-private val StChartRecommended = Color(0xFFE89A29)
 
 // ─── 차트 카드 ────────────────────────────────────────────────────────────────
 
 @Composable
 fun StatsChartCard(
     chartData: StatsChartData,
+    title: String,
     modifier: Modifier = Modifier,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = StChartCardBg),
-        border = androidx.compose.foundation.BorderStroke(0.5.dp, StChartBorder),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, KcalColors.Border),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp)) {
             Text(
-                text = chartData.title,
+                text = title,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                color = StChartTitleColor,
+                color = KcalColors.TextSecondary,
             )
             Spacer(modifier = Modifier.height(10.dp))
             StatsLineChart(
@@ -84,13 +77,14 @@ private fun StatsLineChart(
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val yLabelStyle = TextStyle(fontSize = 7.sp, color = StChartLabelY)
-    val xLabelStyle = TextStyle(fontSize = 8.sp, color = StChartLabelX)
+    val yLabelStyle = TextStyle(fontSize = 7.sp, color = KcalColors.Chevron)
+    val xLabelStyle = TextStyle(fontSize = 8.sp, color = KcalColors.TextHint)
     val recommendedLabelStyle = TextStyle(
         fontSize = 8.sp,
-        color = StChartRecommended,
+        color = KcalColors.Warning,
         fontWeight = FontWeight.SemiBold,
     )
+    val recommendedLabelText = stringResource(R.string.stats_chart_recommended)
 
     Canvas(modifier = modifier) {
         if (values.isEmpty()) return@Canvas
@@ -114,7 +108,7 @@ private fun StatsLineChart(
         // ── 그리드 라인 ───────────────────────────────────────────────────────
         listOf(0.25f, 0.5f, 0.75f, 1f).forEach { t ->
             drawLine(
-                color = StChartGridLine,
+                color = KcalColors.Divider,
                 start = Offset(padL, padT + chartH * t),
                 end = Offset(padL + chartW, padT + chartH * t),
                 strokeWidth = 0.5.dp.toPx(),
@@ -125,7 +119,7 @@ private fun StatsLineChart(
         if (recommendedKcal != null) {
             val yRec = yPos(recommendedKcal.toFloat())
             drawLine(
-                color = StChartRecommended,
+                color = KcalColors.Warning,
                 start = Offset(padL, yRec),
                 end = Offset(padL + chartW, yRec),
                 strokeWidth = 1.2.dp.toPx(),
@@ -134,7 +128,7 @@ private fun StatsLineChart(
                     phase = 0f,
                 ),
             )
-            val recLabel = textMeasurer.measure("권장", recommendedLabelStyle)
+            val recLabel = textMeasurer.measure(recommendedLabelText, recommendedLabelStyle)
             drawText(
                 textLayoutResult = recLabel,
                 topLeft = Offset(
@@ -158,7 +152,7 @@ private fun StatsLineChart(
         drawPath(
             path = fillPath,
             brush = Brush.verticalGradient(
-                colors = listOf(StChartGreen.copy(alpha = 0.18f), Color.Transparent),
+                colors = listOf(KcalColors.AccentGreen.copy(alpha = 0.18f), Color.Transparent),
                 startY = padT,
                 endY = padT + chartH,
             ),
@@ -174,7 +168,7 @@ private fun StatsLineChart(
         }
         drawPath(
             path = linePath,
-            color = StChartGreen,
+            color = KcalColors.AccentGreen,
             style = Stroke(
                 width = 2.dp.toPx(),
                 cap = StrokeCap.Round,
@@ -187,7 +181,7 @@ private fun StatsLineChart(
             val center = Offset(xPos(i), yPos(v))
             drawCircle(color = Color.White, radius = 3.dp.toPx(), center = center)
             drawCircle(
-                color = StChartGreen,
+                color = KcalColors.AccentGreen,
                 radius = 3.dp.toPx(),
                 center = center,
                 style = Stroke(width = 1.5.dp.toPx()),

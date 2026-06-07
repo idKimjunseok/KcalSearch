@@ -1,0 +1,9 @@
+com.black.kcalsearch.resources.kcalSearch-resources-pngs-0 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/build/generated/res/pngs/debug
+com.black.kcalsearch.resources.kcalSearch-resources-resValues-1 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/build/generated/res/resValues/debug
+com.black.kcalsearch.resources.kcalSearch-resources-updated_navigation_xml-2 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/build/generated/updated_navigation_xml/debug
+com.black.kcalsearch.resources.kcalSearch-resources-mergeDebugResources-3 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+com.black.kcalsearch.resources.kcalSearch-resources-mergeDebugResources-4 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+com.black.kcalsearch.resources.kcalSearch-resources-debug-5 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/build/intermediates/merged_res/debug/mergeDebugResources
+com.black.kcalsearch.resources.kcalSearch-resources-debug-6 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/build/intermediates/packaged_res/debug/packageDebugResources
+com.black.kcalsearch.resources.kcalSearch-resources-debug-7 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/src/debug/res
+com.black.kcalsearch.resources.kcalSearch-resources-main-8 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-resources/src/main/res
