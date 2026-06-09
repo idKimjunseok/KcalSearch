@@ -349,6 +349,11 @@ sealed class AndroidLibrary : Library() {
     sealed class PlayServices : AndroidLibrary() {
         override val group: String = "com.google.android.gms"
 
+        object Ads : PlayServices() {
+            override val name: String = "play-services-ads"
+            override val version: String = "25.3.0"
+        }
+
         object Auth : PlayServices() {
             override val name: String = "play-services-auth"
             override val version: String = "20.6.0"

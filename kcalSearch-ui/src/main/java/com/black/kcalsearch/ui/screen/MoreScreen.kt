@@ -40,10 +40,11 @@ fun MoreScreen(
     val versionName = remember { context.resolveVersionName() }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(KcalColors.BgPage)
-            .padding(horizontal = 16.dp, vertical = 20.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(KcalColors.BgPage)
+                .padding(horizontal = 16.dp, vertical = 20.dp),
     ) {
         Text(
             text = stringResource(R.string.tab_more),
@@ -95,10 +96,11 @@ private fun MoreMenuItem(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -124,9 +126,10 @@ private fun MoreVersionItem(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -72,7 +74,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.compose.ui.res.stringResource
 import com.black.camera.isCameraPermissionGranted
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
@@ -91,7 +92,7 @@ private object Route {
     const val RECORD = "Record"
     const val MEASURE = "Measure"
     const val STATS = "Stats"
-    const val MORE    = "More"
+    const val MORE = "More"
     const val MY_INFO = "MyInfo"
 
     /** MEASURE 진입 시 선택된 갤러리 이미지 URI를 전달하기 위한 optional query 파라미터. */
@@ -121,20 +122,27 @@ fun KcalApp() {
     // 카메라 권한이 없는 상태에서 사진촬영을 시도한 경우, 권한 결과를 기다리는 중인지 표시.
     var awaitingCameraPermission by rememberSaveable { mutableStateOf(false) }
 
-    fun navigateToMeasure(uri: Uri? = null, textMode: Boolean = false) {
-        val parts = buildList {
-            uri?.let { add("${Route.ARG_INITIAL_URI}=${Uri.encode(it.toString())}") }
-            if (textMode) add("${Route.ARG_TEXT_MODE}=true")
-        }
-        val route = if (parts.isEmpty()) {
-            Route.MEASURE
-        } else {
-            "${Route.MEASURE}?${parts.joinToString("&")}"
-        }
+    fun navigateToMeasure(
+        uri: Uri? = null,
+        textMode: Boolean = false,
+    ) {
+        val parts =
+            buildList {
+                uri?.let { add("${Route.ARG_INITIAL_URI}=${Uri.encode(it.toString())}") }
+                if (textMode) add("${Route.ARG_TEXT_MODE}=true")
+            }
+        val route =
+            if (parts.isEmpty()) {
+                Route.MEASURE
+            } else {
+                "${Route.MEASURE}?${parts.joinToString("&")}"
+            }
+        // saveState/restoreState를 사용하지 않음: 새 이미지/텍스트 모드로 진입할 때마다
+        // 이전 Measure 화면 상태(및 이전 uri 인자)를 복원하면 새로 선택한 이미지가
+        // 화면에 표시되지 않는 문제가 발생한다. 항상 새 인자로 화면을 새로 생성한다.
         navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            popUpTo(navController.graph.findStartDestination().id)
             launchSingleTop = true
-            restoreState = true
         }
     }
 
@@ -168,63 +176,71 @@ fun KcalApp() {
             )
         },
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
+        Box(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
             NavHost(
                 navController = navController,
                 startDestination = Route.HOME,
             ) {
-            composable(Route.HOME) {
-                HomeScreen(
-                    onNavigateToMeasure = {
-                        navController.navigate(Route.MEASURE) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                )
-            }
-            composable(Route.RECORD) {
-                RecordScreen(
-                    onNavigateToMeasure = {
-                        navController.navigate(Route.MEASURE) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                )
-            }
-            composable(
-                route = Route.MEASURE_WITH_ARGS,
-                arguments = listOf(
-                    navArgument(Route.ARG_INITIAL_URI) {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    },
-                    navArgument(Route.ARG_TEXT_MODE) {
-                        type = NavType.BoolType
-                        defaultValue = false
-                    },
-                ),
-            ) { backStackEntry ->
-                // NavType.StringType은 쿼리 파라미터를 자동 URL-decode하므로 추가 Uri.decode 불필요.
-                val uriString = backStackEntry.arguments?.getString(Route.ARG_INITIAL_URI)
-                val initialUri = uriString?.let { runCatching { Uri.parse(it) }.getOrNull() }
-                val initialTextMode = backStackEntry.arguments?.getBoolean(Route.ARG_TEXT_MODE) == true
-                MeasureScreen(initialUri = initialUri, initialTextMode = initialTextMode)
-            }
-            composable(Route.STATS) { StatsScreen() }
-            composable(Route.MORE) {
-                MoreScreen(
-                    onNavigateToMyInfo = { navController.navigate(Route.MY_INFO) },
-                    onNavigateToFeedback = { /* 추후 개발 */ },
-                )
-            }
-            composable(Route.MY_INFO) {
-                MyInfoScreen(onNavigateBack = { navController.popBackStack() })
-            }
+                composable(Route.HOME) {
+                    HomeScreen(
+                        onNavigateToMeasure = {
+                            navController.navigate(Route.MEASURE) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState =
+                                        true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                    )
+                }
+                composable(Route.RECORD) {
+                    RecordScreen(
+                        onNavigateToMeasure = {
+                            navController.navigate(Route.MEASURE) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState =
+                                        true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                    )
+                }
+                composable(
+                    route = Route.MEASURE_WITH_ARGS,
+                    arguments =
+                        listOf(
+                            navArgument(Route.ARG_INITIAL_URI) {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            },
+                            navArgument(Route.ARG_TEXT_MODE) {
+                                type = NavType.BoolType
+                                defaultValue = false
+                            },
+                        ),
+                ) { backStackEntry ->
+                    // NavType.StringType은 쿼리 파라미터를 자동 URL-decode하므로 추가 Uri.decode 불필요.
+                    val uriString = backStackEntry.arguments?.getString(Route.ARG_INITIAL_URI)
+                    val initialUri = uriString?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                    val initialTextMode =
+                        backStackEntry.arguments?.getBoolean(Route.ARG_TEXT_MODE) == true
+                    MeasureScreen(initialUri = initialUri, initialTextMode = initialTextMode)
+                }
+                composable(Route.STATS) { StatsScreen() }
+                composable(Route.MORE) {
+                    MoreScreen(
+                        onNavigateToMyInfo = { navController.navigate(Route.MY_INFO) },
+                        onNavigateToFeedback = { /* 추후 개발 */ },
+                    )
+                }
+                composable(Route.MY_INFO) {
+                    MyInfoScreen(onNavigateBack = { navController.popBackStack() })
+                }
             }
 
             // ── 카메라 캡처 오버레이 ─────────────────────────────────────────
@@ -484,14 +500,22 @@ fun CalorieSummaryCard(uiState: HomeUiState) {
                         fontWeight = FontWeight.Bold,
                         color = KcalColors.TextPrimary,
                     )
-                    Text(stringResource(R.string.kcal_unit), fontSize = 11.sp, color = KcalColors.TextTertiary)
+                    Text(
+                        stringResource(R.string.kcal_unit),
+                        fontSize = 11.sp,
+                        color = KcalColors.TextTertiary,
+                    )
                 }
             }
 
             Spacer(Modifier.width(20.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.home_today_intake), color = KcalColors.TextTertiary, fontSize = 13.sp)
+                Text(
+                    stringResource(R.string.home_today_intake),
+                    color = KcalColors.TextTertiary,
+                    fontSize = 13.sp,
+                )
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
@@ -515,11 +539,12 @@ fun CalorieSummaryCard(uiState: HomeUiState) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = if (remaining >= 0) {
-                        stringResource(R.string.home_kcal_remaining, remaining)
-                    } else {
-                        stringResource(R.string.home_kcal_over, -remaining)
-                    },
+                    text =
+                        if (remaining >= 0) {
+                            stringResource(R.string.home_kcal_remaining, remaining)
+                        } else {
+                            stringResource(R.string.home_kcal_over, -remaining)
+                        },
                     color = KcalColors.TextTertiary,
                     fontSize = 13.sp,
                 )
@@ -552,18 +577,20 @@ fun MacroNutrientsCard(macros: List<MacroNutrient>) {
 @Composable
 private fun MacroRow(macro: MacroNutrient) {
     val progress = (macro.current / macro.goal).coerceIn(0f, 1f)
-    val color = when (macro.kind) {
-        MacroKind.PROTEIN -> KcalColors.MacroProtein
-        MacroKind.CARBS -> KcalColors.MacroCarbs
-        MacroKind.FAT -> KcalColors.MacroFat
-    }
-    val name = stringResource(
+    val color =
         when (macro.kind) {
-            MacroKind.PROTEIN -> R.string.nutrition_protein
-            MacroKind.CARBS -> R.string.nutrition_carbs
-            MacroKind.FAT -> R.string.nutrition_fat
+            MacroKind.PROTEIN -> KcalColors.MacroProtein
+            MacroKind.CARBS -> KcalColors.MacroCarbs
+            MacroKind.FAT -> KcalColors.MacroFat
         }
-    )
+    val name =
+        stringResource(
+            when (macro.kind) {
+                MacroKind.PROTEIN -> R.string.nutrition_protein
+                MacroKind.CARBS -> R.string.nutrition_carbs
+                MacroKind.FAT -> R.string.nutrition_fat
+            },
+        )
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,

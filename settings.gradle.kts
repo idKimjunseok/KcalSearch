@@ -39,25 +39,37 @@ includeProject(childName = "kcalSearch-domain")
 includeProject(childName = "kcalSearch-resources")
 includeProject(childName = "kcalSearch-ui")
 
+fun includeProjects(
+    parentName: String,
+    childNames: Set<String>,
+) = childNames.forEach { childName -> includeProject(parentName, childName) }
 
-fun includeProjects(parentName: String, childNames: Set<String>) =
-    childNames.forEach { childName -> includeProject(parentName, childName) }
-
-fun includeProject(parentName: String = "", childName: String) {
+fun includeProject(
+    parentName: String = "",
+    childName: String,
+) {
     val projectPath = projectPath(parentName, childName)
     include(projectPath)
     project(projectPath).projectDir = projectDir(parentName, childName)
 }
 
-fun projectPath(parentName: String, childName: String): String =
-    if (parentName.isBlank()) ":$childName" else ":$parentName:$childName"
+fun projectPath(
+    parentName: String,
+    childName: String,
+): String = if (parentName.isBlank()) ":$childName" else ":$parentName:$childName"
 
-fun projectDir(parentName: String, childName: String): File {
+fun projectDir(
+    parentName: String,
+    childName: String,
+): File {
     val path = projectDirPath(parentName, childName)
     return file(path)
 }
 
-fun projectDirPath(parentName: String, childName: String): String =
+fun projectDirPath(
+    parentName: String,
+    childName: String,
+): String =
     if (parentName.isBlank()) {
         childName
     } else {

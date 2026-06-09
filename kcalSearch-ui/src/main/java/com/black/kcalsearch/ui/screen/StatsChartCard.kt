@@ -47,7 +47,9 @@ fun StatsChartCard(
         border = androidx.compose.foundation.BorderStroke(0.5.dp, KcalColors.Border),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp)) {
+        Column(
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
+        ) {
             Text(
                 text = title,
                 fontSize = 11.sp,
@@ -59,9 +61,10 @@ fun StatsChartCard(
                 labels = chartData.labels,
                 values = chartData.values,
                 recommendedKcal = chartData.recommendedKcal,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(130.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(130.dp),
             )
         }
     }
@@ -79,11 +82,12 @@ private fun StatsLineChart(
     val textMeasurer = rememberTextMeasurer()
     val yLabelStyle = TextStyle(fontSize = 7.sp, color = KcalColors.Chevron)
     val xLabelStyle = TextStyle(fontSize = 8.sp, color = KcalColors.TextHint)
-    val recommendedLabelStyle = TextStyle(
-        fontSize = 8.sp,
-        color = KcalColors.Warning,
-        fontWeight = FontWeight.SemiBold,
-    )
+    val recommendedLabelStyle =
+        TextStyle(
+            fontSize = 8.sp,
+            color = KcalColors.Warning,
+            fontWeight = FontWeight.SemiBold,
+        )
     val recommendedLabelText = stringResource(R.string.stats_chart_recommended)
 
     Canvas(modifier = modifier) {
@@ -102,7 +106,9 @@ private fun StatsLineChart(
         val range = (maxVal - minVal).coerceAtLeast(1f)
 
         val lastIndex = (values.size - 1).coerceAtLeast(1)
+
         fun xPos(i: Int) = padL + (i.toFloat() / lastIndex) * chartW
+
         fun yPos(v: Float) = padT + chartH - ((v - minVal) / range) * chartH
 
         // ── 그리드 라인 ───────────────────────────────────────────────────────
@@ -123,57 +129,63 @@ private fun StatsLineChart(
                 start = Offset(padL, yRec),
                 end = Offset(padL + chartW, yRec),
                 strokeWidth = 1.2.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(
-                    intervals = floatArrayOf(8.dp.toPx(), 6.dp.toPx()),
-                    phase = 0f,
-                ),
+                pathEffect =
+                    PathEffect.dashPathEffect(
+                        intervals = floatArrayOf(8.dp.toPx(), 6.dp.toPx()),
+                        phase = 0f,
+                    ),
             )
             val recLabel = textMeasurer.measure(recommendedLabelText, recommendedLabelStyle)
             drawText(
                 textLayoutResult = recLabel,
-                topLeft = Offset(
-                    x = padL + 4.dp.toPx(),
-                    y = yRec - recLabel.size.height - 2.dp.toPx(),
-                ),
+                topLeft =
+                    Offset(
+                        x = padL + 4.dp.toPx(),
+                        y = yRec - recLabel.size.height - 2.dp.toPx(),
+                    ),
             )
         }
 
         // ── 그라디언트 채우기 ─────────────────────────────────────────────────
-        val fillPath = Path().apply {
-            moveTo(xPos(0), yPos(values[0]))
-            for (i in 1 until values.size) {
-                val cx = (xPos(i - 1) + xPos(i)) / 2f
-                cubicTo(cx, yPos(values[i - 1]), cx, yPos(values[i]), xPos(i), yPos(values[i]))
+        val fillPath =
+            Path().apply {
+                moveTo(xPos(0), yPos(values[0]))
+                for (i in 1 until values.size) {
+                    val cx = (xPos(i - 1) + xPos(i)) / 2f
+                    cubicTo(cx, yPos(values[i - 1]), cx, yPos(values[i]), xPos(i), yPos(values[i]))
+                }
+                lineTo(xPos(values.size - 1), padT + chartH)
+                lineTo(padL, padT + chartH)
+                close()
             }
-            lineTo(xPos(values.size - 1), padT + chartH)
-            lineTo(padL, padT + chartH)
-            close()
-        }
         drawPath(
             path = fillPath,
-            brush = Brush.verticalGradient(
-                colors = listOf(KcalColors.AccentGreen.copy(alpha = 0.18f), Color.Transparent),
-                startY = padT,
-                endY = padT + chartH,
-            ),
+            brush =
+                Brush.verticalGradient(
+                    colors = listOf(KcalColors.AccentGreen.copy(alpha = 0.18f), Color.Transparent),
+                    startY = padT,
+                    endY = padT + chartH,
+                ),
         )
 
         // ── 라인 ─────────────────────────────────────────────────────────────
-        val linePath = Path().apply {
-            moveTo(xPos(0), yPos(values[0]))
-            for (i in 1 until values.size) {
-                val cx = (xPos(i - 1) + xPos(i)) / 2f
-                cubicTo(cx, yPos(values[i - 1]), cx, yPos(values[i]), xPos(i), yPos(values[i]))
+        val linePath =
+            Path().apply {
+                moveTo(xPos(0), yPos(values[0]))
+                for (i in 1 until values.size) {
+                    val cx = (xPos(i - 1) + xPos(i)) / 2f
+                    cubicTo(cx, yPos(values[i - 1]), cx, yPos(values[i]), xPos(i), yPos(values[i]))
+                }
             }
-        }
         drawPath(
             path = linePath,
             color = KcalColors.AccentGreen,
-            style = Stroke(
-                width = 2.dp.toPx(),
-                cap = StrokeCap.Round,
-                join = StrokeJoin.Round,
-            ),
+            style =
+                Stroke(
+                    width = 2.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
         )
 
         // ── 데이터 포인트 점 ─────────────────────────────────────────────────
@@ -200,10 +212,11 @@ private fun StatsLineChart(
         val midText = textMeasurer.measure("%,d".format(midVal), yLabelStyle)
         drawText(
             textLayoutResult = midText,
-            topLeft = Offset(
-                x = padL - midText.size.width - 3.dp.toPx(),
-                y = padT + chartH / 2f - midText.size.height / 2f,
-            ),
+            topLeft =
+                Offset(
+                    x = padL - midText.size.width - 3.dp.toPx(),
+                    y = padT + chartH / 2f - midText.size.height / 2f,
+                ),
         )
 
         // ── X축 레이블 ───────────────────────────────────────────────────────
@@ -213,10 +226,11 @@ private fun StatsLineChart(
                 val measured = textMeasurer.measure(label, xLabelStyle)
                 drawText(
                     textLayoutResult = measured,
-                    topLeft = Offset(
-                        x = xPos(i) - measured.size.width / 2f,
-                        y = size.height - padB + 6.dp.toPx(),
-                    ),
+                    topLeft =
+                        Offset(
+                            x = xPos(i) - measured.size.width / 2f,
+                            y = size.height - padB + 6.dp.toPx(),
+                        ),
                 )
             }
         }

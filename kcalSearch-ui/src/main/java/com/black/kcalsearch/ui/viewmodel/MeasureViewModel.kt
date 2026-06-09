@@ -1,10 +1,12 @@
 package com.black.kcalsearch.ui.viewmodel
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.black.kcalsearch.domain.model.DetectedFoodItem
 import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.domain.usecase.SaveFoodRecordUseCase
+import com.black.kcalsearch.ui.ads.InterstitialAdManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,9 +35,18 @@ class MeasureViewModel
     @Inject
     constructor(
         private val saveFoodRecordUseCase: SaveFoodRecordUseCase,
+        private val interstitialAdManager: InterstitialAdManager,
     ) : ViewModel() {
         private val _saveState: MutableStateFlow<SaveState> = MutableStateFlow(SaveState.Idle)
         val saveState: StateFlow<SaveState> = _saveState.asStateFlow()
+
+        /**
+         * 음식 분석 API 응답을 기다리는 동안 노출할 전면 광고를 표시한다.
+         * Activity는 표시 시점에만 전달받아 사용하고 보관하지 않는다.
+         */
+        fun showAnalysisWaitAd(activity: Activity) {
+            interstitialAdManager.showAd(activity)
+        }
 
         fun save(
             items: List<DetectedFoodItem>,

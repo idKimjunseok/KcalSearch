@@ -43,6 +43,6 @@ object KcalColors {
     val Success = Color(0xFF4CAF50)
 
     // ── AI Brand ─────────────────────────────────────────────────────────────
-    val BrandGemini = Color(0xFF1D9E75)  // = AccentGreen
+    val BrandGemini = Color(0xFF1D9E75) // = AccentGreen
     val BrandClaude = Color(0xFF7B61FF)
 }

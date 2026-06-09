@@ -108,6 +108,7 @@ dependencies {
     implementation(AndroidLibrary.ComposeFoundation.notation)
     implementation(AndroidLibrary.Camera.Core.notation)
     implementation(AndroidLibrary.Camera.View.notation)
+    implementation(AndroidLibrary.PlayServices.Ads.notation)
     implementation(AndroidLibrary.Navigation.Compose.notation)
     implementation(AndroidLibrary.Lifecycle.LifecycleRuntimeCompose.notation)
     implementation(AndroidLibrary.Lifecycle.LifecycleViewModelKtx.notation)

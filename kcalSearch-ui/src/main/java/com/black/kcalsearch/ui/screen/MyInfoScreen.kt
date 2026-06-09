@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -75,10 +76,10 @@ fun MyInfoScreen(
     }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(KcalColors.BgPage)
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(KcalColors.BgPage),
     ) {
         // ── 헤더 ─────────────────────────────────────────────────────────────
         MyInfoHeader(
@@ -88,11 +89,16 @@ fun MyInfoScreen(
 
         when {
             uiState.isLoading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
                     CircularProgressIndicator(color = KcalColors.AccentGreen)
                 }
             }
+
             isEditMode -> {
+                // 입력 필드 영역만 스크롤되고, 저장/취소 버튼은 키보드 위에 고정 표시.
                 MyInfoEditContent(
                     profile = uiState.profile,
                     isSaving = uiState.isSaving,
@@ -106,12 +112,19 @@ fun MyInfoScreen(
                         isSaveRequested = false
                         isEditMode = false
                     },
+                    modifier = Modifier.weight(1f),
                 )
             }
+
             else -> {
                 MyInfoViewContent(
                     profile = uiState.profile,
                     onEdit = { isEditMode = true },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
                 )
             }
         }
@@ -127,21 +140,26 @@ private fun MyInfoHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 18.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "‹",
             fontSize = 24.sp,
             color = KcalColors.TextPrimary,
-            modifier = Modifier
-                .clickable(onClick = onBack)
-                .padding(end = 12.dp),
+            modifier =
+                Modifier
+                    .clickable(onClick = onBack)
+                    .padding(end = 12.dp),
         )
         Text(
-            text = stringResource(if (isEditMode) R.string.myinfo_edit_title else R.string.myinfo_title),
+            text =
+                stringResource(
+                    if (isEditMode) R.string.myinfo_edit_title else R.string.myinfo_title,
+                ),
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
             color = KcalColors.TextPrimary,
@@ -194,17 +212,24 @@ private fun MyInfoViewContent(
                         value = stringResource(R.string.age_format, profile.age),
                     )
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
-                    InfoRow(label = stringResource(R.string.myinfo_gender), value = profile.gender.displayName)
+                    InfoRow(
+                        label = stringResource(R.string.myinfo_gender),
+                        value = profile.gender.displayName,
+                    )
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
                     InfoRow(
                         label = stringResource(R.string.myinfo_height),
-                        value = profile.heightCm?.let { stringResource(R.string.cm_format, it) } ?: notSet,
+                        value =
+                            profile.heightCm?.let { stringResource(R.string.cm_format, it) }
+                                ?: notSet,
                         valueMuted = profile.heightCm == null,
                     )
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
                     InfoRow(
                         label = stringResource(R.string.myinfo_weight),
-                        value = profile.weightKg?.let { stringResource(R.string.kg_format, it) } ?: notSet,
+                        value =
+                            profile.weightKg?.let { stringResource(R.string.kg_format, it) }
+                                ?: notSet,
                         valueMuted = profile.weightKg == null,
                     )
                 }
@@ -218,7 +243,11 @@ private fun MyInfoViewContent(
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = KcalColors.AccentGreen),
         ) {
-            Text(stringResource(R.string.myinfo_edit_button), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(R.string.myinfo_edit_button),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -233,9 +262,10 @@ private fun InfoRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 16.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -266,130 +296,176 @@ private fun MyInfoEditContent(
 ) {
     // 기존 프로필 값으로 초기화
     var nickname by rememberSaveable { mutableStateOf(profile?.nickname ?: "") }
-    var age      by rememberSaveable { mutableStateOf(profile?.age?.toString() ?: "") }
-    var gender   by rememberSaveable { mutableStateOf(profile?.gender) }
-    var height   by rememberSaveable { mutableStateOf(profile?.heightCm?.toString() ?: "") }
-    var weight   by rememberSaveable { mutableStateOf(profile?.weightKg?.toString() ?: "") }
+    var age by rememberSaveable { mutableStateOf(profile?.age?.toString() ?: "") }
+    var gender by rememberSaveable { mutableStateOf(profile?.gender) }
+    var height by rememberSaveable { mutableStateOf(profile?.heightCm?.toString() ?: "") }
+    var weight by rememberSaveable { mutableStateOf(profile?.weightKg?.toString() ?: "") }
 
     // 유효성 검사
     val isNicknameValid = nickname.isNotBlank()
-    val isAgeValid      = age.toIntOrNull()?.let { it in 1..120 } ?: false
-    val isGenderValid   = gender != null
-    val canSave         = isNicknameValid && isAgeValid && isGenderValid && !isSaving
+    val isAgeValid = age.toIntOrNull()?.let { it in 1..120 } ?: false
+    val isGenderValid = gender != null
+    val canSave = isNicknameValid && isAgeValid && isGenderValid && !isSaving
 
-    Column(modifier = modifier.padding(horizontal = 16.dp)) {
-
-        // 이름 *
-        FormLabel(text = stringResource(R.string.myinfo_name), required = true)
-        OutlinedTextField(
-            value = nickname,
-            onValueChange = { nickname = it },
-            placeholder = { Text(stringResource(R.string.myinfo_name_placeholder), color = KcalColors.TextTertiary) },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 나이 *
-        FormLabel(text = stringResource(R.string.myinfo_age), required = true)
-        OutlinedTextField(
-            value = age,
-            onValueChange = { if (it.length <= 3) age = it.filter { c -> c.isDigit() } },
-            placeholder = { Text(stringResource(R.string.myinfo_age_placeholder), color = KcalColors.TextTertiary) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 성별 *
-        FormLabel(text = stringResource(R.string.myinfo_gender), required = true)
-        GenderSelector(
-            selected = gender,
-            onSelect = { gender = it },
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 키 (선택사항)
-        FormLabel(text = stringResource(R.string.myinfo_height), required = false)
-        OutlinedTextField(
-            value = height,
-            onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' } },
-            placeholder = { Text(stringResource(R.string.myinfo_height_placeholder), color = KcalColors.TextTertiary) },
-            suffix = { Text("cm", color = KcalColors.TextTertiary) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 몸무게 (선택사항)
-        FormLabel(text = stringResource(R.string.myinfo_weight), required = false)
-        OutlinedTextField(
-            value = weight,
-            onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' } },
-            placeholder = { Text(stringResource(R.string.myinfo_weight_placeholder), color = KcalColors.TextTertiary) },
-            suffix = { Text("kg", color = KcalColors.TextTertiary) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        // 저장 에러 메시지
-        if (saveError != null) {
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(text = saveError, fontSize = 13.sp, color = KcalColors.Error)
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // 저장하기 버튼
-        Button(
-            onClick = {
-                val safeGender = gender ?: return@Button
-                onSave(
-                    nickname.trim(),
-                    age.toIntOrNull() ?: 0,
-                    safeGender,
-                    height.toFloatOrNull(),
-                    weight.toFloatOrNull(),
-                )
-            },
-            enabled = canSave,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = KcalColors.AccentGreen,
-                disabledContainerColor = KcalColors.Track,
-            ),
+    Column(modifier = modifier.fillMaxWidth()) {
+        // 입력 필드 영역: 남은 공간을 차지하며 자체적으로 스크롤된다.
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
         ) {
-            if (isSaving) {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    modifier = Modifier.width(22.dp).height(22.dp),
-                    strokeWidth = 2.5.dp,
-                )
-            } else {
-                Text(stringResource(R.string.common_save), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            // 이름 *
+            FormLabel(text = stringResource(R.string.myinfo_name), required = true)
+            OutlinedTextField(
+                value = nickname,
+                onValueChange = { nickname = it },
+                placeholder = {
+                    Text(
+                        stringResource(R.string.myinfo_name_placeholder),
+                        color = KcalColors.TextTertiary,
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 나이 *
+            FormLabel(text = stringResource(R.string.myinfo_age), required = true)
+            OutlinedTextField(
+                value = age,
+                onValueChange = { if (it.length <= 3) age = it.filter { c -> c.isDigit() } },
+                placeholder = {
+                    Text(
+                        stringResource(R.string.myinfo_age_placeholder),
+                        color = KcalColors.TextTertiary,
+                    )
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 성별 *
+            FormLabel(text = stringResource(R.string.myinfo_gender), required = true)
+            GenderSelector(
+                selected = gender,
+                onSelect = { gender = it },
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 키 (선택사항)
+            FormLabel(text = stringResource(R.string.myinfo_height), required = false)
+            OutlinedTextField(
+                value = height,
+                onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' } },
+                placeholder = {
+                    Text(
+                        stringResource(R.string.myinfo_height_placeholder),
+                        color = KcalColors.TextTertiary,
+                    )
+                },
+                suffix = { Text("cm", color = KcalColors.TextTertiary) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 몸무게 (선택사항)
+            FormLabel(text = stringResource(R.string.myinfo_weight), required = false)
+            OutlinedTextField(
+                value = weight,
+                onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' } },
+                placeholder = {
+                    Text(
+                        stringResource(R.string.myinfo_weight_placeholder),
+                        color = KcalColors.TextTertiary,
+                    )
+                },
+                suffix = { Text("kg", color = KcalColors.TextTertiary) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            // 저장 에러 메시지
+            if (saveError != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(text = saveError, fontSize = 13.sp, color = KcalColors.Error)
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // 취소 버튼
-        OutlinedButton(
-            onClick = onCancel,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp),
+        // ── 저장/취소 버튼: 스크롤 영역 밖에 고정, 키보드 위에 표시 ──────────────
+        Column(
+            modifier =
+                Modifier
+                    .imePadding()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 12.dp),
         ) {
-            Text(stringResource(R.string.common_cancel), fontSize = 16.sp, color = KcalColors.TextPrimary)
-        }
+            // 저장하기 버튼
+            Button(
+                onClick = {
+                    val safeGender = gender ?: return@Button
+                    onSave(
+                        nickname.trim(),
+                        age.toIntOrNull() ?: 0,
+                        safeGender,
+                        height.toFloatOrNull(),
+                        weight.toFloatOrNull(),
+                    )
+                },
+                enabled = canSave,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = KcalColors.AccentGreen,
+                        disabledContainerColor = KcalColors.Track,
+                    ),
+            ) {
+                if (isSaving) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.width(22.dp).height(22.dp),
+                        strokeWidth = 2.5.dp,
+                    )
+                } else {
+                    Text(
+                        stringResource(R.string.common_save),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // 취소 버튼
+            OutlinedButton(
+                onClick = onCancel,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text(
+                    stringResource(R.string.common_cancel),
+                    fontSize = 16.sp,
+                    color = KcalColors.TextPrimary,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+        }
     }
 }
 
@@ -405,11 +481,24 @@ private fun FormLabel(
         modifier = modifier.padding(bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = KcalColors.TextPrimary)
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = KcalColors.TextPrimary,
+        )
         if (required) {
-            Text(text = stringResource(R.string.common_required_mark), fontSize = 14.sp, color = KcalColors.AccentGreen)
+            Text(
+                text = stringResource(R.string.common_required_mark),
+                fontSize = 14.sp,
+                color = KcalColors.AccentGreen,
+            )
         } else {
-            Text(text = stringResource(R.string.common_optional_mark), fontSize = 12.sp, color = KcalColors.TextTertiary)
+            Text(
+                text = stringResource(R.string.common_optional_mark),
+                fontSize = 12.sp,
+                color = KcalColors.TextTertiary,
+            )
         }
     }
 }
@@ -427,17 +516,18 @@ private fun GenderSelector(
         Gender.entries.forEach { gender ->
             val isSelected = gender == selected
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (isSelected) KcalColors.AccentGreenLight else KcalColors.Surface)
-                    .border(
-                        width = if (isSelected) 1.5.dp else 0.5.dp,
-                        color = if (isSelected) KcalColors.AccentGreen else KcalColors.Border,
-                        shape = RoundedCornerShape(12.dp),
-                    )
-                    .clickable { onSelect(gender) },
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (isSelected) KcalColors.AccentGreenLight else KcalColors.Surface,
+                        ).border(
+                            width = if (isSelected) 1.5.dp else 0.5.dp,
+                            color = if (isSelected) KcalColors.AccentGreen else KcalColors.Border,
+                            shape = RoundedCornerShape(12.dp),
+                        ).clickable { onSelect(gender) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
