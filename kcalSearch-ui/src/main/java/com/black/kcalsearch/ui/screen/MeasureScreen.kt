@@ -45,9 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -85,6 +88,8 @@ private val dateFormatter = DateTimeFormatter.ofPattern("yyyy년 MM월 dd일 (E)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeasureScreen(
+    initialUri: Uri? = null,
+    initialTextMode: Boolean = false,
     bakingVm: BakingViewModel = hiltViewModel(),
     measureVm: MeasureViewModel = hiltViewModel(),
 ) {
@@ -95,7 +100,17 @@ fun MeasureScreen(
     // 이미지·URI 분석 성공 후 결과가 있으면 true (텍스트 재검색 중에도 이전 결과 유지)
     val hasResult = analyzeResult != null
 
-    var selectedUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedUri by remember { mutableStateOf<Uri?>(initialUri) }
+
+    // 외부(HomeScreen 측정 옵션 시트)에서 전달된 initialUri가 변경되면 선택 상태 갱신.
+    // 분석/저장 상태도 함께 초기화해 새 이미지로 깨끗이 시작.
+    LaunchedEffect(initialUri) {
+        if (initialUri != null && initialUri != selectedUri) {
+            selectedUri = initialUri
+            bakingVm.resetState()
+            measureVm.resetSaveState()
+        }
+    }
     var selectedMeal by remember { mutableStateOf(MealType.BREAKFAST) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
@@ -194,101 +209,118 @@ fun MeasureScreen(
         )
         Spacer(Modifier.height(20.dp))
 
-        // ── 이미지 선택 카드 ──────────────────────────────────────────────────
-        Card(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(260.dp)
-                    .clickable {
-                        pickMedia.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                        )
-                    },
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        ) {
-            if (selectedUri != null) {
-                AsyncImage(
-                    model = selectedUri,
-                    contentDescription = stringResource(R.string.measure_selected_image),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(72.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(KcalColors.AccentGreenLight),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_nav_measure),
-                            contentDescription = null,
-                            modifier = Modifier.size(36.dp),
-                            colorFilter = ColorFilter.tint(KcalColors.AccentGreen),
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.measure_select_photo), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextPrimary)
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.measure_choose_photo), fontSize = 13.sp, color = KcalColors.TextTertiary)
-                }
-            }
-        }
+        // 텍스트 검색 모드로 진입한 경우: 결과가 나오기 전까지 이미지 선택/분석 UI를 숨기고
+        // 입력 필드를 메인 영역에 자동 포커스로 노출. 결과가 도착하면 아래쪽 hasResult 블록이
+        // 자연스럽게 결과 + 재검색 영역을 이어 받는다.
+        val isTextEntry = initialTextMode && !hasResult
 
-        if (selectedUri != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.measure_choose_another),
-                fontSize = 13.sp,
-                color = KcalColors.AccentGreen,
-                fontWeight = FontWeight.Medium,
-                modifier =
-                    Modifier.clickable {
-                        pickMedia.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                        )
-                    },
+        if (isTextEntry) {
+            TextSearchSection(
+                query = textQuery,
+                onQueryChange = { textQuery = it },
+                isLoading = uiState is UiState.Loading,
+                onSearch = { bakingVm.analyzeFoodFromText(textQuery) },
+                showHint = false,
+                autoFocus = true,
             )
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        // ── 이미지 분석하기 버튼 — 결과가 있으면 숨김 ─────────────────────────
-        if (!hasResult) {
-            Button(
-                onClick = { selectedUri?.let { bakingVm.analyzeFoodFromUri(it.toString()) } },
-                enabled = selectedUri != null && uiState !is UiState.Loading,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = KcalColors.AccentGreen,
-                        disabledContainerColor = KcalColors.Track,
-                    ),
+            Spacer(Modifier.height(24.dp))
+        } else {
+            // ── 이미지 선택 카드 ──────────────────────────────────────────────────
+            Card(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(260.dp)
+                        .clickable {
+                            pickMedia.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                            )
+                        },
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             ) {
-                if (uiState is UiState.Loading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.5.dp,
+                if (selectedUri != null) {
+                    AsyncImage(
+                        model = selectedUri,
+                        contentDescription = stringResource(R.string.measure_selected_image),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Text(stringResource(R.string.measure_analyzing), fontSize = 16.sp, color = Color.White)
                 } else {
-                    Text(stringResource(R.string.measure_analyze_image), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(72.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(KcalColors.AccentGreenLight),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_nav_measure),
+                                contentDescription = null,
+                                modifier = Modifier.size(36.dp),
+                                colorFilter = ColorFilter.tint(KcalColors.AccentGreen),
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Text(stringResource(R.string.measure_select_photo), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextPrimary)
+                        Spacer(Modifier.height(4.dp))
+                        Text(stringResource(R.string.measure_choose_photo), fontSize = 13.sp, color = KcalColors.TextTertiary)
+                    }
                 }
             }
-            Spacer(Modifier.height(24.dp))
+
+            if (selectedUri != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.measure_choose_another),
+                    fontSize = 13.sp,
+                    color = KcalColors.AccentGreen,
+                    fontWeight = FontWeight.Medium,
+                    modifier =
+                        Modifier.clickable {
+                            pickMedia.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                            )
+                        },
+                )
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            // ── 이미지 분석하기 버튼 — 결과가 있으면 숨김 ─────────────────────────
+            if (!hasResult) {
+                Button(
+                    onClick = { selectedUri?.let { bakingVm.analyzeFoodFromUri(it.toString()) } },
+                    enabled = selectedUri != null && uiState !is UiState.Loading,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = KcalColors.AccentGreen,
+                            disabledContainerColor = KcalColors.Track,
+                        ),
+                ) {
+                    if (uiState is UiState.Loading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            modifier = Modifier.size(22.dp),
+                            strokeWidth = 2.5.dp,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.measure_analyzing), fontSize = 16.sp, color = Color.White)
+                    } else {
+                        Text(stringResource(R.string.measure_analyze_image), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
         }
 
         // ── 에러 ─────────────────────────────────────────────────────────────
@@ -699,7 +731,10 @@ private fun FoodItemRow(item: DetectedFoodItem) {
     }
 }
 
-// ─── 텍스트 재검색 영역 ───────────────────────────────────────────────────────
+// ─── 텍스트 검색 영역 ────────────────────────────────────────────────────────
+// 두 가지 진입점에서 사용된다:
+//  1) 분석 결과가 있는 상태에서 "재검색" 영역 (showHint = true, autoFocus = false)
+//  2) "텍스트 검색" 옵션 진입 시 상단 메인 입력 영역 (showHint = false, autoFocus = true)
 
 @Composable
 private fun TextSearchSection(
@@ -708,14 +743,28 @@ private fun TextSearchSection(
     isLoading: Boolean,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    showHint: Boolean = true,
+    autoFocus: Boolean = false,
 ) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    }
+
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.measure_text_search_hint),
-            fontSize = 12.sp,
-            color = KcalColors.TextTertiary,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
+        if (showHint) {
+            Text(
+                text = stringResource(R.string.measure_text_search_hint),
+                fontSize = 12.sp,
+                color = KcalColors.TextTertiary,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -733,7 +782,9 @@ private fun TextSearchSection(
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester),
             )
             Button(
                 onClick = onSearch,

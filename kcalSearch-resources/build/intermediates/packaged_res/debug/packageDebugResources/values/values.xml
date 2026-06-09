@@ -69,6 +69,10 @@
     <string name="measure_description">음식 사진을 선택하면 AI가 칼로리와 영양소를 분석합니다.</string>
     <string name="measure_input_food_name">음식 이름을 입력하세요</string>
     <string name="measure_no_result">분석 결과 없음</string>
+    <string name="measure_option_camera">사진 촬영</string>
+    <string name="measure_option_gallery">이미지 불러오기</string>
+    <string name="measure_option_text">텍스트 검색</string>
+    <string name="measure_options_title">측정 방법 선택</string>
     <string name="measure_search">검색</string>
     <string name="measure_select_photo">사진을 선택해 주세요</string>
     <string name="measure_selected_image">선택된 음식 이미지</string>

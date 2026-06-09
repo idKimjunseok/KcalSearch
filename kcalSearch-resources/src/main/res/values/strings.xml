@@ -68,6 +68,12 @@
     <string name="measure_ai_gemini">Gemini 분석</string>
     <string name="measure_ai_claude">Claude 분석</string>
 
+    <!-- ── Measure Options Sheet ──────────────────────────────────────── -->
+    <string name="measure_options_title">측정 방법 선택</string>
+    <string name="measure_option_camera">사진 촬영</string>
+    <string name="measure_option_gallery">이미지 불러오기</string>
+    <string name="measure_option_text">텍스트 검색</string>
+
     <!-- ── MyInfo ─────────────────────────────────────────────────────── -->
     <string name="myinfo_title">내정보</string>
     <string name="myinfo_edit_title">내정보 수정</string>

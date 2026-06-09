@@ -83,6 +83,10 @@ int string measure_choose_photo 0x0
 int string measure_description 0x0
 int string measure_input_food_name 0x0
 int string measure_no_result 0x0
+int string measure_option_camera 0x0
+int string measure_option_gallery 0x0
+int string measure_option_text 0x0
+int string measure_options_title 0x0
 int string measure_search 0x0
 int string measure_select_photo 0x0
 int string measure_selected_image 0x0

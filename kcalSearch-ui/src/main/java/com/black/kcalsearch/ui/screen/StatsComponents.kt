@@ -1,7 +1,6 @@
 package com.black.kcalsearch.ui.screen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,22 +41,24 @@ fun StatsPeriodTabBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(KcalColors.Border)
-            .padding(3.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(KcalColors.Border)
+                .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         StatsPeriod.entries.forEach { period ->
             val isSelected = period == selected
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(if (isSelected) KcalColors.Surface else Color.Transparent)
-                    .clickable { onSelect(period) }
-                    .padding(vertical = 6.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(if (isSelected) KcalColors.Surface else Color.Transparent)
+                        .clickable { onSelect(period) }
+                        .padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -88,9 +89,10 @@ fun StatsSummaryCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -147,10 +149,11 @@ private fun StatsSummaryItem(
 @Composable
 private fun StatsSummaryDivider(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier
-            .width(0.5.dp)
-            .height(30.dp)
-            .background(KcalColors.Border),
+        modifier =
+            modifier
+                .width(0.5.dp)
+                .height(30.dp)
+                .background(KcalColors.Border),
     )
 }
 
@@ -182,9 +185,10 @@ fun StatsFoodListCard(
 
             // 헤더 행
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 6.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp),
             ) {
                 Text(
                     text = stringResource(R.string.stats_list_header_category),
@@ -238,9 +242,10 @@ private fun StatsFoodGroupHeader(
         fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
         color = KcalColors.TextPrimary,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 10.dp, bottom = 4.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp, bottom = 4.dp),
     )
 }
 
@@ -253,9 +258,10 @@ private fun StatsFoodLeafRow(
     val barProgress = if (maxKcal > 0) row.kcal.toFloat() / maxKcal else 0f
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 12.dp, top = 5.dp, bottom = 5.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -286,17 +292,19 @@ private fun StatsFoodLeafRow(
             )
             Spacer(modifier = Modifier.height(3.dp))
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(KcalColors.Divider),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(KcalColors.Divider),
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(barProgress)
-                        .height(3.dp)
-                        .background(KcalColors.AccentGreen),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(barProgress)
+                            .height(3.dp)
+                            .background(KcalColors.AccentGreen),
                 )
             }
         }

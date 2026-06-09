@@ -1,5 +1,9 @@
 package com.black.kcalsearch.ui.screen
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -35,7 +39,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +53,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,11 +66,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import androidx.compose.ui.res.stringResource
+import com.black.camera.isCameraPermissionGranted
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.viewmodel.DayStatus
@@ -83,6 +93,14 @@ private object Route {
     const val STATS = "Stats"
     const val MORE    = "More"
     const val MY_INFO = "MyInfo"
+
+    /** MEASURE 진입 시 선택된 갤러리 이미지 URI를 전달하기 위한 optional query 파라미터. */
+    const val ARG_INITIAL_URI = "uri"
+
+    /** MEASURE 진입 시 텍스트 검색 모드로 자동 활성화할지 전달하기 위한 optional query 파라미터. */
+    const val ARG_TEXT_MODE = "textMode"
+    val MEASURE_WITH_ARGS =
+        "$MEASURE?$ARG_INITIAL_URI={$ARG_INITIAL_URI}&$ARG_TEXT_MODE={$ARG_TEXT_MODE}"
 }
 
 // UI 모델은 HomeViewModel.kt 로 이동 (HomeUiState, MacroNutrient, DietItem, WeekDay, DayStatus)
@@ -94,18 +112,67 @@ fun KcalApp() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val context = LocalContext.current
+
+    // 측정 옵션 시트 / 카메라 캡처 뷰 상태 — 두 뷰 모두 BottomNavBar 외부에서 렌더되어야 하므로
+    // KcalApp이 상태를 소유하고 BottomNavBar에는 콜백만 전달한다.
+    var showMeasureOptions by rememberSaveable { mutableStateOf(false) }
+    var showCameraCapture by rememberSaveable { mutableStateOf(false) }
+    // 카메라 권한이 없는 상태에서 사진촬영을 시도한 경우, 권한 결과를 기다리는 중인지 표시.
+    var awaitingCameraPermission by rememberSaveable { mutableStateOf(false) }
+
+    fun navigateToMeasure(uri: Uri? = null, textMode: Boolean = false) {
+        val parts = buildList {
+            uri?.let { add("${Route.ARG_INITIAL_URI}=${Uri.encode(it.toString())}") }
+            if (textMode) add("${Route.ARG_TEXT_MODE}=true")
+        }
+        val route = if (parts.isEmpty()) {
+            Route.MEASURE
+        } else {
+            "${Route.MEASURE}?${parts.joinToString("&")}"
+        }
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    val pickMediaForMeasure =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.PickVisualMedia(),
+        ) { uri: Uri? ->
+            if (uri != null) navigateToMeasure(uri = uri)
+        }
+
+    val cameraPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (granted && awaitingCameraPermission) {
+                showCameraCapture = true
+            }
+            // 거부 시: 시트는 이미 닫혔으므로 별도 동작 없음 (사용자에게 자연스러운 취소 흐름)
+            awaitingCameraPermission = false
+        }
 
     Scaffold(
         containerColor = KcalColors.BgPage,
         bottomBar = {
-            BottomNavBar(navController = navController, currentRoute = currentRoute)
+            BottomNavBar(
+                navController = navController,
+                currentRoute = currentRoute,
+                onMeasureTap = { showMeasureOptions = true },
+                // 카메라 캡처 중 어떤 탭이든 누르면 카메라부터 닫는다.
+                onAnyTabTap = { showCameraCapture = false },
+            )
         },
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Route.HOME,
-            modifier = Modifier.padding(innerPadding),
-        ) {
+        Box(modifier = Modifier.padding(innerPadding)) {
+            NavHost(
+                navController = navController,
+                startDestination = Route.HOME,
+            ) {
             composable(Route.HOME) {
                 HomeScreen(
                     onNavigateToMeasure = {
@@ -128,7 +195,26 @@ fun KcalApp() {
                     },
                 )
             }
-            composable(Route.MEASURE) { MeasureScreen() }
+            composable(
+                route = Route.MEASURE_WITH_ARGS,
+                arguments = listOf(
+                    navArgument(Route.ARG_INITIAL_URI) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                    navArgument(Route.ARG_TEXT_MODE) {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    },
+                ),
+            ) { backStackEntry ->
+                // NavType.StringType은 쿼리 파라미터를 자동 URL-decode하므로 추가 Uri.decode 불필요.
+                val uriString = backStackEntry.arguments?.getString(Route.ARG_INITIAL_URI)
+                val initialUri = uriString?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                val initialTextMode = backStackEntry.arguments?.getBoolean(Route.ARG_TEXT_MODE) == true
+                MeasureScreen(initialUri = initialUri, initialTextMode = initialTextMode)
+            }
             composable(Route.STATS) { StatsScreen() }
             composable(Route.MORE) {
                 MoreScreen(
@@ -139,7 +225,47 @@ fun KcalApp() {
             composable(Route.MY_INFO) {
                 MyInfoScreen(onNavigateBack = { navController.popBackStack() })
             }
+            }
+
+            // ── 카메라 캡처 오버레이 ─────────────────────────────────────────
+            // Scaffold content 슬롯 안에 fillMaxSize로 렌더되므로 BottomNavBar는 가리지 않음.
+            if (showCameraCapture) {
+                CameraCaptureView(
+                    onCaptured = { uri ->
+                        showCameraCapture = false
+                        navigateToMeasure(uri = uri)
+                    },
+                    onDismiss = { showCameraCapture = false },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
+    }
+
+    // ── 측정 옵션 시트 — 사진촬영 / 이미지 불러오기 / 텍스트 검색 ──────────────
+    if (showMeasureOptions) {
+        MeasureOptionsSheet(
+            onDismiss = { showMeasureOptions = false },
+            onTakePhoto = {
+                showMeasureOptions = false
+                if (context.isCameraPermissionGranted()) {
+                    showCameraCapture = true
+                } else {
+                    awaitingCameraPermission = true
+                    cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
+                }
+            },
+            onPickFromGallery = {
+                showMeasureOptions = false
+                pickMediaForMeasure.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+            onSearchText = {
+                showMeasureOptions = false
+                navigateToMeasure(textMode = true)
+            },
+        )
     }
 }
 
@@ -161,17 +287,28 @@ fun KcalApp() {
 fun BottomNavBar(
     navController: NavController,
     currentRoute: String?,
+    onMeasureTap: () -> Unit,
+    onAnyTabTap: () -> Unit = {},
 ) {
     val activeColor = colorResource(R.color.nav_icon_active)
     val inactiveColor = colorResource(R.color.nav_icon)
-    val isMeasure = currentRoute == Route.MEASURE
+    // Route.MEASURE의 실제 route 템플릿은 "Measure?uri={uri}"이므로 prefix로 비교.
+    val isMeasure = currentRoute?.startsWith(Route.MEASURE) == true
 
     fun navigateTo(route: String) {
+        onAnyTabTap()
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    // 측정 탭/FAB도 동일하게 onAnyTabTap 측 부수 효과(예: 열려있는 카메라 닫기)를 먼저 트리거한 뒤
+    // 옵션 시트를 연다.
+    val handleMeasureTap = {
+        onAnyTabTap()
+        onMeasureTap()
     }
 
     Box {
@@ -206,7 +343,7 @@ fun BottomNavBar(
             // 실제 카메라 아이콘은 FAB overlay가 담당
             NavigationBarItem(
                 selected = isMeasure,
-                onClick = { navigateTo(Route.MEASURE) },
+                onClick = handleMeasureTap,
                 icon = { Spacer(modifier = Modifier.size(24.dp)) },
                 label = { Text(stringResource(R.string.tab_measure), fontSize = 11.sp) },
                 colors =
@@ -252,7 +389,7 @@ fun BottomNavBar(
                     .shadow(elevation = 6.dp, shape = CircleShape)
                     .clip(CircleShape)
                     .background(activeColor)
-                    .clickable { navigateTo(Route.MEASURE) },
+                    .clickable(onClick = handleMeasureTap),
             contentAlignment = Alignment.Center,
         ) {
             // ic_nav_measure는 자체 색상(흰 카메라 + 초록 렌즈) 보유 → tint 미적용

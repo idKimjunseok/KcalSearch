@@ -85,6 +85,10 @@ string measure_choose_photo
 string measure_description
 string measure_input_food_name
 string measure_no_result
+string measure_option_camera
+string measure_option_gallery
+string measure_option_text
+string measure_options_title
 string measure_search
 string measure_select_photo
 string measure_selected_image
