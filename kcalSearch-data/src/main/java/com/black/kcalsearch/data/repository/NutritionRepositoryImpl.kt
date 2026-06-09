@@ -26,8 +26,20 @@ class NutritionRepositoryImpl
         override suspend fun analyzeFood(source: FoodImageSource): CalorieResult {
             val (bytes, mime, filename) =
                 when (source) {
-                    is FoodImageSource.FromBitmap -> Triple(source.bytes, source.mimeType, source.filename)
-                    is FoodImageSource.FromUri -> uriToBytes(context.contentResolver, Uri.parse(source.uriString))
+                    is FoodImageSource.FromBitmap -> {
+                        Triple(
+                            source.bytes,
+                            source.mimeType,
+                            source.filename,
+                        )
+                    }
+
+                    is FoodImageSource.FromUri -> {
+                        uriToBytes(
+                            context.contentResolver,
+                            Uri.parse(source.uriString),
+                        )
+                    }
                 }
             val part = bytesToMultipart("image", filename, mime, bytes)
             return api.analyzeImage(part).toDomain()

@@ -75,10 +75,11 @@ fun MyInfoScreen(
     }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(KcalColors.BgPage)
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(KcalColors.BgPage)
+                .verticalScroll(rememberScrollState()),
     ) {
         // ── 헤더 ─────────────────────────────────────────────────────────────
         MyInfoHeader(
@@ -92,6 +93,7 @@ fun MyInfoScreen(
                     CircularProgressIndicator(color = KcalColors.AccentGreen)
                 }
             }
+
             isEditMode -> {
                 MyInfoEditContent(
                     profile = uiState.profile,
@@ -108,6 +110,7 @@ fun MyInfoScreen(
                     },
                 )
             }
+
             else -> {
                 MyInfoViewContent(
                     profile = uiState.profile,
@@ -127,21 +130,26 @@ private fun MyInfoHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 18.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "‹",
             fontSize = 24.sp,
             color = KcalColors.TextPrimary,
-            modifier = Modifier
-                .clickable(onClick = onBack)
-                .padding(end = 12.dp),
+            modifier =
+                Modifier
+                    .clickable(onClick = onBack)
+                    .padding(end = 12.dp),
         )
         Text(
-            text = stringResource(if (isEditMode) R.string.myinfo_edit_title else R.string.myinfo_title),
+            text =
+                stringResource(
+                    if (isEditMode) R.string.myinfo_edit_title else R.string.myinfo_title,
+                ),
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
             color = KcalColors.TextPrimary,
@@ -194,17 +202,24 @@ private fun MyInfoViewContent(
                         value = stringResource(R.string.age_format, profile.age),
                     )
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
-                    InfoRow(label = stringResource(R.string.myinfo_gender), value = profile.gender.displayName)
+                    InfoRow(
+                        label = stringResource(R.string.myinfo_gender),
+                        value = profile.gender.displayName,
+                    )
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
                     InfoRow(
                         label = stringResource(R.string.myinfo_height),
-                        value = profile.heightCm?.let { stringResource(R.string.cm_format, it) } ?: notSet,
+                        value =
+                            profile.heightCm?.let { stringResource(R.string.cm_format, it) }
+                                ?: notSet,
                         valueMuted = profile.heightCm == null,
                     )
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
                     InfoRow(
                         label = stringResource(R.string.myinfo_weight),
-                        value = profile.weightKg?.let { stringResource(R.string.kg_format, it) } ?: notSet,
+                        value =
+                            profile.weightKg?.let { stringResource(R.string.kg_format, it) }
+                                ?: notSet,
                         valueMuted = profile.weightKg == null,
                     )
                 }
@@ -218,7 +233,11 @@ private fun MyInfoViewContent(
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = KcalColors.AccentGreen),
         ) {
-            Text(stringResource(R.string.myinfo_edit_button), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(R.string.myinfo_edit_button),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -233,9 +252,10 @@ private fun InfoRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 16.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -266,25 +286,29 @@ private fun MyInfoEditContent(
 ) {
     // 기존 프로필 값으로 초기화
     var nickname by rememberSaveable { mutableStateOf(profile?.nickname ?: "") }
-    var age      by rememberSaveable { mutableStateOf(profile?.age?.toString() ?: "") }
-    var gender   by rememberSaveable { mutableStateOf(profile?.gender) }
-    var height   by rememberSaveable { mutableStateOf(profile?.heightCm?.toString() ?: "") }
-    var weight   by rememberSaveable { mutableStateOf(profile?.weightKg?.toString() ?: "") }
+    var age by rememberSaveable { mutableStateOf(profile?.age?.toString() ?: "") }
+    var gender by rememberSaveable { mutableStateOf(profile?.gender) }
+    var height by rememberSaveable { mutableStateOf(profile?.heightCm?.toString() ?: "") }
+    var weight by rememberSaveable { mutableStateOf(profile?.weightKg?.toString() ?: "") }
 
     // 유효성 검사
     val isNicknameValid = nickname.isNotBlank()
-    val isAgeValid      = age.toIntOrNull()?.let { it in 1..120 } ?: false
-    val isGenderValid   = gender != null
-    val canSave         = isNicknameValid && isAgeValid && isGenderValid && !isSaving
+    val isAgeValid = age.toIntOrNull()?.let { it in 1..120 } ?: false
+    val isGenderValid = gender != null
+    val canSave = isNicknameValid && isAgeValid && isGenderValid && !isSaving
 
     Column(modifier = modifier.padding(horizontal = 16.dp)) {
-
         // 이름 *
         FormLabel(text = stringResource(R.string.myinfo_name), required = true)
         OutlinedTextField(
             value = nickname,
             onValueChange = { nickname = it },
-            placeholder = { Text(stringResource(R.string.myinfo_name_placeholder), color = KcalColors.TextTertiary) },
+            placeholder = {
+                Text(
+                    stringResource(R.string.myinfo_name_placeholder),
+                    color = KcalColors.TextTertiary,
+                )
+            },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth(),
@@ -296,7 +320,12 @@ private fun MyInfoEditContent(
         OutlinedTextField(
             value = age,
             onValueChange = { if (it.length <= 3) age = it.filter { c -> c.isDigit() } },
-            placeholder = { Text(stringResource(R.string.myinfo_age_placeholder), color = KcalColors.TextTertiary) },
+            placeholder = {
+                Text(
+                    stringResource(R.string.myinfo_age_placeholder),
+                    color = KcalColors.TextTertiary,
+                )
+            },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             shape = RoundedCornerShape(12.dp),
@@ -317,7 +346,12 @@ private fun MyInfoEditContent(
         OutlinedTextField(
             value = height,
             onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' } },
-            placeholder = { Text(stringResource(R.string.myinfo_height_placeholder), color = KcalColors.TextTertiary) },
+            placeholder = {
+                Text(
+                    stringResource(R.string.myinfo_height_placeholder),
+                    color = KcalColors.TextTertiary,
+                )
+            },
             suffix = { Text("cm", color = KcalColors.TextTertiary) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -331,7 +365,12 @@ private fun MyInfoEditContent(
         OutlinedTextField(
             value = weight,
             onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' } },
-            placeholder = { Text(stringResource(R.string.myinfo_weight_placeholder), color = KcalColors.TextTertiary) },
+            placeholder = {
+                Text(
+                    stringResource(R.string.myinfo_weight_placeholder),
+                    color = KcalColors.TextTertiary,
+                )
+            },
             suffix = { Text("kg", color = KcalColors.TextTertiary) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -362,10 +401,11 @@ private fun MyInfoEditContent(
             enabled = canSave,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = KcalColors.AccentGreen,
-                disabledContainerColor = KcalColors.Track,
-            ),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = KcalColors.AccentGreen,
+                    disabledContainerColor = KcalColors.Track,
+                ),
         ) {
             if (isSaving) {
                 CircularProgressIndicator(
@@ -374,7 +414,11 @@ private fun MyInfoEditContent(
                     strokeWidth = 2.5.dp,
                 )
             } else {
-                Text(stringResource(R.string.common_save), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.common_save),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
 
@@ -386,7 +430,11 @@ private fun MyInfoEditContent(
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
         ) {
-            Text(stringResource(R.string.common_cancel), fontSize = 16.sp, color = KcalColors.TextPrimary)
+            Text(
+                stringResource(R.string.common_cancel),
+                fontSize = 16.sp,
+                color = KcalColors.TextPrimary,
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -405,11 +453,24 @@ private fun FormLabel(
         modifier = modifier.padding(bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = KcalColors.TextPrimary)
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = KcalColors.TextPrimary,
+        )
         if (required) {
-            Text(text = stringResource(R.string.common_required_mark), fontSize = 14.sp, color = KcalColors.AccentGreen)
+            Text(
+                text = stringResource(R.string.common_required_mark),
+                fontSize = 14.sp,
+                color = KcalColors.AccentGreen,
+            )
         } else {
-            Text(text = stringResource(R.string.common_optional_mark), fontSize = 12.sp, color = KcalColors.TextTertiary)
+            Text(
+                text = stringResource(R.string.common_optional_mark),
+                fontSize = 12.sp,
+                color = KcalColors.TextTertiary,
+            )
         }
     }
 }
@@ -427,17 +488,18 @@ private fun GenderSelector(
         Gender.entries.forEach { gender ->
             val isSelected = gender == selected
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (isSelected) KcalColors.AccentGreenLight else KcalColors.Surface)
-                    .border(
-                        width = if (isSelected) 1.5.dp else 0.5.dp,
-                        color = if (isSelected) KcalColors.AccentGreen else KcalColors.Border,
-                        shape = RoundedCornerShape(12.dp),
-                    )
-                    .clickable { onSelect(gender) },
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (isSelected) KcalColors.AccentGreenLight else KcalColors.Surface,
+                        ).border(
+                            width = if (isSelected) 1.5.dp else 0.5.dp,
+                            color = if (isSelected) KcalColors.AccentGreen else KcalColors.Border,
+                            shape = RoundedCornerShape(12.dp),
+                        ).clickable { onSelect(gender) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

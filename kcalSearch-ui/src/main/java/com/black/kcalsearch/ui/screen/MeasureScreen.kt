@@ -26,13 +26,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -63,7 +64,6 @@ import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.model.DetectedFoodItem
 import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.resources.R
-import androidx.compose.ui.res.stringResource
 import com.black.kcalsearch.ui.state.UiState
 import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.viewmodel.BakingViewModel
@@ -115,7 +115,7 @@ fun MeasureScreen(
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
     var selectedAi by remember { mutableStateOf(AiSource.GEMINI) }
-    var textQuery  by remember { mutableStateOf("") }
+    var textQuery by remember { mutableStateOf("") }
 
     // 분석 결과 도착 시 결과가 있는 AI를 자동 선택 (Gemini 우선)
     LaunchedEffect(analyzeResult) {
@@ -175,7 +175,9 @@ fun MeasureScreen(
                 }) { Text(stringResource(R.string.common_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.common_cancel)) }
+                TextButton(
+                    onClick = { showDatePicker = false },
+                ) { Text(stringResource(R.string.common_cancel)) }
             },
         ) {
             DatePicker(state = dpState)
@@ -233,7 +235,9 @@ fun MeasureScreen(
                         .height(260.dp)
                         .clickable {
                             pickMedia.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                PickVisualMediaRequest(
+                                    ActivityResultContracts.PickVisualMedia.ImageOnly,
+                                ),
                             )
                         },
                 shape = RoundedCornerShape(20.dp),
@@ -269,9 +273,18 @@ fun MeasureScreen(
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        Text(stringResource(R.string.measure_select_photo), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextPrimary)
+                        Text(
+                            stringResource(R.string.measure_select_photo),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = KcalColors.TextPrimary,
+                        )
                         Spacer(Modifier.height(4.dp))
-                        Text(stringResource(R.string.measure_choose_photo), fontSize = 13.sp, color = KcalColors.TextTertiary)
+                        Text(
+                            stringResource(R.string.measure_choose_photo),
+                            fontSize = 13.sp,
+                            color = KcalColors.TextTertiary,
+                        )
                     }
                 }
             }
@@ -286,7 +299,9 @@ fun MeasureScreen(
                     modifier =
                         Modifier.clickable {
                             pickMedia.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                PickVisualMediaRequest(
+                                    ActivityResultContracts.PickVisualMedia.ImageOnly,
+                                ),
                             )
                         },
                 )
@@ -314,9 +329,17 @@ fun MeasureScreen(
                             strokeWidth = 2.5.dp,
                         )
                         Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.measure_analyzing), fontSize = 16.sp, color = Color.White)
+                        Text(
+                            stringResource(R.string.measure_analyzing),
+                            fontSize = 16.sp,
+                            color = Color.White,
+                        )
                     } else {
-                        Text(stringResource(R.string.measure_analyze_image), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            stringResource(R.string.measure_analyze_image),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -478,7 +501,12 @@ private fun AiSection(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RadioDot(selected = isSelected, color = titleColor)
                 Spacer(Modifier.width(8.dp))
-                Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = titleColor)
+                Text(
+                    text = title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = titleColor,
+                )
             }
             Text(
                 text = "${totalKcal.roundToInt()} kcal",
@@ -491,7 +519,11 @@ private fun AiSection(
         // 음식 목록
         if (items.isEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.measure_no_result), fontSize = 13.sp, color = KcalColors.TextTertiary)
+            Text(
+                stringResource(R.string.measure_no_result),
+                fontSize = 13.sp,
+                color = KcalColors.TextTertiary,
+            )
         } else {
             Spacer(Modifier.height(10.dp))
             items.forEachIndexed { idx, item ->
@@ -548,7 +580,12 @@ private fun MealTypeSelector(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text(stringResource(R.string.record_meal_category), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextTertiary)
+            Text(
+                stringResource(R.string.record_meal_category),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = KcalColors.TextTertiary,
+            )
             Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -561,8 +598,9 @@ private fun MealTypeSelector(
                             Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSelected) KcalColors.AccentGreenLight else KcalColors.BgPage)
-                                .border(
+                                .background(
+                                    if (isSelected) KcalColors.AccentGreenLight else KcalColors.BgPage,
+                                ).border(
                                     width = if (isSelected) 1.5.dp else 0.dp,
                                     color = if (isSelected) KcalColors.AccentGreen else Color.Transparent,
                                     shape = RoundedCornerShape(12.dp),
@@ -606,7 +644,12 @@ private fun DateSelector(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
-                Text(stringResource(R.string.record_date), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextTertiary)
+                Text(
+                    stringResource(R.string.record_date),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = KcalColors.TextTertiary,
+                )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = date.format(dateFormatter),
@@ -615,7 +658,12 @@ private fun DateSelector(
                     color = KcalColors.TextPrimary,
                 )
             }
-            Text(stringResource(R.string.home_change_chevron), fontSize = 13.sp, color = KcalColors.AccentGreen, fontWeight = FontWeight.Medium)
+            Text(
+                stringResource(R.string.home_change_chevron),
+                fontSize = 13.sp,
+                color = KcalColors.AccentGreen,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }
@@ -638,7 +686,12 @@ private fun SaveButton(
                         .background(KcalColors.Success),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.common_save_complete), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(
+                    stringResource(R.string.common_save_complete),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                )
             }
         }
 
@@ -654,7 +707,12 @@ private fun SaveButton(
                             .clickable(onClick = onSave),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(R.string.common_retry), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    Text(
+                        stringResource(R.string.common_retry),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                    )
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -685,9 +743,17 @@ private fun SaveButton(
                         strokeWidth = 2.5.dp,
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text(stringResource(R.string.common_saving), fontSize = 16.sp, color = Color.White)
+                    Text(
+                        stringResource(R.string.common_saving),
+                        fontSize = 16.sp,
+                        color = Color.White,
+                    )
                 } else {
-                    Text(stringResource(R.string.common_save), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.common_save),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
         }
@@ -700,23 +766,40 @@ private fun SaveButton(
 private fun FoodItemRow(item: DetectedFoodItem) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(item.foodName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = KcalColors.TextPrimary)
+            Text(
+                item.foodName,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = KcalColors.TextPrimary,
+            )
             if (item.portionDescription.isNotBlank()) {
                 Text(item.portionDescription, fontSize = 11.sp, color = KcalColors.TextTertiary)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = stringResource(R.string.nutrition_carbs_short_value, item.macros.carbohydrateG.roundToInt()),
+                    text =
+                        stringResource(
+                            R.string.nutrition_carbs_short_value,
+                            item.macros.carbohydrateG.roundToInt(),
+                        ),
                     fontSize = 11.sp,
                     color = KcalColors.MacroCarbs,
                 )
                 Text(
-                    text = stringResource(R.string.nutrition_protein_short_value, item.macros.proteinG.roundToInt()),
+                    text =
+                        stringResource(
+                            R.string.nutrition_protein_short_value,
+                            item.macros.proteinG.roundToInt(),
+                        ),
                     fontSize = 11.sp,
                     color = KcalColors.MacroProtein,
                 )
                 Text(
-                    text = stringResource(R.string.nutrition_fat_short_value, item.macros.fatG.roundToInt()),
+                    text =
+                        stringResource(
+                            R.string.nutrition_fat_short_value,
+                            item.macros.fatG.roundToInt(),
+                        ),
                     fontSize = 11.sp,
                     color = KcalColors.MacroFat,
                 )
@@ -782,18 +865,20 @@ private fun TextSearchSection(
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focusRequester),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .focusRequester(focusRequester),
             )
             Button(
                 onClick = onSearch,
                 enabled = query.isNotBlank() && !isLoading,
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = KcalColors.AccentGreen,
-                    disabledContainerColor = KcalColors.Track,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = KcalColors.AccentGreen,
+                        disabledContainerColor = KcalColors.Track,
+                    ),
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(
@@ -802,7 +887,11 @@ private fun TextSearchSection(
                         strokeWidth = 2.dp,
                     )
                 } else {
-                    Text(stringResource(R.string.measure_search), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.measure_search),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
         }
@@ -818,7 +907,12 @@ private fun AnalysisErrorCard(message: String) {
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text(stringResource(R.string.measure_analyze_failed), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KcalColors.Error)
+            Text(
+                stringResource(R.string.measure_analyze_failed),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = KcalColors.Error,
+            )
             Spacer(Modifier.height(6.dp))
             Text(message, fontSize = 13.sp, color = KcalColors.Error, lineHeight = 20.sp)
         }

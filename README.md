@@ -12,7 +12,7 @@
 
 ## 개요
 
-KcalSearch는 카메라 또는 갤러리 사진 한 장으로 음식의 칼로리와 영양소를 분석해 주는 다이어트 보조 앱입니다.
+KcalSearch는 사진 촬영·갤러리 이미지·텍스트 검색으로 음식의 칼로리와 영양소를 분석해 주는 다이어트 보조 앱입니다.
 Gemini · Claude AI 모델이 이미지/텍스트를 분석해 끼니별 기록을 자동으로 채워 주고, 사용자 프로필 기반의
 권장 칼로리를 통계 그래프에 표시합니다.
 
@@ -20,7 +20,7 @@ Gemini · Claude AI 모델이 이미지/텍스트를 분석해 끼니별 기록�
 
 | 영역 | 기능 |
 |---|---|
-| **분석** | 사진/텍스트 입력 → Gemini·Claude 동시 분석 결과 비교 후 선택 저장 |
+| **분석** | 측정 버튼 → 옵션 시트(사진촬영 / 갤러리 / 텍스트 검색) → Gemini·Claude 동시 분석 결과 비교 후 선택 저장 |
 | **기록** | 끼니별(아침/점심/저녁/간식) 식단 자동 분류, 날짜별 영양소 합산 |
 | **통계** | 주/월/3개월/년 단위 칼로리 그래프, 권장 칼로리 대비 점선 표시 |
 | **프로필** | 나이·성별·키·몸무게 기반 자동 권장 칼로리 산출(서버 호출, fire-and-forget) |
@@ -37,6 +37,7 @@ Gemini · Claude AI 모델이 이미지/텍스트를 분석해 끼니별 기록�
 | **네트워크** | Retrofit, OkHttp, Gson |
 | **로컬 DB** | Room + KSP |
 | **이미지** | Coil |
+| **카메라** | CameraX (in-app 촬영·미리보기) |
 | **AI** | Gemini SDK, Claude(Anthropic) API |
 | **테스트** | JUnit4, MockK, Turbine, Truth |
 
@@ -92,15 +93,27 @@ Clean Architecture + Multi-Module 구조입니다. 의존성은 단방향(`ui �
 ### 데이터 흐름 (예: 음식 분석)
 
 ```
-사용자 → MeasureScreen → MeasureViewModel
-            └─► AnalyzeFoodUseCase (domain)
-                    └─► NutritionRepository (domain interface)
-                            └─► NutritionRepositoryImpl (data)
-                                    └─► KcalSearchApi (Retrofit)
-                                            └─► AI 백엔드
-                                    ◄── DTO → toDomain() → CalorieResult
-            ◄── StateFlow<UiState>
-화면 갱신 ◄────┘
+사용자 → 측정 버튼 탭
+            └─► MeasureOptionsSheet (BottomSheet)
+                    ├─► 사진촬영  → CameraCaptureView (CameraX) → URI 획득
+                    ├─► 갤러리    → 시스템 갤러리 picker       → URI 획득
+                    └─► 텍스트 검색 ─────────────────────────────────────────┐
+                                                                          │
+                         URI / textMode=true                              │
+                              └───────────────────────────────────────────┘
+                                        │
+                                        ▼
+                              MeasureScreen (initialUri / initialTextMode)
+                                        │
+                                        ▼
+                              MeasureViewModel → AnalyzeFoodUseCase (domain)
+                                                      └─► NutritionRepository (domain interface)
+                                                              └─► NutritionRepositoryImpl (data)
+                                                                      └─► KcalSearchApi (Retrofit)
+                                                                              └─► AI 백엔드
+                                                                      ◄── DTO → toDomain() → CalorieResult
+                              StateFlow<UiState> ◄──────────────────────────────────────────────────┘
+화면 갱신 ◄────────────────────┘
 ```
 
 ## 시작하기

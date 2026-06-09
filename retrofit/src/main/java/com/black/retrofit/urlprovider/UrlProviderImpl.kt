@@ -3,12 +3,11 @@ package com.black.retrofit.urlprovider
 import android.os.Build
 
 internal class UrlProviderImpl : UrlProvider {
-
     override fun getApiUrl(): String =
         if (isEmulator()) {
-            "http://10.0.2.2:8000/"       // 에뮬레이터 → 호스트 PC localhost
+            "http://10.0.2.2:8000/" // 에뮬레이터 → 호스트 PC localhost
         } else {
-            "http://192.168.1.152:8000/"  // 실제 기기 → 개발 PC LAN IP
+            "http://192.168.1.152:8000/" // 실제 기기 → 개발 PC LAN IP
         }
 
     // 단일 조건(contains("generic"))은 픽셀 에뮬레이터 등에서 false가 될 수 있어
