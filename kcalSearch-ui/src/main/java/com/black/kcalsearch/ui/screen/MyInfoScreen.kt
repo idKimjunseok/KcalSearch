@@ -55,9 +55,9 @@ import com.black.kcalsearch.ui.viewmodel.UserProfileViewModel
 
 @Composable
 fun MyInfoScreen(
+    modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
     viewModel: UserProfileViewModel = hiltViewModel(),
-    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -258,8 +258,8 @@ private fun MyInfoViewContent(
 private fun InfoRow(
     label: String,
     value: String,
-    valueMuted: Boolean = false,
     modifier: Modifier = Modifier,
+    valueMuted: Boolean = false,
 ) {
     Row(
         modifier =

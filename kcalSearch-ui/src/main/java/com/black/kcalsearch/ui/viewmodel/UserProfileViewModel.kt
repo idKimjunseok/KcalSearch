@@ -1,6 +1,5 @@
 package com.black.kcalsearch.ui.viewmodel
 
-import android.util.Log
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import javax.inject.Inject
 
 @Immutable
@@ -76,7 +76,9 @@ class UserProfileViewModel @Inject constructor(
             // 2단계: 권장 칼로리 API — NonCancellable로 화면 종료에도 살아남음
             withContext(NonCancellable) {
                 runCatching { refreshRecommendedDailyCaloriesUseCase(profile) }
-                    .onFailure { Log.e(TAG, "Failed to refresh recommended daily calories", it) }
+                    .onFailure {
+                        Timber.tag(TAG).e(it, "Failed to refresh recommended daily calories")
+                    }
             }
         }
     }

@@ -64,6 +64,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -226,7 +227,7 @@ fun KcalApp() {
                 ) { backStackEntry ->
                     // NavType.StringType은 쿼리 파라미터를 자동 URL-decode하므로 추가 Uri.decode 불필요.
                     val uriString = backStackEntry.arguments?.getString(Route.ARG_INITIAL_URI)
-                    val initialUri = uriString?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                    val initialUri = uriString?.let { runCatching { it.toUri() }.getOrNull() }
                     val initialTextMode =
                         backStackEntry.arguments?.getBoolean(Route.ARG_TEXT_MODE) == true
                     MeasureScreen(initialUri = initialUri, initialTextMode = initialTextMode)
@@ -299,6 +300,20 @@ fun KcalApp() {
 // • 카메라 FAB: Box overlay, offset(y = -28dp)으로 nav bar 상단에 절반 돌출
 // • Scaffold content padding = NavigationBar 높이만 → 회색 여백 없음
 
+// 좌측 2탭: 홈, 기록 — 재구성마다 새 리스트가 생성되지 않도록 top-level로 고정.
+private val leftNavTabs =
+    listOf(
+        Triple(R.string.tab_home, Route.HOME, R.drawable.ic_nav_home),
+        Triple(R.string.tab_record, Route.RECORD, R.drawable.ic_nav_record),
+    )
+
+// 우측 2탭: 통계, 더보기 — 재구성마다 새 리스트가 생성되지 않도록 top-level로 고정.
+private val rightNavTabs =
+    listOf(
+        Triple(R.string.tab_stats, Route.STATS, R.drawable.ic_nav_stats),
+        Triple(R.string.tab_more, Route.MORE, R.drawable.ic_nav_more),
+    )
+
 @Composable
 fun BottomNavBar(
     navController: NavController,
@@ -334,10 +349,7 @@ fun BottomNavBar(
             tonalElevation = 0.dp,
         ) {
             // 왼쪽 2탭: 홈, 기록
-            listOf(
-                Triple(R.string.tab_home, Route.HOME, R.drawable.ic_nav_home),
-                Triple(R.string.tab_record, Route.RECORD, R.drawable.ic_nav_record),
-            ).forEach { (labelRes, route, iconRes) ->
+            leftNavTabs.forEach { (labelRes, route, iconRes) ->
                 val label = stringResource(labelRes)
                 NavigationBarItem(
                     selected = currentRoute == route,
@@ -371,10 +383,7 @@ fun BottomNavBar(
             )
 
             // 오른쪽 2탭: 통계, 더보기
-            listOf(
-                Triple(R.string.tab_stats, Route.STATS, R.drawable.ic_nav_stats),
-                Triple(R.string.tab_more, Route.MORE, R.drawable.ic_nav_more),
-            ).forEach { (labelRes, route, iconRes) ->
+            rightNavTabs.forEach { (labelRes, route, iconRes) ->
                 val label = stringResource(labelRes)
                 NavigationBarItem(
                     selected = currentRoute == route,

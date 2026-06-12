@@ -1,7 +1,6 @@
 package com.black.kcalsearch.ui.viewmodel
 
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.usecase.AnalyzeFoodWithBitmapUseCase
@@ -13,8 +12,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
+
+private const val TAG = "BakingViewModel"
 
 @HiltViewModel
 class BakingViewModel
@@ -46,7 +48,7 @@ class BakingViewModel
                     _analyzeResult.value = result
                     _uiState.value = UiState.Success(result.message)
                 } catch (e: Exception) {
-                    Log.e("BakingViewModel", "analyzeFood(bitmap) error: ${e.localizedMessage}")
+                    Timber.tag(TAG).e(e, "analyzeFood(bitmap) error")
                     _uiState.value = UiState.Error(e.localizedMessage)
                 }
             }
@@ -62,7 +64,7 @@ class BakingViewModel
                     _analyzeResult.value = result
                     _uiState.value = UiState.Success(result.message)
                 } catch (e: Exception) {
-                    Log.e("BakingViewModel", "analyzeFoodFromUri error: ${e.localizedMessage}")
+                    Timber.tag(TAG).e(e, "analyzeFoodFromUri error")
                     _uiState.value = UiState.Error(e.localizedMessage)
                 }
             }
@@ -79,7 +81,7 @@ class BakingViewModel
                     _analyzeResult.value = result
                     _uiState.value = UiState.Success(result.message)
                 } catch (e: Exception) {
-                    Log.e("BakingViewModel", "analyzeFoodFromText error: ${e.localizedMessage}")
+                    Timber.tag(TAG).e(e, "analyzeFoodFromText error")
                     _uiState.value = UiState.Error(e.localizedMessage)
                 }
             }

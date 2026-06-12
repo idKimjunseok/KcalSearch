@@ -32,9 +32,9 @@ import com.black.kcalsearch.ui.theme.KcalColors
 
 @Composable
 fun MoreScreen(
+    modifier: Modifier = Modifier,
     onNavigateToMyInfo: () -> Unit = {},
     onNavigateToFeedback: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val versionName = remember { context.resolveVersionName() }

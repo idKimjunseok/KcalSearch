@@ -29,8 +29,8 @@ import com.black.kcalsearch.ui.viewmodel.StatsViewModel
 
 @Composable
 fun StatsScreen(
-    viewModel: StatsViewModel = hiltViewModel(),
     modifier: Modifier = Modifier,
+    viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

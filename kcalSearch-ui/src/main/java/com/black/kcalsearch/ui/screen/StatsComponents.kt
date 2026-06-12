@@ -17,6 +17,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -165,7 +166,10 @@ fun StatsFoodListCard(
     records: ImmutableList<StatsFoodRow>,
     modifier: Modifier = Modifier,
 ) {
-    val maxKcal = records.filter { it.depth == 1 }.maxOfOrNull { it.kcal } ?: 1
+    val maxKcal =
+        remember(records) {
+            records.filter { it.depth == 1 }.maxOfOrNull { it.kcal } ?: 1
+        }
 
     Card(
         modifier = modifier.fillMaxWidth(),
