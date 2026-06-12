@@ -184,30 +184,12 @@ fun KcalApp() {
             ) {
                 composable(Route.HOME) {
                     HomeScreen(
-                        onNavigateToMeasure = {
-                            navController.navigate(Route.MEASURE) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState =
-                                        true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onNavigateToMeasure = { navigateToMeasure() },
                     )
                 }
                 composable(Route.RECORD) {
                     RecordScreen(
-                        onNavigateToMeasure = {
-                            navController.navigate(Route.MEASURE) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState =
-                                        true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onNavigateToMeasure = { navigateToMeasure() },
                     )
                 }
                 composable(
@@ -326,12 +308,14 @@ fun BottomNavBar(
     // Route.MEASURE의 실제 route 템플릿은 "Measure?uri={uri}"이므로 prefix로 비교.
     val isMeasure = currentRoute?.startsWith(Route.MEASURE) == true
 
+    // popUpTo 대상이 그래프의 startDestination(Home)과 같을 때 saveState/restoreState를
+    // 함께 쓰면 이전에 저장된 백스택(예: Measure)이 Home 위에 잘못 복원되는 문제가 있어
+    // 사용하지 않는다. 항상 start destination까지 pop한 뒤 단순 이동한다.
     fun navigateTo(route: String) {
         onAnyTabTap()
         navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            popUpTo(navController.graph.findStartDestination().id)
             launchSingleTop = true
-            restoreState = true
         }
     }
 
