@@ -15,13 +15,12 @@ internal class ErrorMessageConverterImpl(private val context: Context) : ErrorMe
         is NoRouteToHostException,
         is SocketTimeoutException,
         is ConnectException,
-        is SSLHandshakeException -> "No Network Connection"
-
+        is SSLHandshakeException -> "네트워크에 연결할 수 없습니다."
 
         is BaseHttpException -> throwable.getDisplayMessage(context)
 
         is CommonException -> throwable.message
 
-        else -> "Unexpected error occurred"
+        else -> "알 수 없는 오류가 발생했습니다."
     }
 }

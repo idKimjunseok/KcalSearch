@@ -2,6 +2,7 @@ package com.black.kcalsearch.ui.viewmodel
 
 import android.graphics.Bitmap
 import androidx.lifecycle.viewModelScope
+import com.black.common.error.converter.ErrorMessageConverter
 import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.usecase.AnalyzeFoodWithBitmapUseCase
 import com.black.kcalsearch.domain.usecase.AnalyzeFoodWithTextUseCase
@@ -25,6 +26,7 @@ class BakingViewModel
         private val analyzeFoodWithBitmapUseCase: AnalyzeFoodWithBitmapUseCase,
         private val analyzeFoodWithUriUseCase: AnalyzeFoodWithUriUseCase,
         private val analyzeFoodWithTextUseCase: AnalyzeFoodWithTextUseCase,
+        private val errorMessageConverter: ErrorMessageConverter,
     ) : BaseViewModel() {
         private val _uiState: MutableStateFlow<UiState> = MutableStateFlow(UiState.Initial)
         val uiState: StateFlow<UiState> = _uiState.asStateFlow()
@@ -49,7 +51,7 @@ class BakingViewModel
                     _uiState.value = UiState.Success(result.message)
                 } catch (e: Exception) {
                     Timber.tag(TAG).e(e, "analyzeFood(bitmap) error")
-                    _uiState.value = UiState.Error(e.localizedMessage)
+                    _uiState.value = UiState.Error(errorMessageConverter.convert(e))
                 }
             }
         }
@@ -65,7 +67,7 @@ class BakingViewModel
                     _uiState.value = UiState.Success(result.message)
                 } catch (e: Exception) {
                     Timber.tag(TAG).e(e, "analyzeFoodFromUri error")
-                    _uiState.value = UiState.Error(e.localizedMessage)
+                    _uiState.value = UiState.Error(errorMessageConverter.convert(e))
                 }
             }
         }
@@ -82,7 +84,7 @@ class BakingViewModel
                     _uiState.value = UiState.Success(result.message)
                 } catch (e: Exception) {
                     Timber.tag(TAG).e(e, "analyzeFoodFromText error")
-                    _uiState.value = UiState.Error(e.localizedMessage)
+                    _uiState.value = UiState.Error(errorMessageConverter.convert(e))
                 }
             }
         }

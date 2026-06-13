@@ -74,6 +74,7 @@ dependencies {
     implementation(project(":kcalSearch-domain"))
     implementation(project(":kcalSearch-resources"))
     implementation(project(":camera"))
+    implementation(project(":common-error"))
 
     implementation(AndroidLibrary.Annotation.notation)
     implementation(AndroidLibrary.AppCompat.notation)

@@ -9,5 +9,5 @@ data class BaseHttpException(
     val passObject: PassObject? = null
 ) : RuntimeException(logMessage) {
     fun getDisplayMessage(context: Context): String =
-        displayMessage.ifBlank { "No Network Connection" }
+        displayMessage.ifBlank { "네트워크에 연결할 수 없습니다." }
 }
