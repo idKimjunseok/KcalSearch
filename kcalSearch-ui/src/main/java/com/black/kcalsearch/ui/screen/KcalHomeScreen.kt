@@ -184,12 +184,12 @@ fun KcalApp() {
             ) {
                 composable(Route.HOME) {
                     HomeScreen(
-                        onNavigateToMeasure = { navigateToMeasure() },
+                        onNavigateToMeasure = { showMeasureOptions = true },
                     )
                 }
                 composable(Route.RECORD) {
                     RecordScreen(
-                        onNavigateToMeasure = { navigateToMeasure() },
+                        onNavigateToMeasure = { showMeasureOptions = true },
                     )
                 }
                 composable(
