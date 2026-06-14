@@ -313,6 +313,15 @@ fun BottomNavBar(
     // 사용하지 않는다. 항상 start destination까지 pop한 뒤 단순 이동한다.
     fun navigateTo(route: String) {
         onAnyTabTap()
+        if (route == Route.HOME) {
+            // Home은 항상 start destination이므로 popUpTo 후 navigate("Home")은
+            // 이미 top인 목적지로의 launchSingleTop 재진입(no-op)이 되어, 해당
+            // NavBackStackEntry의 Lifecycle이 RESUMED로 복귀하지 못하고 CREATED에
+            // 머무는 문제가 있다 (collectAsStateWithLifecycle이 갱신을 멈춤).
+            // popBackStack만으로 동일하게 start destination까지 되돌릴 수 있다.
+            navController.popBackStack(navController.graph.findStartDestination().id, false)
+            return
+        }
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id)
             launchSingleTop = true
