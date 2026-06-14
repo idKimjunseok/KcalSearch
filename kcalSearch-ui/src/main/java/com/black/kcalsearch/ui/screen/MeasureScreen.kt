@@ -103,6 +103,11 @@ fun MeasureScreen(
     // 이미지·URI 분석 성공 후 결과가 있으면 true (텍스트 재검색 중에도 이전 결과 유지)
     val hasResult = analyzeResult != null
 
+    // 200 응답이지만 Gemini/Claude 모두 음식을 찾지 못한 경우
+    // (예: "이미지에서 음식을 찾을 수 없습니다...") — 결과 카드 대신 안내 메시지를 보여준다.
+    val noFoodFound =
+        analyzeResult?.let { it.geminiItems.isEmpty() && it.claudeItems.isEmpty() } == true
+
     var selectedUri by remember { mutableStateOf<Uri?>(initialUri) }
 
     // 외부(HomeScreen 측정 옵션 시트)에서 전달된 initialUri가 변경되면 선택 상태 갱신.
@@ -366,10 +371,22 @@ fun MeasureScreen(
             Spacer(Modifier.height(24.dp))
         }
 
+        // ── 음식 미검출 안내 ───────────────────────────────────────────────────
+        if (noFoodFound) {
+            analyzeResult?.let { result ->
+                NoFoodFoundCard(
+                    message = result.message.ifBlank {
+                        stringResource(R.string.measure_no_food_found_default)
+                    },
+                )
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+
         // ── 분석 결과 + 저장 영역 ─────────────────────────────────────────────
         // analyzeResult는 위임 프로퍼티라 null 체크 후에도 smart cast 불가.
         // let으로 로컬 val에 받아 !! 없이 사용.
-        if (hasResult) {
+        if (hasResult && !noFoodFound) {
             analyzeResult?.let { result ->
                 AnalysisResultCard(
                     result = result,
@@ -905,6 +922,27 @@ private fun TextSearchSection(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NoFoodFoundCard(message: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = KcalColors.WarningBg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(
+                stringResource(R.string.measure_no_food_found_title),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = KcalColors.Warning,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(message, fontSize = 13.sp, color = KcalColors.Warning, lineHeight = 20.sp)
         }
     }
 }

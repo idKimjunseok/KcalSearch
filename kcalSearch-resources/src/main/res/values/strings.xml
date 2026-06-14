@@ -62,6 +62,8 @@
     <string name="measure_analyzing">분석 중...</string>
     <string name="measure_no_result">분석 결과 없음</string>
     <string name="measure_analyze_failed">분석 실패</string>
+    <string name="measure_no_food_found_title">음식을 찾지 못했어요</string>
+    <string name="measure_no_food_found_default">이미지에서 음식을 찾을 수 없습니다. 음식이 잘 보이는 사진으로 다시 시도해주세요.</string>
     <string name="measure_text_search_hint">결과가 마음에 안들면 텍스트로 검색해 보세요</string>
     <string name="measure_selected_image">선택된 음식 이미지</string>
     <string name="measure_start_button">+ 측정하기</string>

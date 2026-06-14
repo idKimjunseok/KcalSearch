@@ -38,6 +38,7 @@ object KcalColors {
 
     // ── Status ───────────────────────────────────────────────────────────────
     val Warning = Color(0xFFE89A29)
+    val WarningBg = Color(0xFFFFF6E9)
     val Error = Color(0xFFD85A30)
     val ErrorBg = Color(0xFFFFF0EC)
     val Success = Color(0xFF4CAF50)
