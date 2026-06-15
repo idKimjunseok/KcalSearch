@@ -480,7 +480,7 @@ fun HomeScreen(
 
 @Composable
 fun CalorieSummaryCard(uiState: HomeUiState) {
-    val progress = uiState.todayKcal.toFloat() / uiState.goalKcal.toFloat()
+    val progress = (uiState.todayKcal.toFloat() / uiState.goalKcal.toFloat()).coerceIn(0f, 1f)
     val remaining = uiState.goalKcal - uiState.todayKcal
 
     HomeCard {
