@@ -111,6 +111,8 @@
     <string name="stats_list_header_category">구분</string>
     <string name="stats_list_header_food">음식</string>
     <string name="stats_list_header_calories">칼로리</string>
+    <string name="stats_label_week_short">%1$d주</string>
+    <string name="stats_label_week_ordinal">%1$d주차</string>
 
     <!-- ── Stats: Period Tabs ─────────────────────────────────────────── -->
     <string name="stats_period_week">주</string>

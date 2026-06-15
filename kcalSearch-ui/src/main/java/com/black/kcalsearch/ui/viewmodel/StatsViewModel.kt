@@ -107,6 +107,12 @@ class StatsViewModel @Inject constructor(
         }
     }
 
+    private val monthFormatter: DateTimeFormatter
+        get() = DateTimeFormatter.ofPattern(
+            context.getString(R.string.date_pattern_month_short),
+            Locale.getDefault(),
+        )
+
     // ── 날짜 범위 ────────────────────────────────────────────────────────────
 
     private fun StatsPeriod.dateRange(today: LocalDate): Pair<LocalDate, LocalDate> {
@@ -176,7 +182,9 @@ class StatsViewModel @Inject constructor(
                 val lastDayOfMonth = today.lengthOfMonth()
                 val weekRanges = listOf(1..7, 8..14, 15..21, 22..lastDayOfMonth)
                 StatsChartData(
-                    labels = listOf("1주", "2주", "3주", "4주").toImmutableList(),
+                    labels = (1..4).map {
+                        context.getString(R.string.stats_label_week_short, it)
+                    }.toImmutableList(),
                     values = weekRanges.map { range ->
                         records
                             .filter {
@@ -191,12 +199,7 @@ class StatsViewModel @Inject constructor(
                 val months = (2 downTo 0).map { today.minusMonths(it.toLong()) }
                 StatsChartData(
                     labels = months.map {
-                        it.format(
-                            DateTimeFormatter.ofPattern(
-                                context.getString(R.string.date_pattern_month_short),
-                                Locale.getDefault(),
-                            ),
-                        )
+                        it.format(monthFormatter)
                     }.toImmutableList(),
                     values = months.map { m ->
                         records
@@ -209,7 +212,9 @@ class StatsViewModel @Inject constructor(
             StatsPeriod.YEAR -> {
                 val year = today.year
                 StatsChartData(
-                    labels = (1..12).map { "${it}월" }.toImmutableList(),
+                    labels = (1..12).map { m ->
+                        LocalDate.of(year, m, 1).format(monthFormatter)
+                    }.toImmutableList(),
                     values = (1..12).map { m ->
                         records
                             .filter { it.year == year && it.month == m }
@@ -267,7 +272,12 @@ class StatsViewModel @Inject constructor(
                     }
                     if (weekRecs.isEmpty()) return@forEachIndexed
 
-                    rows += StatsFoodRow(depth = 0, label = "${weekIdx + 1}주", foods = "", kcal = 0)
+                    rows += StatsFoodRow(
+                        depth = 0,
+                        label = context.getString(R.string.stats_label_week_short, weekIdx + 1),
+                        foods = "",
+                        kcal = 0,
+                    )
 
                     range.forEach { dayNum ->
                         val dayRecs = weekRecs.filter { it.day == dayNum }
@@ -294,7 +304,7 @@ class StatsViewModel @Inject constructor(
                     }
                     if (monthRecs.isEmpty()) return@forEach
 
-                    rows += StatsFoodRow(depth = 0, label = "${m.monthValue}월", foods = "", kcal = 0)
+                    rows += StatsFoodRow(depth = 0, label = m.format(monthFormatter), foods = "", kcal = 0)
                     rows += weeklyLeavesWithinMonth(monthRecs, m.lengthOfMonth())
                 }
             }
@@ -304,8 +314,9 @@ class StatsViewModel @Inject constructor(
                     val monthRecs = records.filter { it.year == today.year && it.month == m }
                     if (monthRecs.isEmpty()) return@forEach
 
-                    val lastDayOfMonth = LocalDate.of(today.year, m, 1).lengthOfMonth()
-                    rows += StatsFoodRow(depth = 0, label = "${m}월", foods = "", kcal = 0)
+                    val monthDate = LocalDate.of(today.year, m, 1)
+                    val lastDayOfMonth = monthDate.lengthOfMonth()
+                    rows += StatsFoodRow(depth = 0, label = monthDate.format(monthFormatter), foods = "", kcal = 0)
                     rows += weeklyLeavesWithinMonth(monthRecs, lastDayOfMonth)
                 }
             }
@@ -324,7 +335,7 @@ class StatsViewModel @Inject constructor(
             if (weekRecs.isEmpty()) return@mapIndexedNotNull null
             StatsFoodRow(
                 depth = 1,
-                label = "${weekIdx + 1}주차",
+                label = context.getString(R.string.stats_label_week_ordinal, weekIdx + 1),
                 foods = weekRecs.map { it.foodName }.distinct().joinToString(", "),
                 kcal = weekRecs.sumOf { it.calories },
             )
