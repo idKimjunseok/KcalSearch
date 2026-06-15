@@ -14,6 +14,7 @@ class OkHttpClientProvider @Inject constructor() {
         .writeTimeout(WRITE_TIMEOUT)
         .connectTimeout(CONNECT_TIMEOUT)
         .addInterceptor(AuthInterceptor())
+        .addInterceptor(AcceptLanguageInterceptor())
         .addInterceptor(HttpLoggingInterceptor().apply { level = Level.BODY })
         .build()
 
