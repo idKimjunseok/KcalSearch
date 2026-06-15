@@ -1,5 +1,6 @@
 package com.black.kcalsearch.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.black.kcalsearch.domain.model.FoodRecord
@@ -7,7 +8,9 @@ import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.domain.model.UserProfile
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.UserProfileRepository
+import com.black.kcalsearch.resources.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -72,6 +75,7 @@ class HomeViewModel
     constructor(
         private val repository: FoodRecordRepository,
         private val userProfileRepository: UserProfileRepository,
+        @ApplicationContext private val context: Context,
     ) : ViewModel() {
         private val _selectedDate = MutableStateFlow(LocalDate.now())
         private val _today = MutableStateFlow(LocalDate.now())
@@ -185,7 +189,10 @@ class HomeViewModel
 
             val dateLabel =
                 selected.format(
-                    DateTimeFormatter.ofPattern("M월 d일 E요일", Locale.KOREAN),
+                    DateTimeFormatter.ofPattern(
+                        context.getString(R.string.date_pattern_month_day_weekday),
+                        Locale.getDefault(),
+                    ),
                 )
 
             return HomeUiState(

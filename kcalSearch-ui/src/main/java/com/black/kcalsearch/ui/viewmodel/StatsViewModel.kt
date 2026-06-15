@@ -1,5 +1,6 @@
 package com.black.kcalsearch.ui.viewmodel
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,7 +8,9 @@ import com.black.kcalsearch.domain.model.FoodRecord
 import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.UserProfileRepository
+import com.black.kcalsearch.resources.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -68,6 +71,7 @@ data class StatsUiState(
 class StatsViewModel @Inject constructor(
     private val repository: FoodRecordRepository,
     private val userProfileRepository: UserProfileRepository,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val _period = MutableStateFlow(StatsPeriod.WEEK)
@@ -187,7 +191,12 @@ class StatsViewModel @Inject constructor(
                 val months = (2 downTo 0).map { today.minusMonths(it.toLong()) }
                 StatsChartData(
                     labels = months.map {
-                        it.format(DateTimeFormatter.ofPattern("M월"))
+                        it.format(
+                            DateTimeFormatter.ofPattern(
+                                context.getString(R.string.date_pattern_month_short),
+                                Locale.getDefault(),
+                            ),
+                        )
                     }.toImmutableList(),
                     values = months.map { m ->
                         records
