@@ -51,6 +51,9 @@ int string common_retry 0x0
 int string common_save 0x0
 int string common_save_complete 0x0
 int string common_saving 0x0
+int string date_pattern_month_day_weekday 0x0
+int string date_pattern_month_day_weekday_short 0x0
+int string date_pattern_month_short 0x0
 int string error_save_failed_default 0x0
 int string error_unknown 0x0
 int string home_change_chevron 0x0
@@ -73,6 +76,10 @@ int string kcal_goal_format 0x0
 int string kcal_unit 0x0
 int string kg_format 0x0
 int string label_prompt 0x0
+int string meal_type_breakfast 0x0
+int string meal_type_dinner 0x0
+int string meal_type_lunch 0x0
+int string meal_type_snack 0x0
 int string measure_ai_claude 0x0
 int string measure_ai_gemini 0x0
 int string measure_analyze_failed 0x0
@@ -82,6 +89,8 @@ int string measure_choose_another 0x0
 int string measure_choose_photo 0x0
 int string measure_description 0x0
 int string measure_input_food_name 0x0
+int string measure_no_food_found_default 0x0
+int string measure_no_food_found_title 0x0
 int string measure_no_result 0x0
 int string measure_option_camera 0x0
 int string measure_option_gallery 0x0
@@ -127,6 +136,8 @@ int string stats_chart_title_3month 0x0
 int string stats_chart_title_month 0x0
 int string stats_chart_title_week 0x0
 int string stats_chart_title_year 0x0
+int string stats_label_week_ordinal 0x0
+int string stats_label_week_short 0x0
 int string stats_list_header_calories 0x0
 int string stats_list_header_category 0x0
 int string stats_list_header_food 0x0

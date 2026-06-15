@@ -52,6 +52,9 @@ string common_retry
 string common_save
 string common_save_complete
 string common_saving
+string date_pattern_month_day_weekday
+string date_pattern_month_day_weekday_short
+string date_pattern_month_short
 string error_save_failed_default
 string error_unknown
 string home_change_chevron
@@ -74,6 +77,10 @@ string kcal_goal_format
 string kcal_unit
 string kg_format
 string label_prompt
+string meal_type_breakfast
+string meal_type_dinner
+string meal_type_lunch
+string meal_type_snack
 string measure_ai_claude
 string measure_ai_gemini
 string measure_analyze_failed
@@ -83,6 +90,8 @@ string measure_choose_another
 string measure_choose_photo
 string measure_description
 string measure_input_food_name
+string measure_no_food_found_default
+string measure_no_food_found_title
 string measure_no_result
 string measure_option_camera
 string measure_option_gallery
@@ -128,6 +137,8 @@ string stats_chart_title_3month
 string stats_chart_title_month
 string stats_chart_title_week
 string stats_chart_title_year
+string stats_label_week_ordinal
+string stats_label_week_short
 string stats_list_header_calories
 string stats_list_header_category
 string stats_list_header_food

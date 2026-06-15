@@ -39,6 +39,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.black.kcalsearch.domain.model.FoodRecord
 import com.black.kcalsearch.domain.model.MealType
+import com.black.kcalsearch.ui.model.labelRes
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.util.OnResume
@@ -134,7 +135,7 @@ private fun MealCard(
                     Text(section.mealType.icon, fontSize = 18.sp)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = section.mealType.displayName,
+                        text = stringResource(section.mealType.labelRes()),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = KcalColors.TextPrimary,

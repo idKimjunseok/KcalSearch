@@ -9,6 +9,7 @@ import com.black.kcalsearch.domain.model.UserProfile
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.UserProfileRepository
 import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.model.labelRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -158,7 +159,7 @@ class HomeViewModel
                     if (records.isEmpty()) {
                         DietItem(
                             emoji = mealType.icon,
-                            mealTime = mealType.displayName,
+                            mealTime = context.getString(mealType.labelRes()),
                             name = null,
                             kcal = null,
                             isAddSlot = true,
@@ -167,7 +168,7 @@ class HomeViewModel
                         val combined = records.joinToString(", ") { it.foodName }
                         DietItem(
                             emoji = mealType.icon,
-                            mealTime = mealType.displayName,
+                            mealTime = context.getString(mealType.labelRes()),
                             name = combined,
                             kcal = records.sumOf { it.calories },
                         )

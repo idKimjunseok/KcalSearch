@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 9.1.0" type="conditional_incidents">
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="23-∞" requiresApi="24-∞"/>
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_launcher_foreground.xml"
+            line="10"
+            column="17"
+            startOffset="447"
+            endLine="10"
+            endColumn="40"
+            endOffset="470"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `endX` is only used in API level 24 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="23-∞"/>
+            <api-levels id="requiresApi"
+                value="24-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="23-∞" requiresApi="24-∞"/>
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_launcher_foreground.xml"
+            line="11"
+            column="17"
+            startOffset="487"
+            endLine="11"
+            endColumn="39"
+            endOffset="509"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `endY` is only used in API level 24 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="23-∞"/>
+            <api-levels id="requiresApi"
+                value="24-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="23-∞" requiresApi="24-∞"/>
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_launcher_foreground.xml"
+            line="12"
+            column="17"
+            startOffset="526"
+            endLine="12"
+            endColumn="41"
+            endOffset="550"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `startX` is only used in API level 24 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="23-∞"/>
+            <api-levels id="requiresApi"
+                value="24-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="23-∞" requiresApi="24-∞"/>
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_launcher_foreground.xml"
+            line="13"
+            column="17"
+            startOffset="567"
+            endLine="13"
+            endColumn="42"
+            endOffset="592"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `startY` is only used in API level 24 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="23-∞"/>
+            <api-levels id="requiresApi"
+                value="24-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="23-∞" requiresApi="24-∞"/>
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_launcher_foreground.xml"
+            line="17"
+            column="21"
+            startOffset="720"
+            endLine="17"
+            endColumn="41"
+            endOffset="740"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `offset` is only used in API level 24 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="23-∞"/>
+            <api-levels id="requiresApi"
+                value="24-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="23-∞" requiresApi="24-∞"/>
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_launcher_foreground.xml"
+            line="20"
+            column="21"
+            startOffset="832"
+            endLine="20"
+            endColumn="41"
+            endOffset="852"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `offset` is only used in API level 24 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="23-∞"/>
+            <api-levels id="requiresApi"
+                value="24-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="23-∞" requiresApi="24-∞"/>
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_launcher_foreground.xml"
+            line="26"
+            column="9"
+            startOffset="967"
+            endLine="26"
+            endColumn="35"
+            endOffset="993"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `fillType` is only used in API level 24 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="23-∞"/>
+            <api-levels id="requiresApi"
+                value="24-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_check_today.xml"
+            line="21"
+            column="28"
+            startOffset="722"
+            endLine="21"
+            endColumn="54"
+            endOffset="748"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_home.xml"
+            line="7"
+            column="28"
+            startOffset="219"
+            endLine="7"
+            endColumn="48"
+            endOffset="239"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_more.xml"
+            line="7"
+            column="28"
+            startOffset="219"
+            endLine="7"
+            endColumn="48"
+            endOffset="239"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_more.xml"
+            line="10"
+            column="28"
+            startOffset="360"
+            endLine="10"
+            endColumn="48"
+            endOffset="380"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_more.xml"
+            line="13"
+            column="28"
+            startOffset="502"
+            endLine="13"
+            endColumn="48"
+            endOffset="522"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_record.xml"
+            line="7"
+            column="28"
+            startOffset="219"
+            endLine="7"
+            endColumn="48"
+            endOffset="239"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_stats.xml"
+            line="7"
+            column="28"
+            startOffset="219"
+            endLine="7"
+            endColumn="48"
+            endOffset="239"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_stats.xml"
+            line="10"
+            column="28"
+            startOffset="396"
+            endLine="10"
+            endColumn="48"
+            endOffset="416"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_stats.xml"
+            line="13"
+            column="28"
+            startOffset="591"
+            endLine="13"
+            endColumn="48"
+            endOffset="611"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+    <incident
+        id="VectorRaster"
+        severity="warning"
+        message="">
+        <location
+            file="${:kcalSearch-resources*debug*MAIN*sourceProvider*0*resDir*0}/drawable/ic_nav_stats.xml"
+            line="16"
+            column="28"
+            startOffset="787"
+            endLine="16"
+            endColumn="48"
+            endOffset="807"/>
+        <map>
+            <entry
+                name="containsFillType"
+                boolean="false"/>
+            <entry
+                name="containsGradient"
+                boolean="false"/>
+            <entry
+                name="folderVersion"
+                int="-1"/>
+            <entry
+                name="message"
+                string="Resource references will not work correctly in images generated for this vector icon for API &lt; %1$d; check generated icon to make sure it looks acceptable"/>
+        </map>
+    </incident>
+
+</incidents>

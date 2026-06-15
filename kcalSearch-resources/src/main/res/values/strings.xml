@@ -55,6 +55,12 @@
     <string name="record_date">Date</string>
     <string name="record_section_kcal_format">%1$d kcal</string>
 
+    <!-- ── Meal Types ─────────────────────────────────────────────────── -->
+    <string name="meal_type_breakfast">Breakfast</string>
+    <string name="meal_type_lunch">Lunch</string>
+    <string name="meal_type_dinner">Dinner</string>
+    <string name="meal_type_snack">Snack</string>
+
     <!-- ── Measure ────────────────────────────────────────────────────── -->
     <string name="measure_title">Food Analysis</string>
     <string name="measure_choose_photo">Tap to choose from gallery</string>

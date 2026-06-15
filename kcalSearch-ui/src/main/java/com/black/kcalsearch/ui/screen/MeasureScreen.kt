@@ -65,6 +65,7 @@ import coil.compose.AsyncImage
 import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.model.DetectedFoodItem
 import com.black.kcalsearch.domain.model.MealType
+import com.black.kcalsearch.ui.model.labelRes
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.state.UiState
 import com.black.kcalsearch.ui.theme.KcalColors
@@ -650,7 +651,7 @@ private fun MealTypeSelector(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = meal.displayName,
+                            text = stringResource(meal.labelRes()),
                             fontSize = 14.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             color = if (isSelected) KcalColors.AccentGreen else KcalColors.TextTertiary,

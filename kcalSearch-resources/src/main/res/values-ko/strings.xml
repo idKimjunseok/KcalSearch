@@ -55,6 +55,12 @@
     <string name="record_date">날짜</string>
     <string name="record_section_kcal_format">%1$d kcal</string>
 
+    <!-- ── Meal Types ─────────────────────────────────────────────────── -->
+    <string name="meal_type_breakfast">아침</string>
+    <string name="meal_type_lunch">점심</string>
+    <string name="meal_type_dinner">저녁</string>
+    <string name="meal_type_snack">간식</string>
+
     <!-- ── Measure ────────────────────────────────────────────────────── -->
     <string name="measure_title">음식 분석</string>
     <string name="measure_choose_photo">탭하여 갤러리에서 불러오기</string>

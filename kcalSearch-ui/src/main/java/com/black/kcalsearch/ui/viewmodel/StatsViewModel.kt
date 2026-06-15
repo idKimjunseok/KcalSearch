@@ -9,6 +9,7 @@ import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.UserProfileRepository
 import com.black.kcalsearch.resources.R
+import com.black.kcalsearch.ui.model.labelRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.ImmutableList
@@ -251,7 +252,7 @@ class StatsViewModel @Inject constructor(
                         if (mealRecs.isEmpty()) return@forEach
                         rows += StatsFoodRow(
                             depth = 1,
-                            label = meal.displayName,
+                            label = context.getString(meal.labelRes()),
                             foods = mealRecs.joinToString(", ") { it.foodName },
                             kcal = mealRecs.sumOf { it.calories },
                         )
