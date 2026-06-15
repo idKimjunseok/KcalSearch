@@ -134,7 +134,7 @@ class HomeViewModel
                     val day = monday.plusDays(offset.toLong())
                     val label =
                         day
-                            .format(DateTimeFormatter.ofPattern("E", Locale.KOREAN))
+                            .format(DateTimeFormatter.ofPattern("E", Locale.getDefault()))
                             .replace(".", "")
                             .take(1)
                     val hasRecs =

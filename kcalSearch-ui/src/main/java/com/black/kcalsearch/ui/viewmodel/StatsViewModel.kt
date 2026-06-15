@@ -160,7 +160,7 @@ class StatsViewModel @Inject constructor(
                 val days = (0..6).map { monday.plusDays(it.toLong()) }
                 StatsChartData(
                     labels = days.map {
-                        it.format(DateTimeFormatter.ofPattern("E", Locale.KOREAN)).take(1)
+                        it.format(DateTimeFormatter.ofPattern("E", Locale.getDefault())).take(1)
                     }.toImmutableList(),
                     values = days.map { day ->
                         records
@@ -238,7 +238,7 @@ class StatsViewModel @Inject constructor(
                     }
                     if (dayRecs.isEmpty()) return@forEach
 
-                    val dayLabel = day.format(DateTimeFormatter.ofPattern("E", Locale.KOREAN)).take(1)
+                    val dayLabel = day.format(DateTimeFormatter.ofPattern("E", Locale.getDefault())).take(1)
                     rows += StatsFoodRow(depth = 0, label = dayLabel, foods = "", kcal = 0)
 
                     MealType.entries.forEach { meal ->
@@ -274,7 +274,7 @@ class StatsViewModel @Inject constructor(
                         if (dayRecs.isEmpty()) return@forEach
                         val date = firstDay.withDayOfMonth(dayNum)
                         val dayLabel = date
-                            .format(DateTimeFormatter.ofPattern("E", Locale.KOREAN))
+                            .format(DateTimeFormatter.ofPattern("E", Locale.getDefault()))
                             .take(1)
                         rows += StatsFoodRow(
                             depth = 1,
