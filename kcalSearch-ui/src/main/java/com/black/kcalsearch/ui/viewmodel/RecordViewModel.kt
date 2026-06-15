@@ -4,12 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.black.kcalsearch.domain.model.FoodRecord
 import com.black.kcalsearch.domain.model.MealType
-import com.black.kcalsearch.domain.usecase.GetTodayFoodRecordsUseCase
+import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import javax.inject.Inject
 
 data class MealSection(
@@ -30,27 +36,40 @@ data class RecordUiState(
     val grandTotalProtein: Float = 0f,
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class RecordViewModel
     @Inject
     constructor(
-        getTodayFoodRecordsUseCase: GetTodayFoodRecordsUseCase,
+        private val repository: FoodRecordRepository,
     ) : ViewModel() {
+        private val _today = MutableStateFlow(LocalDate.now())
+
         val uiState: StateFlow<RecordUiState> =
-            getTodayFoodRecordsUseCase()
-                .map { records -> records.toUiState() }
+            _today
+                .flatMapLatest { today ->
+                    repository
+                        .getByDate(today.year, today.monthValue, today.dayOfMonth)
+                        .map { records -> records.toUiState(today) }
+                }
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(5_000),
                     initialValue = RecordUiState(),
                 )
 
-        private fun List<FoodRecord>.toUiState(): RecordUiState {
-            val today = java.time.LocalDate.now()
+        /** 화면이 다시 포그라운드로 돌아왔을 때 호출한다. 자정을 넘겼다면 오늘 날짜로 갱신한다. */
+        fun refreshToday() {
+            val now = LocalDate.now()
+            if (now != _today.value) {
+                _today.value = now
+            }
+        }
+
+        private fun List<FoodRecord>.toUiState(today: LocalDate): RecordUiState {
             val label =
                 today.format(
-                    java.time.format.DateTimeFormatter
-                        .ofPattern("M월 d일 (E)", java.util.Locale.KOREAN),
+                    DateTimeFormatter.ofPattern("M월 d일 (E)", Locale.KOREAN),
                 )
 
             val meals =

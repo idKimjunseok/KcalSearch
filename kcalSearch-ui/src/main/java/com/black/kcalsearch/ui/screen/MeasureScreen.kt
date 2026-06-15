@@ -68,6 +68,7 @@ import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.state.UiState
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.BakingViewModel
 import com.black.kcalsearch.ui.viewmodel.MeasureViewModel
 import com.black.kcalsearch.ui.viewmodel.SaveState
@@ -121,7 +122,19 @@ fun MeasureScreen(
     }
     var selectedMeal by remember { mutableStateOf(MealType.BREAKFAST) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    var lastKnownToday by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
+
+    // 백그라운드에서 자정을 넘겨 돌아온 경우, "오늘"을 보고 있던 상태였다면 새 오늘 날짜로 갱신
+    OnResume {
+        val now = LocalDate.now()
+        if (now != lastKnownToday) {
+            if (selectedDate == lastKnownToday) {
+                selectedDate = now
+            }
+            lastKnownToday = now
+        }
+    }
     var selectedAi by remember { mutableStateOf(AiSource.GEMINI) }
     var textQuery by remember { mutableStateOf("") }
 

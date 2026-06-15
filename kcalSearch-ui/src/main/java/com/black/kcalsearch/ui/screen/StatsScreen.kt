@@ -22,6 +22,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.StatsPeriod
 import com.black.kcalsearch.ui.viewmodel.StatsViewModel
 
@@ -33,6 +34,8 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    OnResume { viewModel.refreshToday() }
 
     Column(
         modifier = modifier

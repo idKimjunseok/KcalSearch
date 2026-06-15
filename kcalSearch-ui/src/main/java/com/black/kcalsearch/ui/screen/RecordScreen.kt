@@ -41,6 +41,7 @@ import com.black.kcalsearch.domain.model.FoodRecord
 import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.MealSection
 import com.black.kcalsearch.ui.viewmodel.RecordViewModel
 import kotlin.math.roundToInt
@@ -61,6 +62,8 @@ fun RecordScreen(
     onNavigateToMeasure: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    OnResume { viewModel.refreshToday() }
 
     Column(
         modifier =

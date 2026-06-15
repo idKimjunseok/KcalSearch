@@ -74,10 +74,11 @@ class HomeViewModel
         private val userProfileRepository: UserProfileRepository,
     ) : ViewModel() {
         private val _selectedDate = MutableStateFlow(LocalDate.now())
+        private val _today = MutableStateFlow(LocalDate.now())
 
         val uiState: StateFlow<HomeUiState> =
-            _selectedDate
-                .flatMapLatest { date ->
+            combine(_selectedDate, _today) { date, today -> date to today }
+                .flatMapLatest { (date, today) ->
                     val monday = date.with(DayOfWeek.MONDAY)
                     val sunday = monday.plusDays(6)
                     combine(
@@ -85,7 +86,7 @@ class HomeViewModel
                         repository.getByDate(date.year, date.monthValue, date.dayOfMonth),
                         userProfileRepository.getProfile(),
                     ) { weekRecs, dayRecs, profile ->
-                        buildUiState(weekRecs, dayRecs, profile, date)
+                        buildUiState(weekRecs, dayRecs, profile, date, today)
                     }
                 }.stateIn(
                     scope = viewModelScope,
@@ -97,6 +98,21 @@ class HomeViewModel
             _selectedDate.value = date
         }
 
+        /**
+         * 화면이 다시 포그라운드로 돌아왔을 때 호출한다.
+         * 자정을 넘겨 날짜가 바뀐 경우, "오늘"을 보고 있던 상태였다면 새 오늘 날짜로 갱신한다.
+         * 사용자가 과거 날짜를 직접 선택해 둔 상태라면 그 선택을 유지한다.
+         */
+        fun refreshToday() {
+            val now = LocalDate.now()
+            if (now == _today.value) return
+
+            if (_selectedDate.value == _today.value) {
+                _selectedDate.value = now
+            }
+            _today.value = now
+        }
+
         // ── 상태 빌더 ──────────────────────────────────────────────────────────────
 
         private fun buildUiState(
@@ -104,8 +120,8 @@ class HomeViewModel
             dayRecs: List<FoodRecord>,
             profile: UserProfile?,
             selected: LocalDate,
+            today: LocalDate,
         ): HomeUiState {
-            val today = LocalDate.now()
             val monday = selected.with(DayOfWeek.MONDAY)
 
             // 주간 요일 칩

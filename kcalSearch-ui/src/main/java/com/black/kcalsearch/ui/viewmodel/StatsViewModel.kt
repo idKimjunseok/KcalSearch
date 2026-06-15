@@ -71,15 +71,18 @@ class StatsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _period = MutableStateFlow(StatsPeriod.WEEK)
+    private val _today = MutableStateFlow(LocalDate.now())
 
-    val uiState: StateFlow<StatsUiState> = _period
-        .flatMapLatest { period ->
-            val (start, end) = period.dateRange()
+    val uiState: StateFlow<StatsUiState> = combine(_period, _today) { period, today ->
+        period to today
+    }
+        .flatMapLatest { (period, today) ->
+            val (start, end) = period.dateRange(today)
             combine(
                 repository.getByDateRange(start, end),
                 userProfileRepository.getProfile(),
             ) { records, profile ->
-                buildUiState(records, period, profile?.dailyCaloriesKcal)
+                buildUiState(records, period, profile?.dailyCaloriesKcal, today)
             }
         }
         .stateIn(
@@ -92,10 +95,17 @@ class StatsViewModel @Inject constructor(
         _period.value = period
     }
 
+    /** 화면이 다시 포그라운드로 돌아왔을 때 호출한다. 자정을 넘겼다면 오늘 날짜로 갱신한다. */
+    fun refreshToday() {
+        val now = LocalDate.now()
+        if (now != _today.value) {
+            _today.value = now
+        }
+    }
+
     // ── 날짜 범위 ────────────────────────────────────────────────────────────
 
-    private fun StatsPeriod.dateRange(): Pair<LocalDate, LocalDate> {
-        val today = LocalDate.now()
+    private fun StatsPeriod.dateRange(today: LocalDate): Pair<LocalDate, LocalDate> {
         return when (this) {
             StatsPeriod.WEEK -> {
                 val monday = today.with(DayOfWeek.MONDAY)
@@ -119,6 +129,7 @@ class StatsViewModel @Inject constructor(
         records: List<FoodRecord>,
         period: StatsPeriod,
         dailyCaloriesKcal: Int?,
+        today: LocalDate,
     ): StatsUiState {
         val totalKcal = records.sumOf { it.calories }
         val recordDayCount = records.map { Triple(it.year, it.month, it.day) }.distinct().size
@@ -128,8 +139,8 @@ class StatsViewModel @Inject constructor(
             avgKcal = "%,d".format(avgKcal),
             totalKcal = "%,d".format(totalKcal),
             recordDayCount = recordDayCount,
-            chartData = buildChartData(records, period, dailyCaloriesKcal),
-            foodRecords = buildFoodRecords(records, period),
+            chartData = buildChartData(records, period, dailyCaloriesKcal, today),
+            foodRecords = buildFoodRecords(records, period, today),
         )
     }
 
@@ -137,8 +148,8 @@ class StatsViewModel @Inject constructor(
         records: List<FoodRecord>,
         period: StatsPeriod,
         dailyCaloriesKcal: Int?,
+        today: LocalDate,
     ): StatsChartData {
-        val today = LocalDate.now()
         return when (period) {
             StatsPeriod.WEEK -> {
                 val monday = today.with(DayOfWeek.MONDAY)
@@ -204,8 +215,8 @@ class StatsViewModel @Inject constructor(
     private fun buildFoodRecords(
         records: List<FoodRecord>,
         period: StatsPeriod,
+        today: LocalDate,
     ): ImmutableList<StatsFoodRow> {
-        val today = LocalDate.now()
         val rows = mutableListOf<StatsFoodRow>()
 
         when (period) {

@@ -78,6 +78,7 @@ import androidx.navigation.navArgument
 import com.black.camera.isCameraPermissionGranted
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.DayStatus
 import com.black.kcalsearch.ui.viewmodel.DietItem
 import com.black.kcalsearch.ui.viewmodel.HomeUiState
@@ -428,6 +429,8 @@ fun HomeScreen(
     onNavigateToMeasure: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    OnResume { viewModel.refreshToday() }
 
     Column(
         modifier =
