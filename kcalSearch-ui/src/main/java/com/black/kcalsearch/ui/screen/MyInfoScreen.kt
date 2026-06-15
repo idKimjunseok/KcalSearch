@@ -1,8 +1,12 @@
 package com.black.kcalsearch.ui.screen
 
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +32,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,7 +84,8 @@ fun MyInfoScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(KcalColors.BgPage),
+                .background(KcalColors.BgPage)
+                .imePadding(),
     ) {
         // ── 헤더 ─────────────────────────────────────────────────────────────
         MyInfoHeader(
@@ -285,6 +291,16 @@ private fun InfoRow(
 
 // ─── 편집 화면 ────────────────────────────────────────────────────────────────
 
+// 포커스된 필드를 화면에 보이도록 스크롤할 때 기본 스프링 애니메이션을 사용하면,
+// 키보드가 올라오는 애니메이션과 타이밍이 어긋나면서 맨 아래 필드(몸무게) 포커스 시
+// 저장/취소 버튼 아래로 BottomNavBar가 한 프레임 노출되는 현상이 발생한다.
+// 스크롤을 즉시(애니메이션 없이) 이동시켜 키보드 애니메이션과의 불일치를 없앤다.
+@OptIn(ExperimentalFoundationApi::class)
+private object InstantBringIntoViewSpec : BringIntoViewSpec {
+    override val scrollAnimationSpec = snap<Float>()
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MyInfoEditContent(
     profile: UserProfile?,
@@ -309,107 +325,109 @@ private fun MyInfoEditContent(
 
     Column(modifier = modifier.fillMaxWidth()) {
         // 입력 필드 영역: 남은 공간을 차지하며 자체적으로 스크롤된다.
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
-        ) {
-            // 이름 *
-            FormLabel(text = stringResource(R.string.myinfo_name), required = true)
-            OutlinedTextField(
-                value = nickname,
-                onValueChange = { nickname = it },
-                placeholder = {
-                    Text(
-                        stringResource(R.string.myinfo_name_placeholder),
-                        color = KcalColors.TextTertiary,
-                    )
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+        CompositionLocalProvider(LocalBringIntoViewSpec provides InstantBringIntoViewSpec) {
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp),
+            ) {
+                // 이름 *
+                FormLabel(text = stringResource(R.string.myinfo_name), required = true)
+                OutlinedTextField(
+                    value = nickname,
+                    onValueChange = { nickname = it },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.myinfo_name_placeholder),
+                            color = KcalColors.TextTertiary,
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // 나이 *
-            FormLabel(text = stringResource(R.string.myinfo_age), required = true)
-            OutlinedTextField(
-                value = age,
-                onValueChange = { if (it.length <= 3) age = it.filter { c -> c.isDigit() } },
-                placeholder = {
-                    Text(
-                        stringResource(R.string.myinfo_age_placeholder),
-                        color = KcalColors.TextTertiary,
-                    )
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+                // 나이 *
+                FormLabel(text = stringResource(R.string.myinfo_age), required = true)
+                OutlinedTextField(
+                    value = age,
+                    onValueChange = { if (it.length <= 3) age = it.filter { c -> c.isDigit() } },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.myinfo_age_placeholder),
+                            color = KcalColors.TextTertiary,
+                        )
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // 성별 *
-            FormLabel(text = stringResource(R.string.myinfo_gender), required = true)
-            GenderSelector(
-                selected = gender,
-                onSelect = { gender = it },
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+                // 성별 *
+                FormLabel(text = stringResource(R.string.myinfo_gender), required = true)
+                GenderSelector(
+                    selected = gender,
+                    onSelect = { gender = it },
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // 키 (선택사항)
-            FormLabel(text = stringResource(R.string.myinfo_height), required = false)
-            OutlinedTextField(
-                value = height,
-                onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' } },
-                placeholder = {
-                    Text(
-                        stringResource(R.string.myinfo_height_placeholder),
-                        color = KcalColors.TextTertiary,
-                    )
-                },
-                suffix = { Text("cm", color = KcalColors.TextTertiary) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+                // 키 (선택사항)
+                FormLabel(text = stringResource(R.string.myinfo_height), required = false)
+                OutlinedTextField(
+                    value = height,
+                    onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' } },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.myinfo_height_placeholder),
+                            color = KcalColors.TextTertiary,
+                        )
+                    },
+                    suffix = { Text("cm", color = KcalColors.TextTertiary) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // 몸무게 (선택사항)
-            FormLabel(text = stringResource(R.string.myinfo_weight), required = false)
-            OutlinedTextField(
-                value = weight,
-                onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' } },
-                placeholder = {
-                    Text(
-                        stringResource(R.string.myinfo_weight_placeholder),
-                        color = KcalColors.TextTertiary,
-                    )
-                },
-                suffix = { Text("kg", color = KcalColors.TextTertiary) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
+                // 몸무게 (선택사항)
+                FormLabel(text = stringResource(R.string.myinfo_weight), required = false)
+                OutlinedTextField(
+                    value = weight,
+                    onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' } },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.myinfo_weight_placeholder),
+                            color = KcalColors.TextTertiary,
+                        )
+                    },
+                    suffix = { Text("kg", color = KcalColors.TextTertiary) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-            // 저장 에러 메시지
-            if (saveError != null) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(text = saveError, fontSize = 13.sp, color = KcalColors.Error)
+                // 저장 에러 메시지
+                if (saveError != null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(text = saveError, fontSize = 13.sp, color = KcalColors.Error)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
 
         // ── 저장/취소 버튼: 스크롤 영역 밖에 고정, 키보드 위에 표시 ──────────────
+        // imePadding()은 화면 전체 Column(루트)에 적용되어 있으므로 여기서는 불필요.
         Column(
             modifier =
                 Modifier
-                    .imePadding()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 12.dp),
         ) {
