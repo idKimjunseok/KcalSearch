@@ -54,12 +54,13 @@ class MeasureViewModel
             year: Int,
             month: Int,
             day: Int,
+            imageUri: String? = null,
         ) {
             if (items.isEmpty()) return
             _saveState.value = SaveState.Saving
             viewModelScope.launch {
                 runCatching {
-                    saveFoodRecordUseCase(items, mealType, year, month, day)
+                    saveFoodRecordUseCase(items, mealType, year, month, day, imageUri)
                 }.onSuccess {
                     _saveState.value = SaveState.Success
                 }.onFailure { e ->

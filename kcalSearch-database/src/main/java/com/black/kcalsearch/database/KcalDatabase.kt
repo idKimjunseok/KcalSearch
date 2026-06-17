@@ -14,7 +14,7 @@ import com.black.kcalsearch.database.entity.UserProfileEntity
         FoodRecordEntity::class,
         UserProfileEntity::class,
     ],
-    version = 3,  // v3: user_profile에 daily_calories_kcal 추가
+    version = 4,  // v4: food_record에 image_path 추가
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

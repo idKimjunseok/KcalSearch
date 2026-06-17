@@ -448,6 +448,7 @@ fun MeasureScreen(
                             year = selectedDate.year,
                             month = selectedDate.monthValue,
                             day = selectedDate.dayOfMonth,
+                            imageUri = selectedUri?.toString(),
                         )
                     },
                 )

@@ -13,6 +13,7 @@ interface FoodRecordRepository {
         year: Int,
         month: Int,
         day: Int,
+        imageUri: String? = null,
     )
 
     fun getByDate(

@@ -54,6 +54,10 @@ data class FoodRecordEntity(
 
     @ColumnInfo(name = "day_of_week")
     val dayOfWeek: DayOfWeek,
+
+    /** 분석에 사용된 음식 이미지 파일의 절대 경로. 텍스트 검색으로 저장된 경우 null. */
+    @ColumnInfo(name = "image_path")
+    val imagePath: String? = null,
 )
 
 enum class MealType(val displayName: String) {

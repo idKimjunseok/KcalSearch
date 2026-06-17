@@ -11,4 +11,5 @@ data class FoodRecord(
     val year: Int,
     val month: Int,
     val day: Int,
+    val imagePath: String? = null,
 )

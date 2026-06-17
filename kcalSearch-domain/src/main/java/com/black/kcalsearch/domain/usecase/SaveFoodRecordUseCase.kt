@@ -14,5 +14,6 @@ class SaveFoodRecordUseCase @Inject constructor(
         year: Int,
         month: Int,
         day: Int,
-    ) = repository.save(items, mealType, year, month, day)
+        imageUri: String? = null,
+    ) = repository.save(items, mealType, year, month, day, imageUri)
 }
