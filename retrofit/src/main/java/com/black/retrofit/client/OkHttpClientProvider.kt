@@ -8,12 +8,15 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class OkHttpClientProvider @Inject constructor() {
+class OkHttpClientProvider @Inject constructor(
+    @McpApiKey private val mcpApiKey: String,
+) {
     private val okHttpClient: OkHttpClient = OkHttpClient.Builder()
         .readTimeout(READ_TIMEOUT)
         .writeTimeout(WRITE_TIMEOUT)
         .connectTimeout(CONNECT_TIMEOUT)
         .addInterceptor(AuthInterceptor())
+        .addInterceptor(ApiKeyInterceptor(mcpApiKey))
         .addInterceptor(AcceptLanguageInterceptor())
         .addInterceptor(HttpLoggingInterceptor().apply { level = Level.BODY })
         .build()

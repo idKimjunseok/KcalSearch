@@ -39,6 +39,7 @@ android {
             useSupportLibrary = true
         }
         buildConfigField("String", "apiKey", "\"${properties.getProperty("apiKey")}\"")
+        buildConfigField("String", "mcpApiKey", "\"${properties.getProperty("mcpApiKey")}\"")
     }
 
     buildTypes {
@@ -86,6 +87,7 @@ dependencies {
 
     implementation(project(":kcalSearch-ui"))
     implementation(project(":kcalSearch-data"))
+    implementation(project(":retrofit"))
 
     implementation(AndroidLibrary.Hilt.Work.notation)
     implementation(AndroidLibrary.Hilt.NavigationCompose.notation)
