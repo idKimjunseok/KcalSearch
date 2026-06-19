@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.black.kcalsearch.domain.model.Gender
+import com.black.kcalsearch.ui.model.labelRes
 import com.black.kcalsearch.domain.model.UserProfile
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
@@ -220,7 +221,7 @@ private fun MyInfoViewContent(
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
                     InfoRow(
                         label = stringResource(R.string.myinfo_gender),
-                        value = profile.gender.displayName,
+                        value = stringResource(profile.gender.labelRes()),
                     )
                     HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
                     InfoRow(
@@ -549,7 +550,7 @@ private fun GenderSelector(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = gender.displayName,
+                    text = stringResource(gender.labelRes()),
                     fontSize = 15.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (isSelected) KcalColors.AccentGreen else KcalColors.TextTertiary,

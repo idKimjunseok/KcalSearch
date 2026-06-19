@@ -96,6 +96,8 @@
     <string name="myinfo_name">Name</string>
     <string name="myinfo_age">Age</string>
     <string name="myinfo_gender">Gender</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
     <string name="myinfo_height">Height</string>
     <string name="myinfo_weight">Weight</string>
     <string name="myinfo_name_placeholder">Enter your name</string>

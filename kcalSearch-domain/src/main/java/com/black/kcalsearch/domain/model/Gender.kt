@@ -1,6 +1,6 @@
 package com.black.kcalsearch.domain.model
 
-enum class Gender(val displayName: String) {
-    MALE("남성"),
-    FEMALE("여성"),
+enum class Gender {
+    MALE,
+    FEMALE,
 }

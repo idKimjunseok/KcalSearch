@@ -96,6 +96,8 @@
     <string name="myinfo_name">이름</string>
     <string name="myinfo_age">나이</string>
     <string name="myinfo_gender">성별</string>
+    <string name="gender_male">남성</string>
+    <string name="gender_female">여성</string>
     <string name="myinfo_height">키</string>
     <string name="myinfo_weight">몸무게</string>
     <string name="myinfo_name_placeholder">이름을 입력해 주세요</string>
