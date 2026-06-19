@@ -21,7 +21,7 @@ Gemini · Claude AI 모델이 이미지/텍스트를 분석해 끼니별 기록�
 | 영역 | 기능 |
 |---|---|
 | **분석** | 측정 버튼 → 옵션 시트(사진촬영 / 갤러리 / 텍스트 검색) → Gemini·Claude 동시 분석 결과 비교 후 선택 저장 |
-| **기록** | 끼니별(아침/점심/저녁/간식) 식단 자동 분류, 날짜별 영양소 합산 |
+| **기록** | 끼니별(아침/점심/저녁/간식) 식단 자동 분류, 분석에 사용한 음식 이미지 보관, 날짜별 영양소 합산 |
 | **통계** | 주/월/3개월/년 단위 칼로리 그래프, 권장 칼로리 대비 점선 표시 |
 | **프로필** | 나이·성별·키·몸무게 기반 자동 권장 칼로리 산출(서버 호출, fire-and-forget) |
 | **홈** | 오늘의 섭취/잔여 칼로리, 영양소 분포 도넛 차트, 주간 식단 한눈에 보기 |
@@ -122,7 +122,9 @@ Clean Architecture + Multi-Module 구조입니다. 의존성은 단방향(`ui �
 
 - **JDK 17**
 - **Android Studio Ladybug+** (Compose BOM 2026.03 호환)
-- `local.properties`에 `apiKey=...` 설정 (AI API 키)
+- `local.properties`에 다음 키 설정
+  - `apiKey=...` (Gemini AI API 키)
+  - `mcpApiKey=...` (MCP 서버 `X-API-Key` 인증 키)
 
 ### 빌드 & 실행
 
@@ -156,13 +158,14 @@ cd KcalSearch
 
 ### 코드 스타일
 
-- `.editorconfig`에 ktlint 호환 설정 — 4 spaces indent, max 120 chars
+- `.editorconfig`에 ktlint 호환 설정 — 4 spaces indent, max 100 chars
 - Compose Composable 함수는 PascalCase 예외 적용 (`ktlint_function_naming_ignore_when_annotated_with`)
 
 ## 디자인 시스템
 
 - **컬러 토큰**: `kcalSearch-ui/theme/KcalColors.kt` (시맨틱 네이밍: `AccentGreen`, `MacroProtein`, `Warning` 등)
-- **문자열**: `kcalSearch-resources/res/values/strings.xml` (다국어 확장 시 `values-*/` 추가만으로 대응)
+- **문자열**: `kcalSearch-resources/res/values/strings.xml`(영어, 기본/폴백) · `values-ko/strings.xml`(한국어) — 추가 언어는 `values-*/`만 더하면 대응
+- **네트워크 로케일**: 모든 요청에 `Accept-Language` 헤더(디바이스 로케일 기반)를 자동 첨부해 서버 응답 언어 결정
 
 ## 라이선스
 
