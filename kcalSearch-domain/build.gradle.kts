@@ -1,6 +1,7 @@
 import com.black.gradle.lib.java.JavaLibrary
 import com.black.gradle.lib.kotlin.CoroutinesLibrary
 import com.black.gradle.lib.kotlin.KotlinLibrary
+import com.black.gradle.lib.mockito.MockitoLibrary
 import com.black.gradle.version.JdkVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -36,4 +37,6 @@ dependencies {
     implementation(JavaLibrary.Inject.notation)
     implementation(CoroutinesLibrary.Core.notation)
     testImplementation(libs.junit)
+    testImplementation(MockitoLibrary.Kotlin.notation)
+    testImplementation(CoroutinesLibrary.Test.notation)
 }
