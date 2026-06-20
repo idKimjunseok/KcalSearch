@@ -1,6 +1,9 @@
 import com.black.gradle.lib.google.GoogleLibrary
 import com.black.gradle.lib.android.AndroidLibrary
+import com.black.gradle.lib.kotlin.CoroutinesLibrary
 import com.black.gradle.lib.kotlin.KotlinLibrary
+import com.black.gradle.lib.mockito.MockitoLibrary
+import com.black.gradle.lib.robolectric.RobolectricLibrary
 import com.black.gradle.lib.squareup.RetrofitLibrary
 import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
@@ -74,6 +77,10 @@ dependencies {
     ksp(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
 
     testImplementation(libs.junit)
+    testImplementation(MockitoLibrary.Inline.notation)
+    testImplementation(MockitoLibrary.Kotlin.notation)
+    testImplementation(CoroutinesLibrary.Test.notation)
+    testImplementation(RobolectricLibrary.Robolectric.notation)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }
