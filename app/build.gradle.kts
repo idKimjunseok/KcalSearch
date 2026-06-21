@@ -42,9 +42,19 @@ android {
         buildConfigField("String", "mcpApiKey", "\"${properties.getProperty("mcpApiKey")}\"")
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file(properties.getProperty("releaseStoreFile"))
+            storePassword = properties.getProperty("releaseStorePassword")
+            keyAlias = properties.getProperty("releaseKeyAlias")
+            keyPassword = properties.getProperty("releaseKeyPassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
