@@ -125,6 +125,7 @@ Clean Architecture + Multi-Module 구조입니다. 의존성은 단방향(`ui �
 - `local.properties`에 다음 키 설정
   - `apiKey=...` (Gemini AI API 키)
   - `mcpApiKey=...` (MCP 서버 `X-API-Key` 인증 키)
+  - 릴리즈 서명용 (release 빌드 시에만 필요): `releaseStoreFile`, `releaseStorePassword`, `releaseKeyAlias`, `releaseKeyPassword`
 
 ### 빌드 & 실행
 
@@ -146,6 +147,22 @@ cd KcalSearch
 ./gradlew test
 ./gradlew :kcalSearch-data:test  # 특정 모듈
 ```
+
+### 릴리즈 빌드
+
+```bash
+./gradlew :app:bundleRelease
+```
+
+- **서명**: `local.properties`의 키스토어 정보로 `release` `signingConfig` 자동 적용
+- **난독화/축소**: R8 minify + resource shrinking 활성화. Retrofit/Gson 모델 클래스는
+  `kcalSearch-data/consumer-rules.pro`에서 보존하며, DTO 필드는 `@SerializedName`으로
+  명시해 난독화 후에도 JSON 역직렬화가 깨지지 않도록 함
+- **네트워크 보안**: 릴리즈 빌드는 `network_security_config.xml`에서 cleartext 트래픽을 차단.
+  에뮬레이터/로컬 기기용 예외는 `app/src/debug/res/xml/`에만 존재
+- **크래시 리포팅**: Firebase Crashlytics 연동. release 빌드에서 Timber 경고/에러 로그를
+  Crashlytics에 비fatal 이슈로 전달(`CrashlyticsTree`), R8 매핑 파일은 빌드 시 자동 업로드
+- **개인정보처리방침**: [`docs/privacy-policy.html`](./docs/privacy-policy.html) (Play Store 등록용)
 
 ## 프로젝트 컨벤션
 
