@@ -1,9 +1,11 @@
 package com.black.kcalsearch.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class DetectedFoodItemDto(
-    val foodName: String?,
-    val confidence: Float?,
-    val portionDescription: String?,
-    val caloriesKcal: Float?,
-    val macros: MacrosDto?,
+    @SerializedName("foodName") val foodName: String?,
+    @SerializedName("confidence") val confidence: Float?,
+    @SerializedName("portionDescription") val portionDescription: String?,
+    @SerializedName("caloriesKcal") val caloriesKcal: Float?,
+    @SerializedName("macros") val macros: MacrosDto?,
 )

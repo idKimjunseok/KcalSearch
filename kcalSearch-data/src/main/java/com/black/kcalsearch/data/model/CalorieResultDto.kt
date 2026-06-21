@@ -1,15 +1,17 @@
 package com.black.kcalsearch.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class CalorieResultDto(
-    val requestId: String?,
-    val analyzedAt: String?,
-    val imageReceived: Boolean?,
-    val imageSizeBytes: Int?,
-    val message: String?,
+    @SerializedName("requestId") val requestId: String?,
+    @SerializedName("analyzedAt") val analyzedAt: String?,
+    @SerializedName("imageReceived") val imageReceived: Boolean?,
+    @SerializedName("imageSizeBytes") val imageSizeBytes: Int?,
+    @SerializedName("message") val message: String?,
     // items → geminiItems / claudeItems 로 분리됨
-    val geminiItems: List<DetectedFoodItemDto>?,
-    val claudeItems: List<DetectedFoodItemDto>?,
-    val geminiTotalCaloriesKcal: Double?,
-    val claudeTotalCaloriesKcal: Double?,
-    val disclaimer: String?,
+    @SerializedName("geminiItems") val geminiItems: List<DetectedFoodItemDto>?,
+    @SerializedName("claudeItems") val claudeItems: List<DetectedFoodItemDto>?,
+    @SerializedName("geminiTotalCaloriesKcal") val geminiTotalCaloriesKcal: Double?,
+    @SerializedName("claudeTotalCaloriesKcal") val claudeTotalCaloriesKcal: Double?,
+    @SerializedName("disclaimer") val disclaimer: String?,
 )

@@ -1,5 +1,7 @@
 package com.black.kcalsearch.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class DailyCaloriesRecommendationDto(
-    val dailyCaloriesKcal: Double,
+    @SerializedName("dailyCaloriesKcal") val dailyCaloriesKcal: Double,
 )
