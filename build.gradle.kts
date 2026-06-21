@@ -13,6 +13,7 @@ buildscript {
             com.black.gradle.lib.android.AndroidLibrary.PlayServices.OssLicensesPlugin,
             com.black.gradle.lib.google.GoogleLibrary.Dagger.HiltAndroidGradlePlugin,
             com.black.gradle.lib.google.GoogleLibrary.GoogleServices,
+            com.black.gradle.lib.google.GoogleLibrary.Firebase.CrashlyticsGradle,
             com.black.gradle.lib.google.GoogleLibrary.KspGradlePlugin,
             com.black.gradle.lib.kotlin.KotlinLibrary.GradlePlugin
         )

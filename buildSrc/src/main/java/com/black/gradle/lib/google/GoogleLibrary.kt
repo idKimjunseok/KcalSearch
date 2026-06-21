@@ -59,7 +59,7 @@ sealed class GoogleLibrary : Library() {
 
         object CrashlyticsGradle : Firebase() {
             override val name: String = "firebase-crashlytics-gradle"
-            override val version: String = "2.9.9"
+            override val version: String = "3.0.7"
         }
 
         object CrashlyticsKtx : Firebase() {
