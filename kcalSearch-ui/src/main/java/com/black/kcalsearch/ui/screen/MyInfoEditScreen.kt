@@ -65,9 +65,9 @@ fun MyInfoEditScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isSaveRequested by rememberSaveable { mutableStateOf(false) }
 
-    // 저장이 끝나면 조회 화면으로 복귀
-    LaunchedEffect(uiState.isSaving, uiState.saveError, isSaveRequested) {
-        if (isSaveRequested && !uiState.isSaving) {
+    // 저장 + 권장 칼로리 계산이 모두 끝나면 조회 화면으로 복귀
+    LaunchedEffect(uiState.isSaving, uiState.isCalculatingCalories, uiState.saveError, isSaveRequested) {
+        if (isSaveRequested && !uiState.isSaving && !uiState.isCalculatingCalories) {
             if (uiState.saveError == null) {
                 onNavigateBack()
             }
@@ -96,6 +96,22 @@ fun MyInfoEditScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator(color = KcalColors.AccentGreen)
+            }
+        } else if (uiState.isCalculatingCalories) {
+            // 권장 칼로리 계산이 끝날 때까지 결과를 보장받기 위해 화면에서 대기한다.
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(color = KcalColors.AccentGreen)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.myinfo_calculating_kcal),
+                        fontSize = 15.sp,
+                        color = KcalColors.TextSecondary,
+                    )
+                }
             }
         } else {
             // 입력 필드 영역만 스크롤되고, 저장/취소 버튼은 키보드 위에 고정 표시.

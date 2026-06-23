@@ -9,13 +9,11 @@ import com.black.kcalsearch.domain.usecase.GetUserProfileUseCase
 import com.black.kcalsearch.domain.usecase.RefreshRecommendedDailyCaloriesUseCase
 import com.black.kcalsearch.domain.usecase.SaveUserProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -24,6 +22,7 @@ data class MyInfoUiState(
     val isLoading: Boolean = true,
     val profile: UserProfile? = null,
     val isSaving: Boolean = false,
+    val isCalculatingCalories: Boolean = false,
     val saveError: String? = null,
 )
 
@@ -63,7 +62,7 @@ class UserProfileViewModel @Inject constructor(
                 dailyCaloriesKcal = _uiState.value.profile?.dailyCaloriesKcal,
             )
 
-            // 1단계: DB 저장 — 취소 가능, UI 즉시 반응
+            // 1단계: DB 저장
             val saveResult = runCatching { saveProfileUseCase(profile) }
             if (saveResult.isFailure) {
                 _uiState.update {
@@ -71,15 +70,14 @@ class UserProfileViewModel @Inject constructor(
                 }
                 return@launch
             }
-            _uiState.update { it.copy(isSaving = false) }
 
-            // 2단계: 권장 칼로리 API — NonCancellable로 화면 종료에도 살아남음
-            withContext(NonCancellable) {
-                runCatching { refreshRecommendedDailyCaloriesUseCase(profile) }
-                    .onFailure {
-                        Timber.tag(TAG).e(it, "Failed to refresh recommended daily calories")
-                    }
-            }
+            // 2단계: 권장 칼로리 API — 화면이 결과를 받을 때까지 대기하도록 완료를 보장한다.
+            _uiState.update { it.copy(isSaving = false, isCalculatingCalories = true) }
+            runCatching { refreshRecommendedDailyCaloriesUseCase(profile) }
+                .onFailure {
+                    Timber.tag(TAG).e(it, "Failed to refresh recommended daily calories")
+                }
+            _uiState.update { it.copy(isCalculatingCalories = false) }
         }
     }
 

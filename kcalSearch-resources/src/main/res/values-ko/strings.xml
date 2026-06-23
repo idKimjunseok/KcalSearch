@@ -103,6 +103,7 @@
     <string name="myinfo_weight">몸무게</string>
     <string name="myinfo_recommended_kcal">권장 칼로리</string>
     <string name="myinfo_recommended_kcal_not_calculated">아직 계산되지 않았어요</string>
+    <string name="myinfo_calculating_kcal">칼로리 측정 중입니다</string>
     <string name="myinfo_name_placeholder">이름을 입력해 주세요</string>
     <string name="myinfo_age_placeholder">나이를 입력해 주세요</string>
     <string name="myinfo_height_placeholder">cm 단위로 입력해 주세요</string>

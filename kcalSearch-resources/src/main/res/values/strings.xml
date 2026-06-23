@@ -103,6 +103,7 @@
     <string name="myinfo_weight">Weight</string>
     <string name="myinfo_recommended_kcal">Recommended Calories</string>
     <string name="myinfo_recommended_kcal_not_calculated">Not calculated yet</string>
+    <string name="myinfo_calculating_kcal">Calculating recommended calories…</string>
     <string name="myinfo_name_placeholder">Enter your name</string>
     <string name="myinfo_age_placeholder">Enter your age</string>
     <string name="myinfo_height_placeholder">Enter height in cm</string>
