@@ -47,7 +47,7 @@ data class DietItem(
     val isAddSlot: Boolean = false,
 )
 
-enum class DayStatus { DONE, TODAY, FUTURE }
+enum class DayStatus { DONE, TODAY, TODAY_NO_RECORD, FUTURE }
 
 data class WeekDay(
     val label: String,
@@ -145,7 +145,7 @@ class HomeViewModel
                         }
                     val status =
                         when {
-                            day.isEqual(today) -> DayStatus.TODAY
+                            day.isEqual(today) -> if (hasRecs) DayStatus.TODAY else DayStatus.TODAY_NO_RECORD
                             hasRecs && day.isBefore(today) -> DayStatus.DONE
                             else -> DayStatus.FUTURE
                         }

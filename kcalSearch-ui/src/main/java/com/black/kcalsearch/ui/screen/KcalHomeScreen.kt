@@ -692,6 +692,7 @@ private fun WeekDayChip(
     val iconRes =
         when (weekDay.status) {
             DayStatus.TODAY -> R.drawable.ic_check_today
+            DayStatus.TODAY_NO_RECORD -> R.drawable.ic_check_today_empty
             DayStatus.DONE -> R.drawable.ic_check_done
             DayStatus.FUTURE -> R.drawable.ic_check_empty
         }
