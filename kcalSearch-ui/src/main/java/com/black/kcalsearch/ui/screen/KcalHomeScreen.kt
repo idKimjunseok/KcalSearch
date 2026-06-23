@@ -96,6 +96,7 @@ private object Route {
     const val STATS = "Stats"
     const val MORE = "More"
     const val MY_INFO = "MyInfo"
+    const val MY_INFO_EDIT = "MyInfoEdit"
 
     /** MEASURE 진입 시 선택된 갤러리 이미지 URI를 전달하기 위한 optional query 파라미터. */
     const val ARG_INITIAL_URI = "uri"
@@ -223,7 +224,13 @@ fun KcalApp() {
                     )
                 }
                 composable(Route.MY_INFO) {
-                    MyInfoScreen(onNavigateBack = { navController.popBackStack() })
+                    MyInfoScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToEdit = { navController.navigate(Route.MY_INFO_EDIT) },
+                    )
+                }
+                composable(Route.MY_INFO_EDIT) {
+                    MyInfoEditScreen(onNavigateBack = { navController.popBackStack() })
                 }
             }
 
