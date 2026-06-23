@@ -124,6 +124,13 @@ private fun MyInfoViewContent(
     Column(
         modifier = modifier.padding(horizontal = 16.dp),
     ) {
+        Text(
+            text = stringResource(R.string.myinfo_edit_intro),
+            fontSize = 13.sp,
+            color = KcalColors.TextTertiary,
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+
         if (profile == null) {
             // 정보 없음 안내
             Spacer(modifier = Modifier.height(40.dp))

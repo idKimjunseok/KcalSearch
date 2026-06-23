@@ -91,6 +91,7 @@
     <string name="myinfo_title">My Info</string>
     <string name="myinfo_edit_title">Edit My Info</string>
     <string name="myinfo_edit_button">Edit</string>
+    <string name="myinfo_edit_intro">Enter your info to get a more accurate recommended calorie analysis.</string>
     <string name="myinfo_no_info">No info entered yet</string>
     <string name="myinfo_no_info_hint">Tap Edit to enter your info</string>
     <string name="myinfo_name">Name</string>
