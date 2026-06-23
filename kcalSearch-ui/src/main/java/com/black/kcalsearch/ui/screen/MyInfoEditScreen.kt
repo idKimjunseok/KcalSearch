@@ -248,6 +248,22 @@ private fun MyInfoEditContent(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 권장 칼로리 (서버 계산 값, 직접 수정 불가)
+                FormLabel(text = stringResource(R.string.myinfo_recommended_kcal), required = false)
+                OutlinedTextField(
+                    value =
+                        profile?.dailyCaloriesKcal?.let { stringResource(R.string.kcal_format, it) }
+                            ?: stringResource(R.string.myinfo_recommended_kcal_not_calculated),
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = false,
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
                 // 저장 에러 메시지
                 if (saveError != null) {
                     Spacer(modifier = Modifier.height(10.dp))

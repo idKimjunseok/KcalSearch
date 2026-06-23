@@ -185,6 +185,14 @@ private fun MyInfoViewContent(
                                 ?: notSet,
                         valueMuted = profile.weightKg == null,
                     )
+                    HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
+                    InfoRow(
+                        label = stringResource(R.string.myinfo_recommended_kcal),
+                        value =
+                            profile.dailyCaloriesKcal?.let { stringResource(R.string.kcal_format, it) }
+                                ?: stringResource(R.string.myinfo_recommended_kcal_not_calculated),
+                        valueMuted = profile.dailyCaloriesKcal == null,
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
