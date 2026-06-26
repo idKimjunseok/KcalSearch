@@ -113,6 +113,13 @@
     <string name="more_version">Version Info</string>
     <string name="more_feedback">Feedback</string>
 
+    <!-- ── Feedback ───────────────────────────────────────────────────── -->
+    <string name="feedback_title">Feedback</string>
+    <string name="feedback_intro">Tell us what\'s on your mind. Your feedback helps us improve the app.</string>
+    <string name="feedback_placeholder">Write your feedback here (minimum 30 characters)</string>
+    <string name="feedback_length_format">%1$d / %2$d</string>
+    <string name="feedback_send">Send</string>
+
     <!-- ── Stats: Summary / List ──────────────────────────────────────── -->
     <string name="stats_avg_kcal">Daily Avg kcal</string>
     <string name="stats_total_kcal">Total kcal</string>

@@ -97,6 +97,7 @@ private object Route {
     const val MORE = "More"
     const val MY_INFO = "MyInfo"
     const val MY_INFO_EDIT = "MyInfoEdit"
+    const val FEEDBACK = "Feedback"
 
     /** MEASURE 진입 시 선택된 갤러리 이미지 URI를 전달하기 위한 optional query 파라미터. */
     const val ARG_INITIAL_URI = "uri"
@@ -220,7 +221,7 @@ fun KcalApp() {
                 composable(Route.MORE) {
                     MoreScreen(
                         onNavigateToMyInfo = { navController.navigate(Route.MY_INFO) },
-                        onNavigateToFeedback = { /* 추후 개발 */ },
+                        onNavigateToFeedback = { navController.navigate(Route.FEEDBACK) },
                     )
                 }
                 composable(Route.MY_INFO) {
@@ -231,6 +232,9 @@ fun KcalApp() {
                 }
                 composable(Route.MY_INFO_EDIT) {
                     MyInfoEditScreen(onNavigateBack = { navController.popBackStack() })
+                }
+                composable(Route.FEEDBACK) {
+                    FeedbackScreen(onNavigateBack = { navController.popBackStack() })
                 }
             }
 

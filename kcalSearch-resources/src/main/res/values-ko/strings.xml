@@ -113,6 +113,13 @@
     <string name="more_version">버전정보</string>
     <string name="more_feedback">피드백</string>
 
+    <!-- ── Feedback ───────────────────────────────────────────────────── -->
+    <string name="feedback_title">피드백</string>
+    <string name="feedback_intro">의견을 남겨주세요. 앱을 더 좋게 만드는 데 큰 도움이 됩니다.</string>
+    <string name="feedback_placeholder">피드백을 입력해 주세요 (최소 30자)</string>
+    <string name="feedback_length_format">%1$d / %2$d</string>
+    <string name="feedback_send">보내기</string>
+
     <!-- ── Stats: Summary / List ──────────────────────────────────────── -->
     <string name="stats_avg_kcal">일평균 kcal</string>
     <string name="stats_total_kcal">총 섭취 kcal</string>

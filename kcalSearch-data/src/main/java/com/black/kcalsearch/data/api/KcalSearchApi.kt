@@ -2,7 +2,9 @@ package com.black.kcalsearch.data.api
 
 import com.black.kcalsearch.data.model.CalorieResultDto
 import com.black.kcalsearch.data.model.DailyCaloriesRecommendationDto
+import com.black.kcalsearch.data.model.FeedbackRequestDto
 import okhttp3.MultipartBody
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -31,4 +33,10 @@ interface KcalSearchApi {
         @Query("weightKg") weightKg: Float? = null,
         @Query("heightCm") heightCm: Float? = null,
     ): DailyCaloriesRecommendationDto
+
+    /** 피드백 전송 */
+    @POST("v1/feedback")
+    suspend fun sendFeedback(
+        @Body request: FeedbackRequestDto,
+    )
 }

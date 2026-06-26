@@ -1,8 +1,10 @@
 package com.black.kcalsearch.data.di
 
+import com.black.kcalsearch.data.repository.FeedbackRepositoryImpl
 import com.black.kcalsearch.data.repository.FoodRecordRepositoryImpl
 import com.black.kcalsearch.data.repository.NutritionRepositoryImpl
 import com.black.kcalsearch.data.repository.UserProfileRepositoryImpl
+import com.black.kcalsearch.domain.repository.FeedbackRepository
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.NutritionRepository
 import com.black.kcalsearch.domain.repository.UserProfileRepository
@@ -33,4 +35,10 @@ abstract class RepositoryModule {
     abstract fun bindUserProfileRepository(
         impl: UserProfileRepositoryImpl,
     ): UserProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFeedbackRepository(
+        impl: FeedbackRepositoryImpl,
+    ): FeedbackRepository
 }
