@@ -11,14 +11,11 @@ import javax.inject.Singleton
 @Singleton
 class OkHttpClientProvider @Inject constructor(
     @McpApiKey private val mcpApiKey: String,
+    @HttpLoggingEnabled private val httpLoggingEnabled: Boolean,
 ) {
-    // OkHttp's default Logger relies on Platform.get().log(), which can be quietly
-    // dropped depending on build/log-stripping setup. Logging through android.util.Log
-    // directly with a fixed tag guarantees it shows up in logcat (release builds included),
-    // so we can confirm whether requests are actually leaving the device.
     private val httpLoggingInterceptor =
         HttpLoggingInterceptor { message -> Log.d(HTTP_LOG_TAG, message) }
-            .apply { level = Level.BODY }
+            .apply { level = if (httpLoggingEnabled) Level.BODY else Level.NONE }
 
     private val okHttpClient: OkHttpClient = OkHttpClient.Builder()
         .readTimeout(READ_TIMEOUT)
