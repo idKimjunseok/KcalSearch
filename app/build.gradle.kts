@@ -1,7 +1,6 @@
 import com.black.gradle.lib.android.AndroidLibrary
 import com.black.gradle.lib.etc.EtcLibrary
 import com.black.gradle.lib.google.GoogleLibrary
-import com.black.gradle.lib.kotlin.KotlinLibrary
 import com.black.gradle.lib.junit.JUnitLibrary
 import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
@@ -32,7 +31,7 @@ android {
         applicationId = "com.black.kcalsearch"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
+        versionCode = 4
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
