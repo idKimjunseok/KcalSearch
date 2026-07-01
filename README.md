@@ -156,11 +156,13 @@ cd KcalSearch
 ```
 
 - **서명**: `local.properties`의 키스토어 정보로 `release` `signingConfig` 자동 적용
-- **난독화/축소**: R8 minify + resource shrinking 활성화. Retrofit/Gson 모델 클래스는
-  `kcalSearch-data/consumer-rules.pro`에서 보존하며, DTO 필드는 `@SerializedName`으로
-  명시해 난독화 후에도 JSON 역직렬화가 깨지지 않도록 함
+- **난독화/축소**: R8 minify + resource shrinking 활성화. 아래 세 가지 ProGuard 규칙이 핵심:
+  - `kcalSearch-data/consumer-rules.pro` — DTO 클래스 보존, `@SerializedName` 필드만 선택적으로 유지해 JSON 역직렬화가 깨지지 않도록 함
+  - `retrofit/consumer-rules.pro` — ① Gson이 내부 필드를 리플렉션으로 접근하는 `skipDeserializeNull()` 동작 보존(`-keepclassmembers class com.google.gson.Gson`) ② Retrofit suspend 함수의 `Continuation<T>` 제네릭 시그니처 보존(`-keepattributes Signature`, `-keep class kotlin.coroutines.Continuation`) — 없으면 첫 API 호출 시 `Class cannot be cast to ParameterizedType` 런타임 크래시 발생
+- **출력 파일명**: APK/AAB 빌드 결과물은 `KcalSearch_{variant}_{versionName}({versionCode})_{MM_dd_HH:mm}` 형식으로 자동 명명 (`app/build.gradle.kts` `applicationVariants` / `sign*Bundle` 태스크 후처리)
 - **네트워크 보안**: 릴리즈 빌드는 `network_security_config.xml`에서 cleartext 트래픽을 차단.
   에뮬레이터/로컬 기기용 예외는 `app/src/debug/res/xml/`에만 존재
+- **HTTP 로깅**: `HttpLoggingInterceptor`는 debug 빌드에서만 활성화(`BuildConfig.DEBUG` 기반 `@HttpLoggingEnabled` 한정자로 주입). release 빌드에서는 `Level.NONE`으로 헤더·바디 노출 없음
 - **크래시 리포팅**: Firebase Crashlytics 연동. release 빌드에서 Timber 경고/에러 로그를
   Crashlytics에 비fatal 이슈로 전달(`CrashlyticsTree`), R8 매핑 파일은 빌드 시 자동 업로드
 - **개인정보처리방침**: [`docs/privacy-policy.html`](./docs/privacy-policy.html) (Play Store 등록용)
