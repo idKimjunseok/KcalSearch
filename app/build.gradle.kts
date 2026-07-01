@@ -1,3 +1,4 @@
+import com.android.build.gradle.api.BaseVariantOutput
 import com.black.gradle.lib.android.AndroidLibrary
 import com.black.gradle.lib.etc.EtcLibrary
 import com.black.gradle.lib.google.GoogleLibrary
@@ -6,6 +7,8 @@ import com.black.gradle.version.AndroidSdkVersion
 import com.black.gradle.version.JdkVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Properties
 
 plugins {
@@ -86,6 +89,18 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    applicationVariants.all {
+        val variant = this
+        val formattedDate = SimpleDateFormat("MM_dd_HH:mm").format(Date())
+        val appName = "KcalSearch"
+
+        outputs.all {
+            // BaseVariantOutput으로 명시적 캐스팅을 해야만 outputFileName 속성에 접근 가능합니다.
+            val output = (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl)
+            output.outputFileName = "${appName}_${variant.name}_${variant.versionName}(${variant.versionCode})_$formattedDate.apk"
+        }
+    }
 }
 
 configurations.all {
@@ -144,24 +159,34 @@ extensions.getByType<KotlinAndroidProjectExtension>().apply {
     }
 }
 
-val vName = android.defaultConfig.versionName
-val vCode = android.defaultConfig.versionCode
-
-android.applicationVariants.all {
-    if (buildType.name == "release") {
-        outputs.all {
-            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl)
-                .outputFileName = "kcalSearch_${vName}_${vCode}.apk"
-        }
-    }
-}
-
-afterEvaluate {
-    tasks.named("bundleRelease") {
+// 2. AAB 이름 변경 (Task 후처리 방식)
+// AAB는 공식 API에서 파일명 속성을 제공하지 않으므로 Bundle Task가 끝난 후 이름을 직접 변경(rename)합니다.
+tasks.configureEach {
+    // Task 이름이 'sign'으로 시작하고 'Bundle'로 끝나는지 확인 (예: signReleaseBundle)
+    if (name.startsWith("sign") && name.endsWith("Bundle")) {
         doLast {
-            val outputDir = layout.buildDirectory.dir("outputs/bundle/release").get().asFile
-            File(outputDir, "app-release.aab")
-                .renameTo(File(outputDir, "kcalSearch_${vName}_${vCode}.aab"))
+            val formattedDate = SimpleDateFormat("MM_dd_HH:mm").format(Date())
+            val appName = "KcalSearch"
+            val vName = android.defaultConfig.versionName
+            val vCode = android.defaultConfig.versionCode
+
+            outputs.files.forEach { file ->
+                // 생성된 결과물 중 .aab 확장자를 가진 파일만 탐색
+                val aabFile = file.walkTopDown().find { it.extension == "aab" }
+                if (aabFile != null) {
+                    // Task 이름에서 variant 유추 (signReleaseBundle -> release)
+                    val variantName =
+                        name
+                            .removePrefix("sign")
+                            .removeSuffix("Bundle")
+                            .replaceFirstChar { it.lowercase() }
+
+                    // 새 파일명 지정 및 변경
+                    val newFileName = "${appName}_${vName}_${vCode}_${variantName}_$formattedDate.aab"
+                    val newFile = file("${aabFile.parent}/$newFileName")
+                    aabFile.copyTo(newFile, overwrite = true)
+                }
+            }
         }
     }
 }
