@@ -31,7 +31,7 @@ android {
         applicationId = "com.black.kcalsearch"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
+        versionCode = 5
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -141,5 +141,27 @@ dependencies {
 extensions.getByType<KotlinAndroidProjectExtension>().apply {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+val vName = android.defaultConfig.versionName
+val vCode = android.defaultConfig.versionCode
+
+android.applicationVariants.all {
+    if (buildType.name == "release") {
+        outputs.all {
+            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl)
+                .outputFileName = "kcalSearch_${vName}_${vCode}.apk"
+        }
+    }
+}
+
+afterEvaluate {
+    tasks.named("bundleRelease") {
+        doLast {
+            val outputDir = layout.buildDirectory.dir("outputs/bundle/release").get().asFile
+            File(outputDir, "app-release.aab")
+                .renameTo(File(outputDir, "kcalSearch_${vName}_${vCode}.aab"))
+        }
     }
 }
