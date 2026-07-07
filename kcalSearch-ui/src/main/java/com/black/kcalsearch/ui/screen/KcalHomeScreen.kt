@@ -85,6 +85,7 @@ import com.black.kcalsearch.ui.viewmodel.HomeUiState
 import com.black.kcalsearch.ui.viewmodel.HomeViewModel
 import com.black.kcalsearch.ui.viewmodel.MacroKind
 import com.black.kcalsearch.ui.viewmodel.MacroNutrient
+import com.black.kcalsearch.ui.viewmodel.OnboardingViewModel
 import com.black.kcalsearch.ui.viewmodel.WeekDay
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
@@ -114,6 +115,15 @@ private object Route {
 @Preview
 @Composable
 fun KcalApp() {
+    val onboardingViewModel: OnboardingViewModel = hiltViewModel()
+    val hasSeenOnboarding by onboardingViewModel.hasSeenOnboarding.collectAsStateWithLifecycle()
+
+    if (hasSeenOnboarding == false) {
+        OnboardingScreen(onFinished = onboardingViewModel::markOnboardingSeen)
+        return
+    }
+    if (hasSeenOnboarding == null) return
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route

@@ -3,10 +3,12 @@ package com.black.kcalsearch.data.di
 import com.black.kcalsearch.data.repository.FeedbackRepositoryImpl
 import com.black.kcalsearch.data.repository.FoodRecordRepositoryImpl
 import com.black.kcalsearch.data.repository.NutritionRepositoryImpl
+import com.black.kcalsearch.data.repository.OnboardingRepositoryImpl
 import com.black.kcalsearch.data.repository.UserProfileRepositoryImpl
 import com.black.kcalsearch.domain.repository.FeedbackRepository
 import com.black.kcalsearch.domain.repository.FoodRecordRepository
 import com.black.kcalsearch.domain.repository.NutritionRepository
+import com.black.kcalsearch.domain.repository.OnboardingRepository
 import com.black.kcalsearch.domain.repository.UserProfileRepository
 import dagger.Binds
 import dagger.Module
@@ -41,4 +43,10 @@ abstract class RepositoryModule {
     abstract fun bindFeedbackRepository(
         impl: FeedbackRepositoryImpl,
     ): FeedbackRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindOnboardingRepository(
+        impl: OnboardingRepositoryImpl,
+    ): OnboardingRepository
 }

@@ -75,6 +75,7 @@ dependencies {
     implementation(RetrofitLibrary.ConverterGson.notation)
     implementation(GoogleLibrary.Dagger.HiltAndroid.notation)
     ksp(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
+    implementation(AndroidLibrary.DataStore.notation)
 
     testImplementation(libs.junit)
     testImplementation(MockitoLibrary.Inline.notation)
