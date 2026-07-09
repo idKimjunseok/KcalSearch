@@ -42,6 +42,13 @@
     <string name="date_pattern_month_short">MMM</string>
     <string name="error_save_failed_default">Failed to save.</string>
     <string name="error_unknown">Unknown error</string>
+    <string name="feedback_intro">Tell us what\'s on your mind. Your feedback helps us improve the app.</string>
+    <string name="feedback_length_format">%1$d / %2$d</string>
+    <string name="feedback_placeholder">Write your feedback here (minimum 30 characters)</string>
+    <string name="feedback_send">Send</string>
+    <string name="feedback_title">Feedback</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_male">Male</string>
     <string name="home_change_chevron">Change ></string>
     <string name="home_diet_no_record">No record yet</string>
     <string name="home_diet_this_week">This Week\'s Diet</string>
@@ -92,7 +99,9 @@
     <string name="more_version">Version Info</string>
     <string name="myinfo_age">Age</string>
     <string name="myinfo_age_placeholder">Enter your age</string>
+    <string name="myinfo_calculating_kcal">Calculating recommended calories…</string>
     <string name="myinfo_edit_button">Edit</string>
+    <string name="myinfo_edit_intro">Enter your info to get a more accurate recommended calorie analysis.</string>
     <string name="myinfo_edit_title">Edit My Info</string>
     <string name="myinfo_gender">Gender</string>
     <string name="myinfo_height">Height</string>
@@ -101,6 +110,8 @@
     <string name="myinfo_name_placeholder">Enter your name</string>
     <string name="myinfo_no_info">No info entered yet</string>
     <string name="myinfo_no_info_hint">Tap Edit to enter your info</string>
+    <string name="myinfo_recommended_kcal">Recommended Calories</string>
+    <string name="myinfo_recommended_kcal_not_calculated">Not calculated yet</string>
     <string name="myinfo_title">My Info</string>
     <string name="myinfo_weight">Weight</string>
     <string name="myinfo_weight_placeholder">Enter weight in kg</string>

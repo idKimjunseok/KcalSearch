@@ -20,6 +20,13 @@
     <string name="date_pattern_month_short">M월</string>
     <string name="error_save_failed_default">저장에 실패했습니다.</string>
     <string name="error_unknown">알 수 없는 오류</string>
+    <string name="feedback_intro">의견을 남겨주세요. 앱을 더 좋게 만드는 데 큰 도움이 됩니다.</string>
+    <string name="feedback_length_format">%1$d / %2$d</string>
+    <string name="feedback_placeholder">피드백을 입력해 주세요 (최소 30자)</string>
+    <string name="feedback_send">보내기</string>
+    <string name="feedback_title">피드백</string>
+    <string name="gender_female">여성</string>
+    <string name="gender_male">남성</string>
     <string name="home_change_chevron">변경 ></string>
     <string name="home_diet_no_record">아직 기록 없음</string>
     <string name="home_diet_this_week">이번 주 식단</string>
@@ -70,7 +77,9 @@
     <string name="more_version">버전정보</string>
     <string name="myinfo_age">나이</string>
     <string name="myinfo_age_placeholder">나이를 입력해 주세요</string>
+    <string name="myinfo_calculating_kcal">칼로리 측정 중입니다</string>
     <string name="myinfo_edit_button">수정하기</string>
+    <string name="myinfo_edit_intro">내정보를 입력하시면 정확한 권장 칼로리를 분석할 수 있습니다.</string>
     <string name="myinfo_edit_title">내정보 수정</string>
     <string name="myinfo_gender">성별</string>
     <string name="myinfo_height">키</string>
@@ -79,6 +88,8 @@
     <string name="myinfo_name_placeholder">이름을 입력해 주세요</string>
     <string name="myinfo_no_info">아직 입력된 정보가 없어요</string>
     <string name="myinfo_no_info_hint">수정하기를 눌러 정보를 입력해 보세요</string>
+    <string name="myinfo_recommended_kcal">권장 칼로리</string>
+    <string name="myinfo_recommended_kcal_not_calculated">아직 계산되지 않았어요</string>
     <string name="myinfo_title">내정보</string>
     <string name="myinfo_weight">몸무게</string>
     <string name="myinfo_weight_placeholder">kg 단위로 입력해 주세요</string>
