@@ -41,7 +41,7 @@ public class FoodRecordDao_Impl(
   init {
     this.__db = __db
     this.__insertAdapterOfFoodRecordEntity = object : EntityInsertAdapter<FoodRecordEntity>() {
-      protected override fun createQuery(): String = "INSERT OR REPLACE INTO `food_record` (`id`,`meal_type`,`food_name`,`calories`,`fat`,`carbohydrate`,`protein`,`year`,`month`,`day`,`day_of_week`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?)"
+      protected override fun createQuery(): String = "INSERT OR REPLACE INTO `food_record` (`id`,`meal_type`,`food_name`,`calories`,`fat`,`carbohydrate`,`protein`,`year`,`month`,`day`,`day_of_week`,`image_path`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: FoodRecordEntity) {
         statement.bindLong(1, entity.id)
@@ -57,6 +57,12 @@ public class FoodRecordDao_Impl(
         statement.bindLong(10, entity.day.toLong())
         val _tmp_1: String = __converters.dayOfWeekToString(entity.dayOfWeek)
         statement.bindText(11, _tmp_1)
+        val _tmpImagePath: String? = entity.imagePath
+        if (_tmpImagePath == null) {
+          statement.bindNull(12)
+        } else {
+          statement.bindText(12, _tmpImagePath)
+        }
       }
     }
     this.__deleteAdapterOfFoodRecordEntity = object : EntityDeleteOrUpdateAdapter<FoodRecordEntity>() {
@@ -67,7 +73,7 @@ public class FoodRecordDao_Impl(
       }
     }
     this.__updateAdapterOfFoodRecordEntity = object : EntityDeleteOrUpdateAdapter<FoodRecordEntity>() {
-      protected override fun createQuery(): String = "UPDATE OR ABORT `food_record` SET `id` = ?,`meal_type` = ?,`food_name` = ?,`calories` = ?,`fat` = ?,`carbohydrate` = ?,`protein` = ?,`year` = ?,`month` = ?,`day` = ?,`day_of_week` = ? WHERE `id` = ?"
+      protected override fun createQuery(): String = "UPDATE OR ABORT `food_record` SET `id` = ?,`meal_type` = ?,`food_name` = ?,`calories` = ?,`fat` = ?,`carbohydrate` = ?,`protein` = ?,`year` = ?,`month` = ?,`day` = ?,`day_of_week` = ?,`image_path` = ? WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: FoodRecordEntity) {
         statement.bindLong(1, entity.id)
@@ -83,7 +89,13 @@ public class FoodRecordDao_Impl(
         statement.bindLong(10, entity.day.toLong())
         val _tmp_1: String = __converters.dayOfWeekToString(entity.dayOfWeek)
         statement.bindText(11, _tmp_1)
-        statement.bindLong(12, entity.id)
+        val _tmpImagePath: String? = entity.imagePath
+        if (_tmpImagePath == null) {
+          statement.bindNull(12)
+        } else {
+          statement.bindText(12, _tmpImagePath)
+        }
+        statement.bindLong(13, entity.id)
       }
     }
   }
@@ -137,6 +149,7 @@ public class FoodRecordDao_Impl(
         val _columnIndexOfMonth: Int = getColumnIndexOrThrow(_stmt, "month")
         val _columnIndexOfDay: Int = getColumnIndexOrThrow(_stmt, "day")
         val _columnIndexOfDayOfWeek: Int = getColumnIndexOrThrow(_stmt, "day_of_week")
+        val _columnIndexOfImagePath: Int = getColumnIndexOrThrow(_stmt, "image_path")
         val _result: MutableList<FoodRecordEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: FoodRecordEntity
@@ -166,7 +179,13 @@ public class FoodRecordDao_Impl(
           val _tmp_1: String
           _tmp_1 = _stmt.getText(_columnIndexOfDayOfWeek)
           _tmpDayOfWeek = __converters.stringToDayOfWeek(_tmp_1)
-          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek)
+          val _tmpImagePath: String?
+          if (_stmt.isNull(_columnIndexOfImagePath)) {
+            _tmpImagePath = null
+          } else {
+            _tmpImagePath = _stmt.getText(_columnIndexOfImagePath)
+          }
+          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek,_tmpImagePath)
           _result.add(_item)
         }
         _result
@@ -202,6 +221,7 @@ public class FoodRecordDao_Impl(
         val _columnIndexOfMonth: Int = getColumnIndexOrThrow(_stmt, "month")
         val _columnIndexOfDay: Int = getColumnIndexOrThrow(_stmt, "day")
         val _columnIndexOfDayOfWeek: Int = getColumnIndexOrThrow(_stmt, "day_of_week")
+        val _columnIndexOfImagePath: Int = getColumnIndexOrThrow(_stmt, "image_path")
         val _result: MutableList<FoodRecordEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: FoodRecordEntity
@@ -231,7 +251,13 @@ public class FoodRecordDao_Impl(
           val _tmp_1: String
           _tmp_1 = _stmt.getText(_columnIndexOfDayOfWeek)
           _tmpDayOfWeek = __converters.stringToDayOfWeek(_tmp_1)
-          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek)
+          val _tmpImagePath: String?
+          if (_stmt.isNull(_columnIndexOfImagePath)) {
+            _tmpImagePath = null
+          } else {
+            _tmpImagePath = _stmt.getText(_columnIndexOfImagePath)
+          }
+          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek,_tmpImagePath)
           _result.add(_item)
         }
         _result
@@ -307,6 +333,7 @@ public class FoodRecordDao_Impl(
         val _columnIndexOfMonth: Int = getColumnIndexOrThrow(_stmt, "month")
         val _columnIndexOfDay: Int = getColumnIndexOrThrow(_stmt, "day")
         val _columnIndexOfDayOfWeek: Int = getColumnIndexOrThrow(_stmt, "day_of_week")
+        val _columnIndexOfImagePath: Int = getColumnIndexOrThrow(_stmt, "image_path")
         val _result: MutableList<FoodRecordEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: FoodRecordEntity
@@ -336,7 +363,13 @@ public class FoodRecordDao_Impl(
           val _tmp_1: String
           _tmp_1 = _stmt.getText(_columnIndexOfDayOfWeek)
           _tmpDayOfWeek = __converters.stringToDayOfWeek(_tmp_1)
-          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek)
+          val _tmpImagePath: String?
+          if (_stmt.isNull(_columnIndexOfImagePath)) {
+            _tmpImagePath = null
+          } else {
+            _tmpImagePath = _stmt.getText(_columnIndexOfImagePath)
+          }
+          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek,_tmpImagePath)
           _result.add(_item)
         }
         _result
@@ -372,6 +405,7 @@ public class FoodRecordDao_Impl(
         val _columnIndexOfMonth: Int = getColumnIndexOrThrow(_stmt, "month")
         val _columnIndexOfDay: Int = getColumnIndexOrThrow(_stmt, "day")
         val _columnIndexOfDayOfWeek: Int = getColumnIndexOrThrow(_stmt, "day_of_week")
+        val _columnIndexOfImagePath: Int = getColumnIndexOrThrow(_stmt, "image_path")
         val _result: MutableList<FoodRecordEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: FoodRecordEntity
@@ -401,7 +435,13 @@ public class FoodRecordDao_Impl(
           val _tmp_1: String
           _tmp_1 = _stmt.getText(_columnIndexOfDayOfWeek)
           _tmpDayOfWeek = __converters.stringToDayOfWeek(_tmp_1)
-          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek)
+          val _tmpImagePath: String?
+          if (_stmt.isNull(_columnIndexOfImagePath)) {
+            _tmpImagePath = null
+          } else {
+            _tmpImagePath = _stmt.getText(_columnIndexOfImagePath)
+          }
+          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek,_tmpImagePath)
           _result.add(_item)
         }
         _result
@@ -427,6 +467,7 @@ public class FoodRecordDao_Impl(
         val _columnIndexOfMonth: Int = getColumnIndexOrThrow(_stmt, "month")
         val _columnIndexOfDay: Int = getColumnIndexOrThrow(_stmt, "day")
         val _columnIndexOfDayOfWeek: Int = getColumnIndexOrThrow(_stmt, "day_of_week")
+        val _columnIndexOfImagePath: Int = getColumnIndexOrThrow(_stmt, "image_path")
         val _result: MutableList<FoodRecordEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: FoodRecordEntity
@@ -456,7 +497,13 @@ public class FoodRecordDao_Impl(
           val _tmp_1: String
           _tmp_1 = _stmt.getText(_columnIndexOfDayOfWeek)
           _tmpDayOfWeek = __converters.stringToDayOfWeek(_tmp_1)
-          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek)
+          val _tmpImagePath: String?
+          if (_stmt.isNull(_columnIndexOfImagePath)) {
+            _tmpImagePath = null
+          } else {
+            _tmpImagePath = _stmt.getText(_columnIndexOfImagePath)
+          }
+          _item = FoodRecordEntity(_tmpId,_tmpMealType,_tmpFoodName,_tmpCalories,_tmpFat,_tmpCarbohydrate,_tmpProtein,_tmpYear,_tmpMonth,_tmpDay,_tmpDayOfWeek,_tmpImagePath)
           _result.add(_item)
         }
         _result

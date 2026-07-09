@@ -40,12 +40,12 @@ public class KcalDatabase_Impl : KcalDatabase() {
   }
 
   protected override fun createOpenDelegate(): RoomOpenDelegate {
-    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(3, "9b703a0392a97763e40186f31c647a57", "b8c1b327e01db5489cfaec4b9b686160") {
+    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(4, "4e3274e52c112e49c2bc477a4f619ad5", "a79c3c4ff69be2857c5d678725a698ce") {
       public override fun createAllTables(connection: SQLiteConnection) {
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `food_record` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `meal_type` TEXT NOT NULL, `food_name` TEXT NOT NULL, `calories` INTEGER NOT NULL, `fat` REAL NOT NULL, `carbohydrate` REAL NOT NULL, `protein` REAL NOT NULL, `year` INTEGER NOT NULL, `month` INTEGER NOT NULL, `day` INTEGER NOT NULL, `day_of_week` TEXT NOT NULL)")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `food_record` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `meal_type` TEXT NOT NULL, `food_name` TEXT NOT NULL, `calories` INTEGER NOT NULL, `fat` REAL NOT NULL, `carbohydrate` REAL NOT NULL, `protein` REAL NOT NULL, `year` INTEGER NOT NULL, `month` INTEGER NOT NULL, `day` INTEGER NOT NULL, `day_of_week` TEXT NOT NULL, `image_path` TEXT)")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `user_profile` (`id` INTEGER NOT NULL, `nickname` TEXT NOT NULL, `sns_type` TEXT NOT NULL, `age` INTEGER NOT NULL, `gender` TEXT NOT NULL, `height_cm` REAL, `weight_kg` REAL, `daily_calories_kcal` INTEGER, PRIMARY KEY(`id`))")
         connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
-        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9b703a0392a97763e40186f31c647a57')")
+        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4e3274e52c112e49c2bc477a4f619ad5')")
       }
 
       public override fun dropAllTables(connection: SQLiteConnection) {
@@ -80,6 +80,7 @@ public class KcalDatabase_Impl : KcalDatabase() {
         _columnsFoodRecord.put("month", TableInfo.Column("month", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
         _columnsFoodRecord.put("day", TableInfo.Column("day", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
         _columnsFoodRecord.put("day_of_week", TableInfo.Column("day_of_week", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
+        _columnsFoodRecord.put("image_path", TableInfo.Column("image_path", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysFoodRecord: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesFoodRecord: MutableSet<TableInfo.Index> = mutableSetOf()
         val _infoFoodRecord: TableInfo = TableInfo("food_record", _columnsFoodRecord, _foreignKeysFoodRecord, _indicesFoodRecord)
