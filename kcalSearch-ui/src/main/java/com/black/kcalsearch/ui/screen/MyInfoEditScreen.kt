@@ -27,6 +27,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -168,6 +169,18 @@ private fun MyInfoEditContent(
     val isGenderValid = gender != null
     val canSave = isNicknameValid && isAgeValid && isGenderValid && !isSaving
 
+    val textFieldColors =
+        OutlinedTextFieldDefaults.colors(
+            focusedTextColor = KcalColors.TextPrimary,
+            unfocusedTextColor = KcalColors.TextPrimary,
+            disabledTextColor = KcalColors.TextSecondary,
+            cursorColor = KcalColors.AccentGreen,
+            focusedBorderColor = KcalColors.AccentGreen,
+            unfocusedBorderColor = KcalColors.Border,
+            disabledBorderColor = KcalColors.Border,
+            disabledContainerColor = KcalColors.SurfaceVariant,
+        )
+
     Column(modifier = modifier.fillMaxWidth()) {
         // 입력 필드 영역: 남은 공간을 차지하며 자체적으로 스크롤된다.
         CompositionLocalProvider(LocalBringIntoViewSpec provides InstantBringIntoViewSpec) {
@@ -198,6 +211,7 @@ private fun MyInfoEditContent(
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -216,6 +230,7 @@ private fun MyInfoEditContent(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(12.dp),
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -243,6 +258,7 @@ private fun MyInfoEditContent(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -262,6 +278,7 @@ private fun MyInfoEditContent(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -277,6 +294,7 @@ private fun MyInfoEditContent(
                     enabled = false,
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
 

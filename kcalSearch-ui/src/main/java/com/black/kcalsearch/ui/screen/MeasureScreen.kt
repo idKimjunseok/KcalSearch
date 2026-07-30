@@ -34,6 +34,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -908,6 +909,14 @@ private fun TextSearchSection(
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = KcalColors.TextPrimary,
+                        unfocusedTextColor = KcalColors.TextPrimary,
+                        cursorColor = KcalColors.AccentGreen,
+                        focusedBorderColor = KcalColors.AccentGreen,
+                        unfocusedBorderColor = KcalColors.Border,
+                    ),
                 modifier =
                     Modifier
                         .weight(1f)

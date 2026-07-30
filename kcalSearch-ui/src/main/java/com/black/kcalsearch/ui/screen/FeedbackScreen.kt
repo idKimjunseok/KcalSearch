@@ -15,6 +15,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +79,14 @@ fun FeedbackScreen(
                     )
                 },
                 shape = RoundedCornerShape(12.dp),
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = KcalColors.TextPrimary,
+                        unfocusedTextColor = KcalColors.TextPrimary,
+                        cursorColor = KcalColors.AccentGreen,
+                        focusedBorderColor = KcalColors.AccentGreen,
+                        unfocusedBorderColor = KcalColors.Border,
+                    ),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
             )
             Spacer(modifier = Modifier.height(6.dp))
