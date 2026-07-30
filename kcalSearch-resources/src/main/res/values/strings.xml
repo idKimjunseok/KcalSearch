@@ -1,6 +1,17 @@
 <resources>
     <string name="app_name">KcalSearch</string>
 
+    <!-- ── Onboarding ─────────────────────────────────────────────────── -->
+    <string name="onboarding_title_1">AI Food Analysis</string>
+    <string name="onboarding_description_1">Snap a photo or search by name,\nand AI instantly analyzes calories and nutrients</string>
+    <string name="onboarding_title_2">Diet Log</string>
+    <string name="onboarding_description_2">Automatically sorted into breakfast, lunch, dinner, and snacks,\nwith daily nutrient totals at a glance</string>
+    <string name="onboarding_title_3">Stats &amp; Recommendations</string>
+    <string name="onboarding_description_3">Weekly, monthly, and yearly calorie graphs\nlet you compare your eating pattern with the recommended intake</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get Started</string>
+
     <!-- ── Common ─────────────────────────────────────────────────────── -->
     <string name="error_save_failed_default">Failed to save.</string>
     <string name="error_unknown">Unknown error</string>
@@ -27,6 +38,7 @@
     <string name="date_pattern_month_day_weekday">MMM d, EEEE</string>
     <string name="date_pattern_month_day_weekday_short">MMM d (E)</string>
     <string name="date_pattern_month_short">MMM</string>
+    <string name="date_pattern_full_date_weekday">MMM d, yyyy (E)</string>
 
     <!-- ── Tabs ───────────────────────────────────────────────────────── -->
     <string name="tab_home">Home</string>
@@ -168,4 +180,5 @@
     <string name="image2_description">Cookies</string>
     <string name="image3_description">Cake</string>
     <string name="results_placeholder">(Results will appear here)</string>
+    <string name="camera_open_button">Open Camera</string>
 </resources>

@@ -78,14 +78,13 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.roundToInt
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
 // 저장할 AI 분석 결과 선택
 private enum class AiSource { GEMINI, CLAUDE }
-
-private val dateFormatter = DateTimeFormatter.ofPattern("yyyy년 MM월 dd일 (E)")
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -672,6 +671,10 @@ private fun DateSelector(
     date: LocalDate,
     onClick: () -> Unit,
 ) {
+    val datePattern = stringResource(R.string.date_pattern_full_date_weekday)
+    val dateFormatter =
+        remember(datePattern) { DateTimeFormatter.ofPattern(datePattern, Locale.getDefault()) }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),

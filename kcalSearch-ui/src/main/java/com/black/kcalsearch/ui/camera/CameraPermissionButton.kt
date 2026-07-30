@@ -12,9 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.black.camera.isCameraPermissionGranted
 import com.black.camera.requestCameraPermission
+import com.black.kcalsearch.resources.R
 
 @Composable
 fun CameraPermissionButton(
@@ -49,6 +51,6 @@ fun CameraPermissionButton(
         modifier = Modifier
             .padding(end = 16.dp)
     ) {
-        Text(text = "카메라 열기")
+        Text(text = stringResource(R.string.camera_open_button))
     }
 }
