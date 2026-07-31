@@ -4,6 +4,7 @@
     <string name="age_format">%1$d세</string>
     <string name="app_name">KcalSearch</string>
     <string name="baking_title">Baking with Gemini</string>
+    <string name="camera_open_button">카메라 열기</string>
     <string name="cm_format">%1$.1fcm</string>
     <string name="common_cancel">취소</string>
     <string name="common_confirm">확인</string>
@@ -15,6 +16,7 @@
     <string name="common_save">저장하기</string>
     <string name="common_save_complete">저장 완료!</string>
     <string name="common_saving">저장 중...</string>
+    <string name="date_pattern_full_date_weekday">yyyy년 MM월 dd일 (E)</string>
     <string name="date_pattern_month_day_weekday">M월 d일 E요일</string>
     <string name="date_pattern_month_day_weekday_short">M월 d일 (E)</string>
     <string name="date_pattern_month_short">M월</string>
@@ -99,6 +101,15 @@
     <string name="nutrition_fat_short_value">지 %1$dg</string>
     <string name="nutrition_protein">단백질</string>
     <string name="nutrition_protein_short_value">단 %1$dg</string>
+    <string name="onboarding_description_1">음식을 촬영하거나 이름으로 검색하면\nAI가 칼로리와 영양소를 즉시 분석해드려요</string>
+    <string name="onboarding_description_2">아침·점심·저녁·간식으로 자동 분류되고\n날짜별 영양소 합산까지 한눈에 확인해요</string>
+    <string name="onboarding_description_3">주·월·년 단위 칼로리 그래프로\n내 식단 패턴과 권장 칼로리를 비교해봐요</string>
+    <string name="onboarding_next">다음</string>
+    <string name="onboarding_skip">건너뛰기</string>
+    <string name="onboarding_start">시작하기</string>
+    <string name="onboarding_title_1">AI 음식 분석</string>
+    <string name="onboarding_title_2">식단 기록</string>
+    <string name="onboarding_title_3">통계 &amp; 권장량</string>
     <string name="prompt_placeholder">이미지에 있는 음식에 대한 칼로리를 계산해 주세요</string>
     <string name="record_add">+ 추가</string>
     <string name="record_date">날짜</string>

@@ -26,6 +26,7 @@
     <string name="age_format">%1$d yrs</string>
     <string name="app_name">KcalSearch</string>
     <string name="baking_title">Baking with Gemini</string>
+    <string name="camera_open_button">Open Camera</string>
     <string name="cm_format">%1$.1fcm</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_confirm">OK</string>
@@ -37,6 +38,7 @@
     <string name="common_save">Save</string>
     <string name="common_save_complete">Saved!</string>
     <string name="common_saving">Saving...</string>
+    <string name="date_pattern_full_date_weekday">MMM d, yyyy (E)</string>
     <string name="date_pattern_month_day_weekday">MMM d, EEEE</string>
     <string name="date_pattern_month_day_weekday_short">MMM d (E)</string>
     <string name="date_pattern_month_short">MMM</string>
@@ -121,6 +123,15 @@
     <string name="nutrition_fat_short_value">F %1$dg</string>
     <string name="nutrition_protein">Protein</string>
     <string name="nutrition_protein_short_value">P %1$dg</string>
+    <string name="onboarding_description_1">Snap a photo or search by name,\nand AI instantly analyzes calories and nutrients</string>
+    <string name="onboarding_description_2">Automatically sorted into breakfast, lunch, dinner, and snacks,\nwith daily nutrient totals at a glance</string>
+    <string name="onboarding_description_3">Weekly, monthly, and yearly calorie graphs\nlet you compare your eating pattern with the recommended intake</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_start">Get Started</string>
+    <string name="onboarding_title_1">AI Food Analysis</string>
+    <string name="onboarding_title_2">Diet Log</string>
+    <string name="onboarding_title_3">Stats &amp; Recommendations</string>
     <string name="prompt_placeholder">Please calculate the calories of the food in the image</string>
     <string name="record_add">+ Add</string>
     <string name="record_date">Date</string>
