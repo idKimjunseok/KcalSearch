@@ -100,6 +100,10 @@ dependencies {
     // Coil for image loading
     implementation(CoilLibrary.CoilCompose.notation)
 
+    // Firebase Cloud Messaging (오후 2시 리마인더 등 원격 푸시 알림 수신)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+
     ksp(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
 
     implementation(AndroidLibrary.Core.Ktx.notation)

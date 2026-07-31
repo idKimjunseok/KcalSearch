@@ -12,6 +12,15 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Get Started</string>
 
+    <!-- ── Notification (FCM) ────────────────────────────────────────────
+         notification_channel_id_reminder must stay identical across locales:
+         it's an internal channel identifier, not user-facing text. -->
+    <string name="notification_channel_id_reminder" translatable="false">reminders</string>
+    <string name="notification_channel_name_reminder">Reminders</string>
+    <string name="notification_channel_description_reminder">Notifies you to log your meals</string>
+    <string name="notification_meal_reminder_title">Time to log your meal!</string>
+    <string name="notification_meal_reminder_body">Don\'t forget to track what you ate today.</string>
+
     <!-- ── Common ─────────────────────────────────────────────────────── -->
     <string name="error_save_failed_default">Failed to save.</string>
     <string name="error_unknown">Unknown error</string>

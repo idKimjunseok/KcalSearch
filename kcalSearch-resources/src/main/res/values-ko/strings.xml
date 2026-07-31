@@ -12,6 +12,13 @@
     <string name="onboarding_next">다음</string>
     <string name="onboarding_start">시작하기</string>
 
+    <!-- ── Notification (FCM) ─────────────────────────────────────────── -->
+    <string name="notification_channel_id_reminder" translatable="false">reminders</string>
+    <string name="notification_channel_name_reminder">리마인더</string>
+    <string name="notification_channel_description_reminder">식사 기록을 알려드려요</string>
+    <string name="notification_meal_reminder_title">식사를 기록할 시간이에요!</string>
+    <string name="notification_meal_reminder_body">오늘 드신 음식을 기록해보세요.</string>
+
     <!-- ── Common ─────────────────────────────────────────────────────── -->
     <string name="error_save_failed_default">저장에 실패했습니다.</string>
     <string name="error_unknown">알 수 없는 오류</string>
