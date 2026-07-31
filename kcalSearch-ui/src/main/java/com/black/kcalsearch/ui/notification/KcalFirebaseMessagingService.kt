@@ -1,6 +1,7 @@
 package com.black.kcalsearch.ui.notification
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -27,14 +28,16 @@ class KcalFirebaseMessagingService : FirebaseMessagingService() {
         showNotification(title, body)
     }
 
+    // Lint가 아래 checkSelfPermission 가드를 NotificationManagerCompat.notify()의
+    // MissingPermission 요구사항과 연결하지 못하는 알려진 false-positive가 있어 suppress한다.
+    // (런타임 가드는 이미 존재하므로 실제로는 안전함.)
+    @SuppressLint("MissingPermission")
     private fun showNotification(
         title: String,
         body: String,
     ) {
-        if (ActivityCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
         ) {
             return
         }
