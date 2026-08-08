@@ -14,8 +14,6 @@ import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import com.google.common.util.concurrent.ListenableFuture
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 class CameraManager(
     private val context: Context,
@@ -26,7 +24,6 @@ class CameraManager(
     private val cameraProviderFuture: ListenableFuture<ProcessCameraProvider> by lazy {
         ProcessCameraProvider.getInstance(context)
     }
-    private val cameraExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
     private var imageCapture: ImageCapture? = null
 
     fun startCamera() {
@@ -87,9 +84,13 @@ class CameraManager(
                     contentValues,
                 ).build()
 
+        // 콜백 전달용 executor로 메인 executor를 사용한다 (실제 인코딩/저장 작업은 CameraX
+        // 내부 스레드에서 처리됨). 자체 ExecutorService를 만들어 쓰면, 캡처 결과가 도착하기
+        // 전에 화면이 닫혀 shutdown()이 먼저 호출될 경우 RejectedExecutionException으로
+        // 앱이 죽는 문제가 있었다 — 메인 executor는 우리가 직접 종료시키지 않으므로 안전하다.
         imageCapture.takePicture(
             outputOptions,
-            cameraExecutor,
+            ContextCompat.getMainExecutor(context),
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     Log.e("CameraManager", "Photo capture failed: ${exc.message}", exc)
@@ -103,6 +104,6 @@ class CameraManager(
     }
 
     fun shutdown() {
-        cameraExecutor.shutdown()
+        cameraProvider?.unbindAll()
     }
 }

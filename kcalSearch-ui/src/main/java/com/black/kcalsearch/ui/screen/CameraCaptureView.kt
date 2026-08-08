@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.black.camera.CameraManager
-import kotlinx.coroutines.launch
 
 /**
  * 측정 옵션 시트의 "사진 촬영" 옵션 진입 후 노출되는 in-app 카메라 뷰.
@@ -35,8 +33,6 @@ import kotlinx.coroutines.launch
  * MediaStore에 jpg를 저장한 뒤 [onCaptured]에 그 URI를 전달한다.
  *
  * 좌상단 X 버튼 또는 [onDismiss]로 뷰를 닫을 수 있다.
- * CameraManager의 takePicture 콜백은 백그라운드 executor에서 호출되므로,
- * Compose 상태/네비게이션 변경은 main dispatcher의 코루틴 스코프로 옮긴 후 수행한다.
  */
 @Composable
 fun CameraCaptureView(
@@ -46,7 +42,6 @@ fun CameraCaptureView(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val scope = rememberCoroutineScope()
 
     // PreviewView는 Compose 트리에서 한 번만 생성한다.
     val previewView = remember { PreviewView(context) }
@@ -99,11 +94,7 @@ fun CameraCaptureView(
                 .clip(CircleShape)
                 .background(Color.White)
                 .clickable {
-                    cameraManager.takePicture { uri ->
-                        // takePicture 콜백은 background executor에서 실행됨.
-                        // UI/네비게이션 변경은 main으로 전환 후 수행.
-                        scope.launch { onCaptured(uri) }
-                    }
+                    cameraManager.takePicture(onImageSaved = onCaptured)
                 },
         )
     }
