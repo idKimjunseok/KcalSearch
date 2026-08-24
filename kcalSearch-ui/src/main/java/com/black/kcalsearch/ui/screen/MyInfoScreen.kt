@@ -61,7 +61,10 @@ fun MyInfoScreen(
 
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator(color = KcalColors.AccentGreen)
@@ -189,7 +192,12 @@ private fun MyInfoViewContent(
                     InfoRow(
                         label = stringResource(R.string.myinfo_recommended_kcal),
                         value =
-                            profile.dailyCaloriesKcal?.let { stringResource(R.string.kcal_format, it) }
+                            profile.dailyCaloriesKcal?.let {
+                                stringResource(
+                                    R.string.kcal_format,
+                                    it,
+                                )
+                            }
                                 ?: stringResource(R.string.myinfo_recommended_kcal_not_calculated),
                         valueMuted = profile.dailyCaloriesKcal == null,
                     )
@@ -200,7 +208,10 @@ private fun MyInfoViewContent(
 
         Button(
             onClick = onEdit,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = KcalColors.AccentGreen),
         ) {

@@ -26,31 +26,35 @@ data class FeedbackUiState(
 }
 
 @HiltViewModel
-class FeedbackViewModel @Inject constructor(
-    private val sendFeedbackUseCase: SendFeedbackUseCase,
-) : ViewModel() {
+class FeedbackViewModel
+    @Inject
+    constructor(
+        private val sendFeedbackUseCase: SendFeedbackUseCase,
+    ) : ViewModel() {
+        private val _uiState = MutableStateFlow(FeedbackUiState())
+        val uiState: StateFlow<FeedbackUiState> = _uiState.asStateFlow()
 
-    private val _uiState = MutableStateFlow(FeedbackUiState())
-    val uiState: StateFlow<FeedbackUiState> = _uiState.asStateFlow()
+        fun updateMessage(message: String) {
+            _uiState.update { it.copy(message = message) }
+        }
 
-    fun updateMessage(message: String) {
-        _uiState.update { it.copy(message = message) }
-    }
+        fun send() {
+            val message = _uiState.value.message
+            if (message.length < FEEDBACK_MIN_LENGTH) return
 
-    fun send() {
-        val message = _uiState.value.message
-        if (message.length < FEEDBACK_MIN_LENGTH) return
-
-        _uiState.update { it.copy(isSending = true, sendError = null) }
-        viewModelScope.launch {
-            val result = runCatching { sendFeedbackUseCase(message) }
-            _uiState.update {
-                if (result.isSuccess) {
-                    it.copy(isSending = false, sendSuccess = true)
-                } else {
-                    it.copy(isSending = false, sendError = result.exceptionOrNull()?.localizedMessage)
+            _uiState.update { it.copy(isSending = true, sendError = null) }
+            viewModelScope.launch {
+                val result = runCatching { sendFeedbackUseCase(message) }
+                _uiState.update {
+                    if (result.isSuccess) {
+                        it.copy(isSending = false, sendSuccess = true)
+                    } else {
+                        it.copy(
+                            isSending = false,
+                            sendError = result.exceptionOrNull()?.localizedMessage,
+                        )
+                    }
                 }
             }
         }
     }
-}
