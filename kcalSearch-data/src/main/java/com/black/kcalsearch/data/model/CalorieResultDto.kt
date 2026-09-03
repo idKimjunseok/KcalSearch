@@ -2,7 +2,7 @@ package com.black.kcalsearch.data.model
 
 import com.google.gson.annotations.SerializedName
 
-data class CalorieResultDto(
+internal data class CalorieResultDto(
     @SerializedName("requestId") val requestId: String?,
     @SerializedName("analyzedAt") val analyzedAt: String?,
     @SerializedName("imageReceived") val imageReceived: Boolean?,

@@ -7,13 +7,13 @@ import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.model.DetectedFoodItem
 import com.black.kcalsearch.domain.model.Macros
 
-fun MacrosDto.toDomain(): Macros = Macros(
+internal fun MacrosDto.toDomain(): Macros = Macros(
     carbohydrateG = carbohydrateG ?: 0f,
     proteinG      = proteinG      ?: 0f,
     fatG          = fatG          ?: 0f,
 )
 
-fun DetectedFoodItemDto.toDomain(): DetectedFoodItem = DetectedFoodItem(
+internal fun DetectedFoodItemDto.toDomain(): DetectedFoodItem = DetectedFoodItem(
     foodName           = foodName.orEmpty(),
     confidence         = confidence         ?: 0f,
     portionDescription = portionDescription.orEmpty(),
@@ -21,7 +21,7 @@ fun DetectedFoodItemDto.toDomain(): DetectedFoodItem = DetectedFoodItem(
     macros             = macros?.toDomain() ?: Macros(0f, 0f, 0f),
 )
 
-fun CalorieResultDto.toDomain(): CalorieResult = CalorieResult(
+internal fun CalorieResultDto.toDomain(): CalorieResult = CalorieResult(
     requestId                = requestId.orEmpty(),
     analyzedAt               = analyzedAt.orEmpty(),
     imageReceived            = imageReceived            ?: false,

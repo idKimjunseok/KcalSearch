@@ -5,7 +5,7 @@ import com.black.kcalsearch.data.model.FeedbackRequestDto
 import com.black.kcalsearch.domain.repository.FeedbackRepository
 import javax.inject.Inject
 
-class FeedbackRepositoryImpl
+internal class FeedbackRepositoryImpl
     @Inject
     constructor(
         private val api: KcalSearchApi,

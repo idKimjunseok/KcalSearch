@@ -14,7 +14,7 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 
-class NutritionRepositoryImpl
+internal class NutritionRepositoryImpl
     @Inject
     constructor(
         @ApplicationContext private val context: Context,

@@ -14,7 +14,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideKcalSearchApi(retrofitFactory: RetrofitFactory): KcalSearchApi {
+    internal fun provideKcalSearchApi(retrofitFactory: RetrofitFactory): KcalSearchApi {
         return retrofitFactory.build()
             .create(KcalSearchApi::class.java)
     }

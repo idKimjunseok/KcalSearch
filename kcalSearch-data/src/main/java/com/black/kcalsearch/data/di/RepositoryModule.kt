@@ -22,31 +22,31 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindNutritionRepository(
+    internal abstract fun bindNutritionRepository(
         impl: NutritionRepositoryImpl,
     ): NutritionRepository
 
     @Binds
     @Singleton
-    abstract fun bindFoodRecordRepository(
+    internal abstract fun bindFoodRecordRepository(
         impl: FoodRecordRepositoryImpl,
     ): FoodRecordRepository
 
     @Binds
     @Singleton
-    abstract fun bindUserProfileRepository(
+    internal abstract fun bindUserProfileRepository(
         impl: UserProfileRepositoryImpl,
     ): UserProfileRepository
 
     @Binds
     @Singleton
-    abstract fun bindFeedbackRepository(
+    internal abstract fun bindFeedbackRepository(
         impl: FeedbackRepositoryImpl,
     ): FeedbackRepository
 
     @Binds
     @Singleton
-    abstract fun bindOnboardingRepository(
+    internal abstract fun bindOnboardingRepository(
         impl: OnboardingRepositoryImpl,
     ): OnboardingRepository
 }

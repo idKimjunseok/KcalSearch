@@ -19,7 +19,7 @@ import com.black.kcalsearch.database.entity.DayOfWeek as DbDayOfWeek
 import com.black.kcalsearch.database.entity.MealType as DbMealType
 import com.black.kcalsearch.domain.model.MealType as DomainMealType
 
-class FoodRecordRepositoryImpl
+internal class FoodRecordRepositoryImpl
     @Inject
     constructor(
         private val dao: FoodRecordDao,

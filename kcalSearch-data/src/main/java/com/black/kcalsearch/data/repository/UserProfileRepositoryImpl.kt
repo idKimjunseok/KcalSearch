@@ -12,7 +12,7 @@ import com.black.kcalsearch.database.entity.Gender as DbGender
 import com.black.kcalsearch.database.entity.SnsType as DbSnsType
 import com.black.kcalsearch.domain.model.Gender as DomainGender
 
-class UserProfileRepositoryImpl
+internal class UserProfileRepositoryImpl
     @Inject
     constructor(
         private val dao: UserProfileDao,

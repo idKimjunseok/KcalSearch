@@ -11,7 +11,7 @@ import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
 
-interface KcalSearchApi {
+internal interface KcalSearchApi {
     /** 이미지 파일 전송 분석 */
     @Multipart
     @POST("/v1/analyze-food")

@@ -1,6 +1,7 @@
 import com.black.gradle.lib.android.AndroidLibrary
 import com.black.gradle.lib.google.GoogleLibrary
 import com.black.gradle.lib.junit.JUnitLibrary
+import com.black.gradle.lib.kotlin.CoroutinesLibrary
 import com.black.gradle.lib.kotlin.KotlinLibrary
 import com.black.gradle.lib.mockito.MockitoLibrary
 import com.black.gradle.lib.robolectric.RobolectricLibrary
@@ -65,6 +66,7 @@ dependencies {
     coreLibraryDesugaring(AndroidLibrary.DesugarJdkLibs.notation)
 
     implementation(GoogleLibrary.Dagger.HiltAndroid.notation)
+    implementation(CoroutinesLibrary.Core.notation)
 
     ksp(GoogleLibrary.Dagger.HiltAndroidCompiler.notation)
 
