@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +25,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,9 +33,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -189,79 +194,113 @@ private fun StatsSummaryDivider(modifier: Modifier = Modifier) {
 
 // ─── 식단 리스트 카드 ─────────────────────────────────────────────────────────
 
-@Composable
-fun StatsFoodListCard(
+/** Emits the card as separate lazy items so a year of records only composes visible rows. */
+fun LazyListScope.statsFoodListCard(
     title: String,
     records: ImmutableList<StatsFoodRow>,
-    modifier: Modifier = Modifier,
+    maxKcal: Int,
 ) {
-    val maxKcal =
-        remember(records) {
-            records.filter { it.depth == 1 }.maxOfOrNull { it.kcal } ?: 1
-        }
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = KcalColors.Surface),
-        border = androidx.compose.foundation.BorderStroke(0.5.dp, KcalColors.Border),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+    item(key = "food_header", contentType = "food_header") {
+        StatsFoodListHeader(
+            title = title,
+            modifier =
+                Modifier
+                    .cardSegment(isFirst = true, isLast = false)
+                    .padding(start = 14.dp, end = 14.dp, top = 12.dp),
+        )
+    }
+    if (records.isEmpty()) {
+        item(key = "food_empty", contentType = "food_empty") {
             Text(
-                text = title,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = KcalColors.TextSecondary,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // 헤더 행
-            Row(
+                text = stringResource(R.string.stats_no_records),
+                fontSize = 13.sp,
+                color = KcalColors.TextHint,
+                textAlign = TextAlign.Center,
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 6.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.stats_list_header_category),
-                    fontSize = 9.sp,
-                    color = KcalColors.TextHint,
-                    modifier = Modifier.width(48.dp),
-                )
-                Text(
-                    text = stringResource(R.string.stats_list_header_food),
-                    fontSize = 9.sp,
-                    color = KcalColors.TextHint,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = stringResource(R.string.stats_list_header_calories),
-                    fontSize = 9.sp,
-                    color = KcalColors.TextHint,
-                    modifier = Modifier.width(56.dp),
-                )
-            }
-            HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
-
-            if (records.isEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.stats_no_records),
-                    fontSize = 13.sp,
-                    color = KcalColors.TextHint,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-            } else {
-                records.forEach { row ->
-                    when (row.depth) {
-                        0 -> StatsFoodGroupHeader(label = row.label)
-                        else -> StatsFoodLeafRow(row = row, maxKcal = maxKcal)
-                    }
-                }
-            }
+                        .cardSegment(isFirst = false, isLast = true)
+                        .padding(top = 16.dp, bottom = 28.dp),
+            )
         }
+    }
+    itemsIndexed(records, contentType = { _, row -> row.depth }) { index, row ->
+        val isLast = index == records.lastIndex
+        val rowModifier =
+            Modifier
+                .cardSegment(isFirst = false, isLast = isLast)
+                .padding(horizontal = 14.dp)
+                .padding(bottom = if (isLast) 12.dp else 0.dp)
+        when (row.depth) {
+            0 -> StatsFoodGroupHeader(label = row.label, modifier = rowModifier)
+            else -> StatsFoodLeafRow(row = row, maxKcal = maxKcal, modifier = rowModifier)
+        }
+    }
+}
+
+/** Draws one vertical slice of a rounded, bordered card. */
+private fun Modifier.cardSegment(
+    isFirst: Boolean,
+    isLast: Boolean,
+): Modifier =
+    drawBehind {
+        val radius = 18.dp.toPx()
+        val stroke = 0.5.dp.toPx()
+        val top = if (isFirst) stroke / 2 else -radius * 2
+        val bottom = if (isLast) size.height - stroke / 2 else size.height + radius * 2
+        val topLeft = Offset(stroke / 2, top)
+        val cardSize = Size(size.width - stroke, bottom - top)
+        clipRect {
+            drawRoundRect(KcalColors.Surface, topLeft, cardSize, CornerRadius(radius))
+            drawRoundRect(
+                color = KcalColors.Border,
+                topLeft = topLeft,
+                size = cardSize,
+                cornerRadius = CornerRadius(radius),
+                style = Stroke(stroke),
+            )
+        }
+    }
+
+@Composable
+private fun StatsFoodListHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            color = KcalColors.TextSecondary,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.stats_list_header_category),
+                fontSize = 9.sp,
+                color = KcalColors.TextHint,
+                modifier = Modifier.width(48.dp),
+            )
+            Text(
+                text = stringResource(R.string.stats_list_header_food),
+                fontSize = 9.sp,
+                color = KcalColors.TextHint,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.stats_list_header_calories),
+                fontSize = 9.sp,
+                color = KcalColors.TextHint,
+                modifier = Modifier.width(56.dp),
+            )
+        }
+        HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
     }
 }
 
@@ -369,14 +408,18 @@ private fun StatsSummaryCardPreview() {
 @Composable
 private fun StatsFoodListCardPreview() {
     KcalSearchTheme {
-        StatsFoodListCard(
-            title = stringResource(R.string.stats_list_title_week),
-            records =
-                persistentListOf(
-                    StatsFoodRow(depth = 0, label = "월", foods = "", kcal = 0),
-                    StatsFoodRow(depth = 1, label = "아침", foods = "토스트, 우유", kcal = 420),
-                    StatsFoodRow(depth = 1, label = "점심", foods = "비빔밥", kcal = 820),
-                ),
-        )
+        val title = stringResource(R.string.stats_list_title_week)
+        LazyColumn {
+            statsFoodListCard(
+                title = title,
+                maxKcal = 820,
+                records =
+                    persistentListOf(
+                        StatsFoodRow(depth = 0, label = "월", foods = "", kcal = 0),
+                        StatsFoodRow(depth = 1, label = "아침", foods = "토스트, 우유", kcal = 420),
+                        StatsFoodRow(depth = 1, label = "점심", foods = "비빔밥", kcal = 820),
+                    ),
+            )
+        }
     }
 }
