@@ -10,6 +10,8 @@
 .DS_Store
 .kotlin/
 /build
+/*/build/
+/app/release/
 /captures
 .externalNativeBuild
 .cxx

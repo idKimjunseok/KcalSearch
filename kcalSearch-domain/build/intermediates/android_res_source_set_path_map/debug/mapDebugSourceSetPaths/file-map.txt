@@ -1,9 +1,0 @@
-com.black.kcalsearch.domain.kcalSearch-domain-pngs-0 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/generated/res/pngs/debug
-com.black.kcalsearch.domain.kcalSearch-domain-resValues-1 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/generated/res/resValues/debug
-com.black.kcalsearch.domain.kcalSearch-domain-updated_navigation_xml-2 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/generated/updated_navigation_xml/debug
-com.black.kcalsearch.domain.kcalSearch-domain-mergeDebugResources-3 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
-com.black.kcalsearch.domain.kcalSearch-domain-mergeDebugResources-4 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
-com.black.kcalsearch.domain.kcalSearch-domain-debug-5 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/merged_res/debug/mergeDebugResources
-com.black.kcalsearch.domain.kcalSearch-domain-debug-6 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/build/intermediates/packaged_res/debug/packageDebugResources
-com.black.kcalsearch.domain.kcalSearch-domain-debug-7 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/src/debug/res
-com.black.kcalsearch.domain.kcalSearch-domain-main-8 /Users/jun/AndroidStudioProjects/KcalSearch/kcalSearch-domain/src/main/res
