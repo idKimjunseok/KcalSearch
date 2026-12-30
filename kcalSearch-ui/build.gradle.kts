@@ -131,7 +131,6 @@ dependencies {
 
     testImplementation(MockkLibrary.Mockk.notation)
     testImplementation("com.google.truth:truth:1.1.3")
-    testImplementation("r:javafaker:1.0.2")
 
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
