@@ -140,7 +140,8 @@
     <string name="feedback_send">보내기</string>
 
     <!-- ── Stats: Summary / List ──────────────────────────────────────── -->
-    <string name="stats_avg_kcal">일평균 kcal</string>
+    <string name="stats_kcal_per_day">kcal/일</string>
+    <string name="stats_goal_ratio_format">권장의 %1$d%%</string>
     <string name="stats_total_kcal">총 섭취 kcal</string>
     <string name="stats_record_days">기록일수</string>
     <string name="stats_record_days_format">%1$d일</string>

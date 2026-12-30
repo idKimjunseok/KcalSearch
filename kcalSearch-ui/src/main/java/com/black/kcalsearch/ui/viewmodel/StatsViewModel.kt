@@ -37,6 +37,7 @@ enum class StatsPeriod {
     YEAR,
 }
 
+/** values는 오늘까지만 담기므로 labels보다 짧을 수 있다. */
 @Immutable
 data class StatsChartData(
     val labels: ImmutableList<String>,
@@ -55,7 +56,8 @@ data class StatsFoodRow(
 @Immutable
 data class StatsUiState(
     val period: StatsPeriod = StatsPeriod.WEEK,
-    val avgKcal: String = "0",
+    val avgKcal: Int = 0,
+    val goalKcal: Int? = null,
     val totalKcal: String = "0",
     val recordDayCount: Int = 0,
     val chartData: StatsChartData = StatsChartData(
@@ -64,6 +66,10 @@ data class StatsUiState(
     ),
     val foodRecords: ImmutableList<StatsFoodRow> = persistentListOf(),
 )
+
+/** 아직 오지 않은 구간은 제외하되, 미래 날짜로 저장된 기록이 있으면 그 구간까지 유지한다. */
+internal fun List<Float>.untilToday(elapsedCount: Int): List<Float> =
+    take(maxOf(elapsedCount, indexOfLast { it > 0f } + 1))
 
 // ─── ViewModel ────────────────────────────────────────────────────────────────
 
@@ -147,7 +153,8 @@ class StatsViewModel @Inject constructor(
         val avgKcal = if (recordDayCount > 0) totalKcal / recordDayCount else 0
         return StatsUiState(
             period = period,
-            avgKcal = "%,d".format(avgKcal),
+            avgKcal = avgKcal,
+            goalKcal = dailyCaloriesKcal,
             totalKcal = "%,d".format(totalKcal),
             recordDayCount = recordDayCount,
             chartData = buildChartData(records, period, dailyCaloriesKcal, today),
@@ -174,7 +181,7 @@ class StatsViewModel @Inject constructor(
                             .filter { it.year == day.year && it.month == day.monthValue && it.day == day.dayOfMonth }
                             .sumOf { it.calories }
                             .toFloat()
-                    }.toImmutableList(),
+                    }.untilToday(today.dayOfWeek.value).toImmutableList(),
                     recommendedKcal = dailyCaloriesKcal,
                 )
             }
@@ -193,7 +200,8 @@ class StatsViewModel @Inject constructor(
                             }
                             .sumOf { it.calories }
                             .toFloat()
-                    }.toImmutableList(),
+                    }.untilToday(weekRanges.count { it.first <= today.dayOfMonth })
+                        .toImmutableList(),
                 )
             }
             StatsPeriod.THREE_MONTH -> {
@@ -221,7 +229,7 @@ class StatsViewModel @Inject constructor(
                             .filter { it.year == year && it.month == m }
                             .sumOf { it.calories }
                             .toFloat()
-                    }.toImmutableList(),
+                    }.untilToday(today.monthValue).toImmutableList(),
                 )
             }
         }

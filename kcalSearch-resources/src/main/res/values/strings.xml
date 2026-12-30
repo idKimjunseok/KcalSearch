@@ -142,7 +142,8 @@
     <string name="feedback_send">Send</string>
 
     <!-- ── Stats: Summary / List ──────────────────────────────────────── -->
-    <string name="stats_avg_kcal">Daily Avg kcal</string>
+    <string name="stats_kcal_per_day">kcal/day</string>
+    <string name="stats_goal_ratio_format">%1$d%% of goal</string>
     <string name="stats_total_kcal">Total kcal</string>
     <string name="stats_record_days">Days Recorded</string>
     <string name="stats_record_days_format">%1$d days</string>

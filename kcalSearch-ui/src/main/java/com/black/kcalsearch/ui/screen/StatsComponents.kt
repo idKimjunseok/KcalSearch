@@ -1,7 +1,9 @@
 package com.black.kcalsearch.ui.screen
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,18 +13,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,38 +48,62 @@ import kotlinx.collections.immutable.persistentListOf
 
 // ─── 기간 탭 ──────────────────────────────────────────────────────────────────
 
+private val PillSpring = springOf(stiffness = 380f, damping = 30f)
+
 @Composable
 fun StatsPeriodTabBar(
     selected: StatsPeriod,
     onSelect: (StatsPeriod) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val pillPosition =
+        animateFloatAsState(
+            targetValue = selected.ordinal.toFloat(),
+            animationSpec = PillSpring,
+            label = "period_pill",
+        )
+
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
                 .background(KcalColors.Border)
-                .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                .padding(3.dp)
+                .drawBehind {
+                    val tabWidth = size.width / StatsPeriod.entries.size
+                    drawRoundRect(
+                        color = KcalColors.Surface,
+                        topLeft = Offset(pillPosition.value * tabWidth, 0f),
+                        size = Size(tabWidth, size.height),
+                        cornerRadius = CornerRadius(7.dp.toPx()),
+                    )
+                }.selectableGroup(),
     ) {
         StatsPeriod.entries.forEach { period ->
             val isSelected = period == selected
+            val textColor by animateColorAsState(
+                targetValue = if (isSelected) KcalColors.AccentGreen else KcalColors.TextSecondary,
+                animationSpec = tween(durationMillis = 200),
+                label = "period_text",
+            )
             Box(
                 modifier =
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(7.dp))
-                        .background(if (isSelected) KcalColors.Surface else Color.Transparent)
-                        .clickable { onSelect(period) }
-                        .padding(vertical = 6.dp),
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.Tab,
+                            onClick = { onSelect(period) },
+                        ).padding(vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(period.tabLabelRes()),
-                    fontSize = 11.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isSelected) KcalColors.AccentGreen else KcalColors.TextHint,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = textColor,
                 )
             }
         }
@@ -80,7 +114,6 @@ fun StatsPeriodTabBar(
 
 @Composable
 fun StatsSummaryCard(
-    avgKcal: String,
     totalKcal: String,
     recordDays: String,
     modifier: Modifier = Modifier,
@@ -100,13 +133,6 @@ fun StatsSummaryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StatsSummaryItem(
-                value = avgKcal,
-                label = stringResource(R.string.stats_avg_kcal),
-                valueColor = KcalColors.AccentGreen,
-                modifier = Modifier.weight(1f),
-            )
-            StatsSummaryDivider()
             StatsSummaryItem(
                 value = totalKcal,
                 label = stringResource(R.string.stats_total_kcal),
@@ -333,7 +359,6 @@ private fun StatsPeriodTabBarPreview() {
 private fun StatsSummaryCardPreview() {
     KcalSearchTheme {
         StatsSummaryCard(
-            avgKcal = "1,850",
             totalKcal = "12,950",
             recordDays = stringResource(R.string.stats_record_days_format, 7),
         )

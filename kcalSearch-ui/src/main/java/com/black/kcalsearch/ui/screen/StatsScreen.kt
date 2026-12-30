@@ -74,24 +74,20 @@ private fun StatsContent(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        StatsPeriodTabBar(
-            selected = uiState.period,
-            onSelect = onSelectPeriod,
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        StatsSummaryCard(
+        StatsChartCard(
+            chartData = uiState.chartData,
+            title = stringResource(uiState.period.chartTitleRes()),
             avgKcal = uiState.avgKcal,
-            totalKcal = uiState.totalKcal,
-            recordDays = stringResource(R.string.stats_record_days_format, uiState.recordDayCount),
+            goalKcal = uiState.goalKcal,
+            period = uiState.period,
+            onSelectPeriod = onSelectPeriod,
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        StatsChartCard(
-            chartData = uiState.chartData,
-            title = stringResource(uiState.period.chartTitleRes()),
+        StatsSummaryCard(
+            totalKcal = uiState.totalKcal,
+            recordDays = stringResource(R.string.stats_record_days_format, uiState.recordDayCount),
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -138,13 +134,14 @@ private fun StatsContentPreview() {
             uiState =
                 StatsUiState(
                     period = StatsPeriod.WEEK,
-                    avgKcal = "1,850",
+                    avgKcal = 1850,
+                    goalKcal = 2000,
                     totalKcal = "5,550",
                     recordDayCount = 3,
                     chartData =
                         StatsChartData(
                             labels = persistentListOf("월", "화", "수", "목", "금", "토", "일"),
-                            values = persistentListOf(1700f, 2100f, 1750f, 0f, 0f, 0f, 0f),
+                            values = persistentListOf(1700f, 2100f, 1750f),
                             recommendedKcal = 2000,
                         ),
                     foodRecords =
