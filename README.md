@@ -2,6 +2,8 @@
 
 > AI 기반 음식 분석으로 칼로리·영양소를 손쉽게 기록하는 Android 앱
 
+**포트폴리오:** [https://idkimjunseok.github.io/kcalsearch-portfolio/](https://idkimjunseok.github.io/kcalsearch-portfolio/)
+
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-API_23+-3DDC84?logo=android&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-BOM_2026.03-4285F4?logo=jetpackcompose&logoColor=white)
