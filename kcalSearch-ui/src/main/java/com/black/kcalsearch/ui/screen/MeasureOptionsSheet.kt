@@ -20,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 
 /**
  * 측정 버튼 탭 시 노출되는 옵션 시트.
@@ -51,38 +53,51 @@ fun MeasureOptionsSheet(
         containerColor = KcalColors.Surface,
         modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.measure_options_title),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = KcalColors.TextSecondary,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-            )
+        MeasureOptionsContent(
+            onTakePhoto = onTakePhoto,
+            onPickFromGallery = onPickFromGallery,
+            onSearchText = onSearchText,
+        )
+    }
+}
 
-            Spacer(modifier = Modifier.height(4.dp))
+@Composable
+private fun MeasureOptionsContent(
+    onTakePhoto: () -> Unit,
+    onPickFromGallery: () -> Unit,
+    onSearchText: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.measure_options_title),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = KcalColors.TextSecondary,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        )
 
-            MeasureOptionRow(
-                label = stringResource(R.string.measure_option_camera),
-                onClick = onTakePhoto,
-            )
-            HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
-            MeasureOptionRow(
-                label = stringResource(R.string.measure_option_gallery),
-                onClick = onPickFromGallery,
-            )
-            HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
-            MeasureOptionRow(
-                label = stringResource(R.string.measure_option_text),
-                onClick = onSearchText,
-            )
+        Spacer(modifier = Modifier.height(4.dp))
 
-            Spacer(modifier = Modifier.height(12.dp))
-        }
+        MeasureOptionRow(
+            label = stringResource(R.string.measure_option_camera),
+            onClick = onTakePhoto,
+        )
+        HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
+        MeasureOptionRow(
+            label = stringResource(R.string.measure_option_gallery),
+            onClick = onPickFromGallery,
+        )
+        HorizontalDivider(color = KcalColors.Divider, thickness = 0.5.dp)
+        MeasureOptionRow(
+            label = stringResource(R.string.measure_option_text),
+            onClick = onSearchText,
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 
@@ -111,6 +126,20 @@ private fun MeasureOptionRow(
             text = "›",
             fontSize = 20.sp,
             color = KcalColors.Chevron,
+        )
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun MeasureOptionsContentPreview() {
+    KcalSearchTheme {
+        MeasureOptionsContent(
+            onTakePhoto = {},
+            onPickFromGallery = {},
+            onSearchText = {},
         )
     }
 }

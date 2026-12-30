@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -22,12 +23,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.rememberNavController
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 
 // ─── Bottom Nav Bar ───────────────────────────────────────────────────────────
 //
@@ -176,6 +180,22 @@ fun BottomNavBar(
                 painter = painterResource(R.drawable.ic_nav_measure),
                 contentDescription = stringResource(R.string.tab_measure),
                 modifier = Modifier.size(28.dp),
+            )
+        }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun BottomNavBarPreview() {
+    KcalSearchTheme {
+        Box(modifier = Modifier.padding(top = 24.dp)) {
+            BottomNavBar(
+                navController = rememberNavController(),
+                currentRoute = Route.HOME,
+                onMeasureTap = {},
             )
         }
     }

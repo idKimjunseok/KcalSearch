@@ -24,13 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.viewmodel.FEEDBACK_MIN_LENGTH
+import com.black.kcalsearch.ui.viewmodel.FeedbackUiState
 import com.black.kcalsearch.ui.viewmodel.FeedbackViewModel
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -49,6 +52,23 @@ fun FeedbackScreen(
         }
     }
 
+    FeedbackContent(
+        uiState = uiState,
+        onMessageChange = viewModel::updateMessage,
+        onSend = viewModel::send,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun FeedbackContent(
+    uiState: FeedbackUiState,
+    onMessageChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier =
             modifier
@@ -71,7 +91,7 @@ fun FeedbackScreen(
 
             OutlinedTextField(
                 value = uiState.message,
-                onValueChange = viewModel::updateMessage,
+                onValueChange = onMessageChange,
                 placeholder = {
                     Text(
                         stringResource(R.string.feedback_placeholder),
@@ -109,7 +129,7 @@ fun FeedbackScreen(
                     .padding(bottom = 12.dp),
         ) {
             Button(
-                onClick = viewModel::send,
+                onClick = onSend,
                 enabled = uiState.canSend,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(14.dp),
@@ -150,5 +170,23 @@ fun FeedbackScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
         }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun FeedbackContentPreview() {
+    KcalSearchTheme {
+        FeedbackContent(
+            uiState =
+                FeedbackUiState(
+                    message = "음식 사진을 여러 장 한 번에 분석할 수 있으면 정말 편리할 것 같아요!",
+                ),
+            onMessageChange = {},
+            onSend = {},
+            onNavigateBack = {},
+        )
     }
 }

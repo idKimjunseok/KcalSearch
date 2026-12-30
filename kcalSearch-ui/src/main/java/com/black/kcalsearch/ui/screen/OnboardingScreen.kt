@@ -33,10 +33,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
@@ -208,5 +210,15 @@ private fun PageIndicator(
                     ),
             )
         }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun OnboardingScreenPreview() {
+    KcalSearchTheme {
+        OnboardingScreen(onFinished = {})
     }
 }

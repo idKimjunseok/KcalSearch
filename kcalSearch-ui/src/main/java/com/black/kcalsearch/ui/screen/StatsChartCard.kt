@@ -25,12 +25,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.viewmodel.StatsChartData
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 // ─── 차트 카드 ────────────────────────────────────────────────────────────────
 
@@ -234,5 +237,23 @@ private fun StatsLineChart(
                 )
             }
         }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun StatsChartCardPreview() {
+    KcalSearchTheme {
+        StatsChartCard(
+            chartData =
+                StatsChartData(
+                    labels = persistentListOf("월", "화", "수", "목", "금", "토", "일"),
+                    values = persistentListOf(1700f, 2100f, 1750f, 1900f, 2300f, 1500f, 1800f),
+                    recommendedKcal = 2000,
+                ),
+            title = stringResource(R.string.stats_chart_title_week),
+        )
     }
 }

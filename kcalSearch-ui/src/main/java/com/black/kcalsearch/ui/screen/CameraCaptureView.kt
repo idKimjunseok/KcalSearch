@@ -21,10 +21,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.black.camera.CameraManager
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 
 /**
  * 측정 옵션 시트의 "사진 촬영" 옵션 진입 후 노출되는 in-app 카메라 뷰.
@@ -58,11 +60,27 @@ fun CameraCaptureView(
     // 컴포저블이 composition에 있을 때만 활성화되므로 화면 이탈 후 자동 해제됨.
     BackHandler { onDismiss() }
 
-    Box(modifier = modifier.background(Color.Black)) {
+    CameraCaptureContent(
+        onCapture = { cameraManager.takePicture(onImageSaved = onCaptured) },
+        onDismiss = onDismiss,
+        modifier = modifier,
+    ) {
         AndroidView(
             factory = { previewView },
             modifier = Modifier.fillMaxSize(),
         )
+    }
+}
+
+@Composable
+private fun CameraCaptureContent(
+    onCapture: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewfinder: @Composable () -> Unit,
+) {
+    Box(modifier = modifier.background(Color.Black)) {
+        viewfinder()
 
         // ── 좌상단 닫기 버튼 ─────────────────────────────────────────────────
         Box(
@@ -93,9 +111,22 @@ fun CameraCaptureView(
                 .padding(6.dp)
                 .clip(CircleShape)
                 .background(Color.White)
-                .clickable {
-                    cameraManager.takePicture(onImageSaved = onCaptured)
-                },
+                .clickable(onClick = onCapture),
+        )
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(locale = "ko")
+@Composable
+private fun CameraCaptureContentPreview() {
+    KcalSearchTheme {
+        CameraCaptureContent(
+            onCapture = {},
+            onDismiss = {},
+            modifier = Modifier.fillMaxSize(),
+            viewfinder = {},
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.black.kcalsearch.ui.screen
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.camera.CameraPermissionButton
 import com.black.kcalsearch.ui.state.UiState
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.viewmodel.BakingViewModel
 
 val images =
@@ -58,15 +61,26 @@ val imageDescriptions =
         R.string.image3_description,
     )
 
-@PreviewScreenSizes
 @Composable
 fun BakingScreen(bakingViewModel: BakingViewModel = hiltViewModel()) {
+    val uiState by bakingViewModel.uiState.collectAsStateWithLifecycle()
+
+    BakingContent(
+        uiState = uiState,
+        onAnalyze = bakingViewModel::analyzeFood,
+    )
+}
+
+@Composable
+private fun BakingContent(
+    uiState: UiState,
+    onAnalyze: (Bitmap) -> Unit,
+) {
     val selectedImage = remember { mutableIntStateOf(0) }
     val placeholderPrompt = stringResource(R.string.prompt_placeholder)
     val placeholderResult = stringResource(R.string.results_placeholder)
     var prompt by rememberSaveable { mutableStateOf(placeholderPrompt) }
     var result by rememberSaveable { mutableStateOf(placeholderResult) }
-    val uiState by bakingViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     Column(
@@ -122,7 +136,7 @@ fun BakingScreen(bakingViewModel: BakingViewModel = hiltViewModel()) {
                             context.resources,
                             images[selectedImage.intValue],
                         )
-                    bakingViewModel.analyzeFood(bitmap)
+                    onAnalyze(bitmap)
                 },
                 enabled = prompt.isNotEmpty(),
                 modifier =
@@ -144,11 +158,11 @@ fun BakingScreen(bakingViewModel: BakingViewModel = hiltViewModel()) {
             var textColor = MaterialTheme.colorScheme.onSurface
             if (uiState is UiState.Error) {
                 textColor = MaterialTheme.colorScheme.error
-                result = (uiState as UiState.Error).errorMessage
+                result = uiState.errorMessage
                     ?: stringResource(R.string.error_unknown)
             } else if (uiState is UiState.Success) {
                 textColor = MaterialTheme.colorScheme.onSurface
-                result = (uiState as UiState.Success).outputText
+                result = uiState.outputText
             }
             val scrollState = rememberScrollState()
             Text(
@@ -163,5 +177,17 @@ fun BakingScreen(bakingViewModel: BakingViewModel = hiltViewModel()) {
                         .verticalScroll(scrollState),
             )
         }
+    }
+}
+
+@Preview(showBackground = true, locale = "ko")
+@PreviewScreenSizes
+@Composable
+private fun BakingContentPreview() {
+    KcalSearchTheme {
+        BakingContent(
+            uiState = UiState.Initial,
+            onAnalyze = {},
+        )
     }
 }

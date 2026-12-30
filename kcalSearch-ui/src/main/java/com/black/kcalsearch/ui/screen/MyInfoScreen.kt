@@ -27,14 +27,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.black.kcalsearch.domain.model.Gender
 import com.black.kcalsearch.domain.model.UserProfile
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.model.labelRes
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
+import com.black.kcalsearch.ui.viewmodel.MyInfoUiState
 import com.black.kcalsearch.ui.viewmodel.UserProfileViewModel
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -48,6 +52,21 @@ fun MyInfoScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    MyInfoContent(
+        uiState = uiState,
+        onNavigateBack = onNavigateBack,
+        onNavigateToEdit = onNavigateToEdit,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun MyInfoContent(
+    uiState: MyInfoUiState,
+    onNavigateBack: () -> Unit,
+    onNavigateToEdit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier =
             modifier
@@ -251,6 +270,44 @@ private fun InfoRow(
             text = value,
             fontSize = 15.sp,
             color = if (valueMuted) KcalColors.TextTertiary else KcalColors.TextPrimary,
+        )
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun MyInfoContentPreview() {
+    KcalSearchTheme {
+        MyInfoContent(
+            uiState =
+                MyInfoUiState(
+                    isLoading = false,
+                    profile =
+                        UserProfile(
+                            nickname = "홍길동",
+                            age = 30,
+                            gender = Gender.MALE,
+                            heightCm = 175f,
+                            weightKg = 70f,
+                            dailyCaloriesKcal = 2200,
+                        ),
+                ),
+            onNavigateBack = {},
+            onNavigateToEdit = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun MyInfoContentEmptyPreview() {
+    KcalSearchTheme {
+        MyInfoContent(
+            uiState = MyInfoUiState(isLoading = false),
+            onNavigateBack = {},
+            onNavigateToEdit = {},
         )
     }
 }

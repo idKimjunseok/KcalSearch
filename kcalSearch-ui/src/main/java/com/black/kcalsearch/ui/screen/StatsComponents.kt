@@ -25,13 +25,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.viewmodel.StatsFoodRow
 import com.black.kcalsearch.ui.viewmodel.StatsPeriod
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 // ─── 기간 탭 ──────────────────────────────────────────────────────────────────
 
@@ -312,5 +315,43 @@ private fun StatsFoodLeafRow(
                 )
             }
         }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun StatsPeriodTabBarPreview() {
+    KcalSearchTheme {
+        StatsPeriodTabBar(selected = StatsPeriod.MONTH, onSelect = {})
+    }
+}
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun StatsSummaryCardPreview() {
+    KcalSearchTheme {
+        StatsSummaryCard(
+            avgKcal = "1,850",
+            totalKcal = "12,950",
+            recordDays = stringResource(R.string.stats_record_days_format, 7),
+        )
+    }
+}
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun StatsFoodListCardPreview() {
+    KcalSearchTheme {
+        StatsFoodListCard(
+            title = stringResource(R.string.stats_list_title_week),
+            records =
+                persistentListOf(
+                    StatsFoodRow(depth = 0, label = "월", foods = "", kcal = 0),
+                    StatsFoodRow(depth = 1, label = "아침", foods = "토스트, 우유", kcal = 420),
+                    StatsFoodRow(depth = 1, label = "점심", foods = "비빔밥", kcal = 820),
+                ),
+        )
     }
 }

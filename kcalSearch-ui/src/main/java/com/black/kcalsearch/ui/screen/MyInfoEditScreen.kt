@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -53,6 +54,8 @@ import com.black.kcalsearch.domain.model.UserProfile
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.model.labelRes
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
+import com.black.kcalsearch.ui.viewmodel.MyInfoUiState
 import com.black.kcalsearch.ui.viewmodel.UserProfileViewModel
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -76,6 +79,30 @@ fun MyInfoEditScreen(
         }
     }
 
+    MyInfoEditLayout(
+        uiState = uiState,
+        onNavigateBack = onNavigateBack,
+        onSave = { nickname, age, gender, heightCm, weightKg ->
+            isSaveRequested = true
+            viewModel.save(nickname, age, gender, heightCm, weightKg)
+        },
+        onCancel = {
+            viewModel.clearSaveError()
+            isSaveRequested = false
+            onNavigateBack()
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun MyInfoEditLayout(
+    uiState: MyInfoUiState,
+    onNavigateBack: () -> Unit,
+    onSave: (String, Int, Gender, Float?, Float?) -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier =
             modifier
@@ -120,15 +147,8 @@ fun MyInfoEditScreen(
                 profile = uiState.profile,
                 isSaving = uiState.isSaving,
                 saveError = uiState.saveError,
-                onSave = { nickname, age, gender, heightCm, weightKg ->
-                    isSaveRequested = true
-                    viewModel.save(nickname, age, gender, heightCm, weightKg)
-                },
-                onCancel = {
-                    viewModel.clearSaveError()
-                    isSaveRequested = false
-                    onNavigateBack()
-                },
+                onSave = onSave,
+                onCancel = onCancel,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -441,5 +461,45 @@ private fun GenderSelector(
                 )
             }
         }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, heightDp = 960, locale = "ko")
+@Composable
+private fun MyInfoEditPreview() {
+    KcalSearchTheme {
+        MyInfoEditLayout(
+            uiState =
+                MyInfoUiState(
+                    isLoading = false,
+                    profile =
+                        UserProfile(
+                            nickname = "홍길동",
+                            age = 30,
+                            gender = Gender.MALE,
+                            heightCm = 175f,
+                            weightKg = 70f,
+                            dailyCaloriesKcal = 2200,
+                        ),
+                ),
+            onNavigateBack = {},
+            onSave = { _, _, _, _, _ -> },
+            onCancel = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun MyInfoEditCalculatingPreview() {
+    KcalSearchTheme {
+        MyInfoEditLayout(
+            uiState = MyInfoUiState(isLoading = false, isCalculatingCalories = true),
+            onNavigateBack = {},
+            onSave = { _, _, _, _, _ -> },
+            onCancel = {},
+        )
     }
 }

@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -34,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.black.camera.isCameraPermissionGranted
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.viewmodel.OnboardingViewModel
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
@@ -58,7 +60,6 @@ internal object Route {
 }
 
 // ─── App Navigation Root ──────────────────────────────────────────────────────
-@Preview
 @Composable
 fun KcalApp() {
     val onboardingViewModel: OnboardingViewModel = hiltViewModel()
@@ -139,88 +140,81 @@ fun KcalApp() {
             awaitingCameraPermission = false
         }
 
-    Scaffold(
-        containerColor = KcalColors.BgPage,
-        bottomBar = {
-            BottomNavBar(
-                navController = navController,
-                currentRoute = currentRoute,
-                onMeasureTap = { showMeasureOptions = true },
-                // 카메라 캡처 중 어떤 탭이든 누르면 카메라부터 닫는다.
-                onAnyTabTap = { showCameraCapture = false },
-            )
-        },
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
-            NavHost(
-                navController = navController,
-                startDestination = Route.HOME,
-            ) {
-                composable(Route.HOME) {
-                    HomeScreen(
-                        onNavigateToMeasure = { showMeasureOptions = true },
-                    )
-                }
-                composable(Route.RECORD) {
-                    RecordScreen(
-                        onNavigateToMeasure = { showMeasureOptions = true },
-                    )
-                }
-                composable(
-                    route = Route.MEASURE_WITH_ARGS,
-                    arguments =
-                        listOf(
-                            navArgument(Route.ARG_INITIAL_URI) {
-                                type = NavType.StringType
-                                nullable = true
-                                defaultValue = null
-                            },
-                            navArgument(Route.ARG_TEXT_MODE) {
-                                type = NavType.BoolType
-                                defaultValue = false
-                            },
-                        ),
-                ) { backStackEntry ->
-                    // NavType.StringType은 쿼리 파라미터를 자동 URL-decode하므로 추가 Uri.decode 불필요.
-                    val uriString = backStackEntry.arguments?.getString(Route.ARG_INITIAL_URI)
-                    val initialUri = uriString?.let { runCatching { it.toUri() }.getOrNull() }
-                    val initialTextMode =
-                        backStackEntry.arguments?.getBoolean(Route.ARG_TEXT_MODE) == true
-                    MeasureScreen(initialUri = initialUri, initialTextMode = initialTextMode)
-                }
-                composable(Route.STATS) { StatsScreen() }
-                composable(Route.MORE) {
-                    MoreScreen(
-                        onNavigateToMyInfo = { navController.navigate(Route.MY_INFO) },
-                        onNavigateToFeedback = { navController.navigate(Route.FEEDBACK) },
-                    )
-                }
-                composable(Route.MY_INFO) {
-                    MyInfoScreen(
-                        onNavigateBack = { navController.popBackStack() },
-                        onNavigateToEdit = { navController.navigate(Route.MY_INFO_EDIT) },
-                    )
-                }
-                composable(Route.MY_INFO_EDIT) {
-                    MyInfoEditScreen(onNavigateBack = { navController.popBackStack() })
-                }
-                composable(Route.FEEDBACK) {
-                    FeedbackScreen(onNavigateBack = { navController.popBackStack() })
-                }
-            }
-
-            // ── 카메라 캡처 오버레이 ─────────────────────────────────────────
-            // Scaffold content 슬롯 안에 fillMaxSize로 렌더되므로 BottomNavBar는 가리지 않음.
-            if (showCameraCapture) {
-                CameraCaptureView(
-                    onCaptured = { uri ->
-                        showCameraCapture = false
-                        navigateToMeasure(uri = uri)
-                    },
-                    onDismiss = { showCameraCapture = false },
-                    modifier = Modifier.fillMaxSize(),
+    KcalAppScaffold(
+        navController = navController,
+        currentRoute = currentRoute,
+        onMeasureTap = { showMeasureOptions = true },
+        // 카메라 캡처 중 어떤 탭이든 누르면 카메라부터 닫는다.
+        onAnyTabTap = { showCameraCapture = false },
+    ) {
+        NavHost(
+            navController = navController,
+            startDestination = Route.HOME,
+        ) {
+            composable(Route.HOME) {
+                HomeScreen(
+                    onNavigateToMeasure = { showMeasureOptions = true },
                 )
             }
+            composable(Route.RECORD) {
+                RecordScreen(
+                    onNavigateToMeasure = { showMeasureOptions = true },
+                )
+            }
+            composable(
+                route = Route.MEASURE_WITH_ARGS,
+                arguments =
+                    listOf(
+                        navArgument(Route.ARG_INITIAL_URI) {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                        navArgument(Route.ARG_TEXT_MODE) {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        },
+                    ),
+            ) { backStackEntry ->
+                // NavType.StringType은 쿼리 파라미터를 자동 URL-decode하므로 추가 Uri.decode 불필요.
+                val uriString = backStackEntry.arguments?.getString(Route.ARG_INITIAL_URI)
+                val initialUri = uriString?.let { runCatching { it.toUri() }.getOrNull() }
+                val initialTextMode =
+                    backStackEntry.arguments?.getBoolean(Route.ARG_TEXT_MODE) == true
+                MeasureScreen(initialUri = initialUri, initialTextMode = initialTextMode)
+            }
+            composable(Route.STATS) { StatsScreen() }
+            composable(Route.MORE) {
+                MoreScreen(
+                    onNavigateToMyInfo = { navController.navigate(Route.MY_INFO) },
+                    onNavigateToFeedback = { navController.navigate(Route.FEEDBACK) },
+                )
+            }
+            composable(Route.MY_INFO) {
+                MyInfoScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToEdit = { navController.navigate(Route.MY_INFO_EDIT) },
+                )
+            }
+            composable(Route.MY_INFO_EDIT) {
+                MyInfoEditScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable(Route.FEEDBACK) {
+                FeedbackScreen(onNavigateBack = { navController.popBackStack() })
+            }
+        }
+
+        // ── 카메라 캡처 오버레이 ─────────────────────────────────────────
+        // Scaffold content 슬롯 안에 fillMaxSize로 렌더되므로 BottomNavBar는 가리지 않음.
+        if (showCameraCapture) {
+            CameraCaptureView(
+                onCaptured = { uri ->
+                    showCameraCapture = false
+                    navigateToMeasure(uri = uri)
+                },
+                onDismiss = { showCameraCapture = false },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 
@@ -248,5 +242,51 @@ fun KcalApp() {
                 navigateToMeasure(textMode = true)
             },
         )
+    }
+}
+
+@Composable
+private fun KcalAppScaffold(
+    navController: NavController,
+    currentRoute: String?,
+    onMeasureTap: () -> Unit,
+    onAnyTabTap: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        containerColor = KcalColors.BgPage,
+        bottomBar = {
+            BottomNavBar(
+                navController = navController,
+                currentRoute = currentRoute,
+                onMeasureTap = onMeasureTap,
+                onAnyTabTap = onAnyTabTap,
+            )
+        },
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
+            content()
+        }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, heightDp = 960, locale = "ko")
+@Composable
+private fun KcalAppScaffoldPreview() {
+    KcalSearchTheme {
+        KcalAppScaffold(
+            navController = rememberNavController(),
+            currentRoute = Route.HOME,
+            onMeasureTap = {},
+            onAnyTabTap = {},
+        ) {
+            HomeContent(
+                uiState = previewHomeUiState,
+                onDaySelected = {},
+                onNavigateToMeasure = {},
+            )
+        }
     }
 }

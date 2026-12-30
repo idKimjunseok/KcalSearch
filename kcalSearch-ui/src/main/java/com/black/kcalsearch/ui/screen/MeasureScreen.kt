@@ -65,11 +65,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.black.kcalsearch.domain.model.CalorieResult
 import com.black.kcalsearch.domain.model.DetectedFoodItem
+import com.black.kcalsearch.domain.model.Macros
 import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.ui.model.labelRes
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.state.UiState
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.BakingViewModel
 import com.black.kcalsearch.ui.viewmodel.MeasureViewModel
@@ -88,8 +90,6 @@ private enum class AiSource { GEMINI, CLAUDE }
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
-@Preview
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeasureScreen(
     initialUri: Uri? = null,
@@ -102,6 +102,56 @@ fun MeasureScreen(
     val saveState by measureVm.saveState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    MeasureContent(
+        uiState = uiState,
+        analyzeResult = analyzeResult,
+        saveState = saveState,
+        initialUri = initialUri,
+        initialTextMode = initialTextMode,
+        onReset = {
+            bakingVm.resetState()
+            measureVm.resetSaveState()
+        },
+        onAnalyzeImage = { uri ->
+            bakingVm.analyzeFoodFromUri(uri.toString())
+            // 분석 응답을 기다리는 동안 전면 광고 노출
+            (context as? Activity)?.let { activity ->
+                measureVm.showAnalysisWaitAd(activity)
+            }
+        },
+        onSearchText = bakingVm::analyzeFoodFromText,
+        onSave = { source, mealType, date, imageUri ->
+            analyzeResult?.let { result ->
+                measureVm.save(
+                    items =
+                        when (source) {
+                            AiSource.GEMINI -> result.geminiItems
+                            AiSource.CLAUDE -> result.claudeItems
+                        },
+                    mealType = mealType,
+                    year = date.year,
+                    month = date.monthValue,
+                    day = date.dayOfMonth,
+                    imageUri = imageUri?.toString(),
+                )
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MeasureContent(
+    uiState: UiState,
+    analyzeResult: CalorieResult?,
+    saveState: SaveState,
+    onReset: () -> Unit,
+    onAnalyzeImage: (Uri) -> Unit,
+    onSearchText: (String) -> Unit,
+    onSave: (AiSource, MealType, LocalDate, Uri?) -> Unit,
+    initialUri: Uri? = null,
+    initialTextMode: Boolean = false,
+) {
     // 이미지·URI 분석 성공 후 결과가 있으면 true (텍스트 재검색 중에도 이전 결과 유지)
     val hasResult = analyzeResult != null
 
@@ -117,8 +167,7 @@ fun MeasureScreen(
     LaunchedEffect(initialUri) {
         if (initialUri != null && initialUri != selectedUri) {
             selectedUri = initialUri
-            bakingVm.resetState()
-            measureVm.resetSaveState()
+            onReset()
         }
     }
     var selectedMeal by remember { mutableStateOf(MealType.BREAKFAST) }
@@ -156,8 +205,7 @@ fun MeasureScreen(
         if (saveState is SaveState.Success) {
             kotlinx.coroutines.delay(1_500)
             selectedUri = null // 선택된 이미지 제거
-            bakingVm.resetState() // 분석 결과 + uiState 초기화
-            measureVm.resetSaveState() // 저장 상태 초기화
+            onReset() // 분석 결과 + uiState + 저장 상태 초기화
         }
     }
 
@@ -167,8 +215,7 @@ fun MeasureScreen(
         ) { uri: Uri? ->
             if (uri != null) {
                 selectedUri = uri
-                bakingVm.resetState()
-                measureVm.resetSaveState()
+                onReset()
             }
         }
 
@@ -243,7 +290,7 @@ fun MeasureScreen(
                 query = textQuery,
                 onQueryChange = { textQuery = it },
                 isLoading = uiState is UiState.Loading,
-                onSearch = { bakingVm.analyzeFoodFromText(textQuery) },
+                onSearch = { onSearchText(textQuery) },
                 showHint = false,
                 autoFocus = true,
             )
@@ -334,15 +381,7 @@ fun MeasureScreen(
             // ── 이미지 분석하기 버튼 — 결과가 있으면 숨김 ─────────────────────────
             if (!hasResult) {
                 Button(
-                    onClick = {
-                        selectedUri?.let {
-                            bakingVm.analyzeFoodFromUri(it.toString())
-                            // 분석 응답을 기다리는 동안 전면 광고 노출
-                            (context as? Activity)?.let { activity ->
-                                measureVm.showAnalysisWaitAd(activity)
-                            }
-                        }
-                    },
+                    onClick = { selectedUri?.let(onAnalyzeImage) },
                     enabled = selectedUri != null && uiState !is UiState.Loading,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(14.dp),
@@ -379,7 +418,7 @@ fun MeasureScreen(
         // ── 에러 ─────────────────────────────────────────────────────────────
         if (uiState is UiState.Error) {
             AnalysisErrorCard(
-                (uiState as UiState.Error).errorMessage
+                uiState.errorMessage
                     ?: stringResource(R.string.error_unknown),
             )
             Spacer(Modifier.height(24.dp))
@@ -387,73 +426,53 @@ fun MeasureScreen(
 
         // ── 음식 미검출 안내 ───────────────────────────────────────────────────
         if (noFoodFound) {
-            analyzeResult?.let { result ->
-                NoFoodFoundCard(
-                    message = result.message.ifBlank {
-                        stringResource(R.string.measure_no_food_found_default)
-                    },
-                )
-                Spacer(Modifier.height(24.dp))
-            }
+            NoFoodFoundCard(
+                message = analyzeResult.message.ifBlank {
+                    stringResource(R.string.measure_no_food_found_default)
+                },
+            )
+            Spacer(Modifier.height(24.dp))
         }
 
         // ── 분석 결과 + 저장 영역 ─────────────────────────────────────────────
-        // analyzeResult는 위임 프로퍼티라 null 체크 후에도 smart cast 불가.
-        // let으로 로컬 val에 받아 !! 없이 사용.
         if (hasResult && !noFoodFound) {
-            analyzeResult?.let { result ->
-                AnalysisResultCard(
-                    result = result,
-                    selectedAi = selectedAi,
-                    onAiSelected = { selectedAi = it },
-                )
-                Spacer(Modifier.height(12.dp))
+            AnalysisResultCard(
+                result = analyzeResult,
+                selectedAi = selectedAi,
+                onAiSelected = { selectedAi = it },
+            )
+            Spacer(Modifier.height(12.dp))
 
-                // 텍스트 재검색 영역 (결과가 마음에 안들 때)
-                TextSearchSection(
-                    query = textQuery,
-                    onQueryChange = { textQuery = it },
-                    isLoading = uiState is UiState.Loading,
-                    onSearch = { bakingVm.analyzeFoodFromText(textQuery) },
-                )
+            // 텍스트 재검색 영역 (결과가 마음에 안들 때)
+            TextSearchSection(
+                query = textQuery,
+                onQueryChange = { textQuery = it },
+                isLoading = uiState is UiState.Loading,
+                onSearch = { onSearchText(textQuery) },
+            )
 
-                Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
 
-                // 식사 타입 선택
-                MealTypeSelector(
-                    selected = selectedMeal,
-                    onSelect = { selectedMeal = it },
-                )
-                Spacer(Modifier.height(12.dp))
+            // 식사 타입 선택
+            MealTypeSelector(
+                selected = selectedMeal,
+                onSelect = { selectedMeal = it },
+            )
+            Spacer(Modifier.height(12.dp))
 
-                // 날짜 선택
-                DateSelector(
-                    date = selectedDate,
-                    onClick = { showDatePicker = true },
-                )
-                Spacer(Modifier.height(20.dp))
+            // 날짜 선택
+            DateSelector(
+                date = selectedDate,
+                onClick = { showDatePicker = true },
+            )
+            Spacer(Modifier.height(20.dp))
 
-                // 저장하기 버튼
-                SaveButton(
-                    saveState = saveState,
-                    onSave = {
-                        val itemsToSave =
-                            when (selectedAi) {
-                                AiSource.GEMINI -> result.geminiItems
-                                AiSource.CLAUDE -> result.claudeItems
-                            }
-                        measureVm.save(
-                            items = itemsToSave,
-                            mealType = selectedMeal,
-                            year = selectedDate.year,
-                            month = selectedDate.monthValue,
-                            day = selectedDate.dayOfMonth,
-                            imageUri = selectedUri?.toString(),
-                        )
-                    },
-                )
-                Spacer(Modifier.height(24.dp))
-            }
+            // 저장하기 버튼
+            SaveButton(
+                saveState = saveState,
+                onSave = { onSave(selectedAi, selectedMeal, selectedDate, selectedUri) },
+            )
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -992,5 +1011,61 @@ private fun AnalysisErrorCard(message: String) {
             Spacer(Modifier.height(6.dp))
             Text(message, fontSize = 13.sp, color = KcalColors.Error, lineHeight = 20.sp)
         }
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun MeasureContentInitialPreview() {
+    KcalSearchTheme {
+        MeasureContent(
+            uiState = UiState.Initial,
+            analyzeResult = null,
+            saveState = SaveState.Idle,
+            onReset = {},
+            onAnalyzeImage = {},
+            onSearchText = {},
+            onSave = { _, _, _, _ -> },
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1200, locale = "ko")
+@Composable
+private fun MeasureContentResultPreview() {
+    val items =
+        listOf(
+            DetectedFoodItem(
+                foodName = "김치찌개",
+                confidence = 0.92f,
+                portionDescription = "1인분 (400g)",
+                caloriesKcal = 320f,
+                macros = Macros(carbohydrateG = 18f, proteinG = 22f, fatG = 16f),
+            ),
+        )
+    KcalSearchTheme {
+        MeasureContent(
+            uiState = UiState.Success(outputText = ""),
+            analyzeResult =
+                CalorieResult(
+                    requestId = "preview",
+                    analyzedAt = "",
+                    imageReceived = true,
+                    imageSizeBytes = null,
+                    message = "",
+                    geminiItems = items,
+                    claudeItems = items,
+                    geminiTotalCaloriesKcal = 320.0,
+                    claudeTotalCaloriesKcal = 320.0,
+                    disclaimer = "",
+                ),
+            saveState = SaveState.Idle,
+            onReset = {},
+            onAnalyzeImage = {},
+            onSearchText = {},
+            onSave = { _, _, _, _ -> },
+        )
     }
 }

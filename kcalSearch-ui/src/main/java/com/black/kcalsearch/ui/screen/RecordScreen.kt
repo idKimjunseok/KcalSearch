@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -42,8 +43,10 @@ import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.ui.model.labelRes
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.MealSection
+import com.black.kcalsearch.ui.viewmodel.RecordUiState
 import com.black.kcalsearch.ui.viewmodel.RecordViewModel
 import kotlin.math.roundToInt
 
@@ -66,6 +69,17 @@ fun RecordScreen(
 
     OnResume { viewModel.refreshToday() }
 
+    RecordContent(
+        uiState = uiState,
+        onNavigateToMeasure = onNavigateToMeasure,
+    )
+}
+
+@Composable
+private fun RecordContent(
+    uiState: RecordUiState,
+    onNavigateToMeasure: () -> Unit,
+) {
     Column(
         modifier =
             Modifier
@@ -373,5 +387,50 @@ private fun SummaryMacroRow(
         }
         Spacer(Modifier.width(10.dp))
         Text("${valueG.roundToInt()}g", fontSize = 13.sp, color = KcalColors.TextTertiary)
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+@Preview(showBackground = true, heightDp = 1000, locale = "ko")
+@Composable
+private fun RecordContentPreview() {
+    val breakfast =
+        FoodRecord(
+            id = 1,
+            mealType = MealType.BREAKFAST,
+            foodName = "토스트",
+            calories = 420,
+            fat = 14f,
+            carbohydrate = 55f,
+            protein = 16f,
+            year = 2026,
+            month = 1,
+            day = 7,
+        )
+    KcalSearchTheme {
+        RecordContent(
+            uiState =
+                RecordUiState(
+                    todayLabel = "1월 7일 (수)",
+                    meals =
+                        MealType.entries.map { mealType ->
+                            val hasRecord = mealType == MealType.BREAKFAST
+                            MealSection(
+                                mealType = mealType,
+                                items = if (hasRecord) listOf(breakfast) else emptyList(),
+                                totalCalories = if (hasRecord) breakfast.calories else 0,
+                                totalCarbs = if (hasRecord) breakfast.carbohydrate else 0f,
+                                totalFat = if (hasRecord) breakfast.fat else 0f,
+                                totalProtein = if (hasRecord) breakfast.protein else 0f,
+                            )
+                        },
+                    grandTotalCalories = breakfast.calories,
+                    grandTotalCarbs = breakfast.carbohydrate,
+                    grandTotalFat = breakfast.fat,
+                    grandTotalProtein = breakfast.protein,
+                ),
+            onNavigateToMeasure = {},
+        )
     }
 }

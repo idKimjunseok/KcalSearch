@@ -40,10 +40,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +53,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.black.kcalsearch.resources.R
 import com.black.kcalsearch.ui.theme.KcalColors
+import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.DayStatus
 import com.black.kcalsearch.ui.viewmodel.DietItem
@@ -59,6 +62,7 @@ import com.black.kcalsearch.ui.viewmodel.HomeViewModel
 import com.black.kcalsearch.ui.viewmodel.MacroKind
 import com.black.kcalsearch.ui.viewmodel.MacroNutrient
 import com.black.kcalsearch.ui.viewmodel.WeekDay
+import java.time.LocalDate
 
 // ─── Home Screen ──────────────────────────────────────────────────────────────
 
@@ -71,6 +75,19 @@ fun HomeScreen(
 
     OnResume { viewModel.refreshToday() }
 
+    HomeContent(
+        uiState = uiState,
+        onDaySelected = viewModel::selectDate,
+        onNavigateToMeasure = onNavigateToMeasure,
+    )
+}
+
+@Composable
+internal fun HomeContent(
+    uiState: HomeUiState,
+    onDaySelected: (LocalDate) -> Unit,
+    onNavigateToMeasure: () -> Unit,
+) {
     Column(
         modifier =
             Modifier
@@ -99,7 +116,7 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
         WeeklyDietCard(
             uiState = uiState,
-            onDaySelected = { viewModel.selectDate(it) },
+            onDaySelected = onDaySelected,
             onAddClick = onNavigateToMeasure,
         )
 
@@ -271,7 +288,7 @@ private fun MacroRow(macro: MacroNutrient) {
 @Composable
 fun WeeklyDietCard(
     uiState: HomeUiState,
-    onDaySelected: (java.time.LocalDate) -> Unit,
+    onDaySelected: (LocalDate) -> Unit,
     onAddClick: () -> Unit,
 ) {
     HomeCard {
@@ -417,7 +434,9 @@ fun DonutChart(
     strokeWidth: Dp,
     centerContent: @Composable BoxScope.() -> Unit = {},
 ) {
-    var target by remember { mutableFloatStateOf(0f) }
+    // 정적 프리뷰는 애니메이션 첫 프레임만 그리므로 최종 값에서 시작한다.
+    val initialProgress = if (LocalInspectionMode.current) progress else 0f
+    var target by remember { mutableFloatStateOf(initialProgress) }
     val animated by animateFloatAsState(
         targetValue = target,
         animationSpec = tween(durationMillis = 1200),
@@ -468,7 +487,9 @@ fun NutrientProgressBar(
     trackColor: Color = KcalColors.Track,
     barHeight: Dp = 7.dp,
 ) {
-    var target by remember { mutableFloatStateOf(0f) }
+    // 정적 프리뷰는 애니메이션 첫 프레임만 그리므로 최종 값에서 시작한다.
+    val initialProgress = if (LocalInspectionMode.current) progress else 0f
+    var target by remember { mutableFloatStateOf(initialProgress) }
     val animated by animateFloatAsState(
         targetValue = target,
         animationSpec = tween(durationMillis = 900),
@@ -500,5 +521,56 @@ private fun HomeCard(content: @Composable () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         content()
+    }
+}
+
+// ─── Preview ──────────────────────────────────────────────────────────────────
+
+internal val previewHomeUiState: HomeUiState
+    get() {
+        val monday = LocalDate.of(2026, 1, 5)
+        return HomeUiState(
+            dateLabel = "1월 7일 수요일",
+            selectedDate = monday.plusDays(2),
+            todayKcal = 1240,
+            goalKcal = 2000,
+            macros =
+                listOf(
+                    MacroNutrient(MacroKind.PROTEIN, current = 62f, goal = 117f),
+                    MacroNutrient(MacroKind.CARBS, current = 180f, goal = 368f),
+                    MacroNutrient(MacroKind.FAT, current = 35f, goal = 91f),
+                ),
+            weekDays =
+                listOf("월", "화", "수", "목", "금", "토", "일").mapIndexed { index, label ->
+                    WeekDay(
+                        label = label,
+                        status =
+                            when {
+                                index < 2 -> DayStatus.DONE
+                                index == 2 -> DayStatus.TODAY
+                                else -> DayStatus.FUTURE
+                            },
+                        date = monday.plusDays(index.toLong()),
+                    )
+                },
+            dietItems =
+                listOf(
+                    DietItem(emoji = "🌅", mealTime = "아침", name = "토스트, 우유", kcal = 420),
+                    DietItem(emoji = "☀️", mealTime = "점심", name = "비빔밥", kcal = 820),
+                    DietItem("🌙", mealTime = "저녁", name = null, kcal = null, isAddSlot = true),
+                    DietItem("🍌", mealTime = "간식", name = null, kcal = null, isAddSlot = true),
+                ),
+        )
+    }
+
+@Preview(showBackground = true, heightDp = 960, locale = "ko")
+@Composable
+private fun HomeContentPreview() {
+    KcalSearchTheme {
+        HomeContent(
+            uiState = previewHomeUiState,
+            onDaySelected = {},
+            onNavigateToMeasure = {},
+        )
     }
 }
