@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -51,6 +53,15 @@ data class StatsFoodRow(
     val label: String,       // 그룹: "목"/"1주"/"4월" · leaf: "아침"/"월"/"1주차"
     val foods: String,       // leaf에만 채워짐 (음식명 콤마 연결)
     val kcal: Int,           // leaf에만 채워짐 (그룹은 0)
+    val range: StatsDateRange? = null, // 상세 시트를 열 수 있는 행에만 채워짐
+)
+
+/** weekOfMonth가 null이면 하루, 아니면 해당 월의 n주차를 뜻한다. */
+@Immutable
+data class StatsDateRange(
+    val start: LocalDate,
+    val end: LocalDate,
+    val weekOfMonth: Int? = null,
 )
 
 @Immutable
@@ -82,6 +93,7 @@ class StatsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _period = MutableStateFlow(StatsPeriod.WEEK)
+    private val _detailRange = MutableStateFlow<StatsDateRange?>(null)
     private val _today = MutableStateFlow(LocalDate.now())
 
     val uiState: StateFlow<StatsUiState> = combine(_period, _today) { period, today ->
@@ -102,9 +114,51 @@ class StatsViewModel @Inject constructor(
             initialValue = StatsUiState(),
         )
 
+    /** 상세 시트에 표시할 기록. null이면 시트를 닫는다. */
+    val detail: StateFlow<StatsDetailUiState?> = _detailRange
+        .flatMapLatest { range ->
+            if (range == null) {
+                flowOf(null)
+            } else {
+                repository.getByDateRange(range.start, range.end).map { records ->
+                    StatsDetailUiState(
+                        title = range.title(),
+                        totalKcal = records.sumOf { it.calories },
+                        days = records.toDetailDays(),
+                    )
+                }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = null,
+        )
+
     fun selectPeriod(period: StatsPeriod) {
         _period.value = period
     }
+
+    fun openDetail(range: StatsDateRange) {
+        _detailRange.value = range
+    }
+
+    fun closeDetail() {
+        _detailRange.value = null
+    }
+
+    private fun StatsDateRange.title(): String =
+        if (weekOfMonth == null) {
+            start.format(
+                DateTimeFormatter.ofPattern(
+                    context.getString(R.string.date_pattern_month_day_weekday_short),
+                    Locale.getDefault(),
+                ),
+            )
+        } else {
+            val week = context.getString(R.string.stats_label_week_ordinal, weekOfMonth)
+            "${start.format(monthFormatter)} $week"
+        }
 
     /** 화면이 다시 포그라운드로 돌아왔을 때 호출한다. 자정을 넘겼다면 오늘 날짜로 갱신한다. */
     fun refreshToday() {
@@ -300,6 +354,7 @@ class StatsViewModel @Inject constructor(
                             label = dayLabel,
                             foods = dayRecs.map { it.foodName }.distinct().joinToString(", "),
                             kcal = dayRecs.sumOf { it.calories },
+                            range = StatsDateRange(start = date, end = date),
                         )
                     }
                 }
@@ -314,7 +369,7 @@ class StatsViewModel @Inject constructor(
                     if (monthRecs.isEmpty()) return@forEach
 
                     rows += StatsFoodRow(depth = 0, label = m.format(monthFormatter), foods = "", kcal = 0)
-                    rows += weeklyLeavesWithinMonth(monthRecs, m.lengthOfMonth())
+                    rows += weeklyLeavesWithinMonth(monthRecs, m)
                 }
             }
 
@@ -324,9 +379,8 @@ class StatsViewModel @Inject constructor(
                     if (monthRecs.isEmpty()) return@forEach
 
                     val monthDate = LocalDate.of(today.year, m, 1)
-                    val lastDayOfMonth = monthDate.lengthOfMonth()
                     rows += StatsFoodRow(depth = 0, label = monthDate.format(monthFormatter), foods = "", kcal = 0)
-                    rows += weeklyLeavesWithinMonth(monthRecs, lastDayOfMonth)
+                    rows += weeklyLeavesWithinMonth(monthRecs, monthDate)
                 }
             }
         }
@@ -336,9 +390,9 @@ class StatsViewModel @Inject constructor(
 
     private fun weeklyLeavesWithinMonth(
         monthRecs: List<FoodRecord>,
-        lastDayOfMonth: Int,
+        month: LocalDate,
     ): List<StatsFoodRow> {
-        val weekRanges = listOf(1..7, 8..14, 15..21, 22..lastDayOfMonth)
+        val weekRanges = listOf(1..7, 8..14, 15..21, 22..month.lengthOfMonth())
         return weekRanges.mapIndexedNotNull { weekIdx, range ->
             val weekRecs = monthRecs.filter { it.day in range }
             if (weekRecs.isEmpty()) return@mapIndexedNotNull null
@@ -347,6 +401,11 @@ class StatsViewModel @Inject constructor(
                 label = context.getString(R.string.stats_label_week_ordinal, weekIdx + 1),
                 foods = weekRecs.map { it.foodName }.distinct().joinToString(", "),
                 kcal = weekRecs.sumOf { it.calories },
+                range = StatsDateRange(
+                    start = month.withDayOfMonth(range.first),
+                    end = month.withDayOfMonth(range.last),
+                    weekOfMonth = weekIdx + 1,
+                ),
             )
         }
     }

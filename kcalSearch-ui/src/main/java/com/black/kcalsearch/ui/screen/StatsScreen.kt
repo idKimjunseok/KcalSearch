@@ -28,6 +28,7 @@ import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.util.OnResume
 import com.black.kcalsearch.ui.viewmodel.StatsChartData
+import com.black.kcalsearch.ui.viewmodel.StatsDateRange
 import com.black.kcalsearch.ui.viewmodel.StatsFoodRow
 import com.black.kcalsearch.ui.viewmodel.StatsPeriod
 import com.black.kcalsearch.ui.viewmodel.StatsUiState
@@ -42,20 +43,25 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val detail by viewModel.detail.collectAsStateWithLifecycle()
 
     OnResume { viewModel.refreshToday() }
 
     StatsContent(
         uiState = uiState,
         onSelectPeriod = viewModel::selectPeriod,
+        onRowClick = viewModel::openDetail,
         modifier = modifier,
     )
+
+    detail?.let { StatsDetailSheet(detail = it, onDismiss = viewModel::closeDetail) }
 }
 
 @Composable
 private fun StatsContent(
     uiState: StatsUiState,
     onSelectPeriod: (StatsPeriod) -> Unit,
+    onRowClick: (StatsDateRange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listTitle = stringResource(uiState.period.listTitleRes())
@@ -77,6 +83,7 @@ private fun StatsContent(
             title = listTitle,
             records = uiState.foodRecords,
             maxKcal = maxKcal,
+            onRowClick = onRowClick,
         )
     }
 }
@@ -179,6 +186,7 @@ private fun StatsContentPreview() {
                         ),
                 ),
             onSelectPeriod = {},
+            onRowClick = {},
         )
     }
 }
@@ -190,6 +198,7 @@ private fun StatsContentEmptyPreview() {
         StatsContent(
             uiState = StatsUiState(),
             onSelectPeriod = {},
+            onRowClick = {},
         )
     }
 }
