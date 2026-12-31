@@ -21,7 +21,6 @@ class OkHttpClientProvider @Inject constructor(
         .readTimeout(READ_TIMEOUT)
         .writeTimeout(WRITE_TIMEOUT)
         .connectTimeout(CONNECT_TIMEOUT)
-        .addInterceptor(AuthInterceptor())
         .addInterceptor(ApiKeyInterceptor(mcpApiKey))
         .addInterceptor(AcceptLanguageInterceptor())
         .addInterceptor(httpLoggingInterceptor)
