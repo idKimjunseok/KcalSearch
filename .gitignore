@@ -8,8 +8,14 @@
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 .DS_Store
+.kotlin/
 /build
+/*/build/
+/app/release/
 /captures
 .externalNativeBuild
 .cxx
+/keystore
+*.jks
+*.keystore
 local.properties

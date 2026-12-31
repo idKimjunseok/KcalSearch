@@ -1,0 +1,200 @@
+<resources>
+    <string name="app_name">KcalSearch</string>
+
+    <!-- ── Onboarding ─────────────────────────────────────────────────── -->
+    <string name="onboarding_title_1">AI Food Analysis</string>
+    <string name="onboarding_description_1">Snap a photo or search by name,\nand AI instantly analyzes calories and nutrients</string>
+    <string name="onboarding_title_2">Diet Log</string>
+    <string name="onboarding_description_2">Automatically sorted into breakfast, lunch, dinner, and snacks,\nwith daily nutrient totals at a glance</string>
+    <string name="onboarding_title_3">Stats &amp; Recommendations</string>
+    <string name="onboarding_description_3">Weekly, monthly, and yearly calorie graphs\nlet you compare your eating pattern with the recommended intake</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get Started</string>
+
+    <!-- ── Notification (FCM) ────────────────────────────────────────────
+         notification_channel_id_reminder must stay identical across locales:
+         it's an internal channel identifier, not user-facing text. -->
+    <string name="notification_channel_id_reminder" translatable="false">reminders</string>
+    <string name="notification_channel_name_reminder">Reminders</string>
+    <string name="notification_channel_description_reminder">Notifies you to log your meals</string>
+    <string name="notification_meal_reminder_title">Time to log your meal!</string>
+    <string name="notification_meal_reminder_body">Don\'t forget to track what you ate today.</string>
+
+    <!-- ── Common ─────────────────────────────────────────────────────── -->
+    <string name="error_save_failed_default">Failed to save.</string>
+    <string name="error_unknown">Unknown error</string>
+    <string name="common_confirm">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_save">Save</string>
+    <string name="common_saving">Saving...</string>
+    <string name="common_save_complete">Saved!</string>
+    <string name="common_not_set">Not set</string>
+    <string name="common_required_mark"> *</string>
+    <string name="common_optional_mark"> (optional)</string>
+
+    <!-- ── Units / Format ─────────────────────────────────────────────── -->
+    <string name="kcal_unit">kcal</string>
+    <string name="kcal_format">%1$,d kcal</string>
+    <string name="kcal_goal_format"> / %1$,d kcal</string>
+    <string name="cm_format">%1$.1fcm</string>
+    <string name="kg_format">%1$.1fkg</string>
+    <string name="age_format">%1$d yrs</string>
+
+    <!-- ── Date Format Patterns (DateTimeFormatter.ofPattern) ───────────── -->
+    <string name="date_pattern_month_day_weekday">MMM d, EEEE</string>
+    <string name="date_pattern_month_day_weekday_short">MMM d (E)</string>
+    <string name="date_pattern_month_short">MMM</string>
+    <string name="date_pattern_full_date_weekday">MMM d, yyyy (E)</string>
+
+    <!-- ── Tabs ───────────────────────────────────────────────────────── -->
+    <string name="tab_home">Home</string>
+    <string name="tab_record">Record</string>
+    <string name="tab_measure">Measure</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_more">More</string>
+
+    <!-- ── Home ───────────────────────────────────────────────────────── -->
+    <string name="home_today_short">Today</string>
+    <string name="home_today_intake">Today\'s Intake</string>
+    <string name="home_today_total">Today\'s Total Intake</string>
+    <string name="home_nutrients">Nutrient Intake</string>
+    <string name="home_kcal_remaining">%1$,d kcal remaining</string>
+    <string name="home_kcal_over">%1$,d kcal over goal</string>
+    <string name="home_no_records">No records yet</string>
+    <string name="home_change_chevron">Change &gt;</string>
+    <string name="home_diet_this_week">This Week\'s Diet</string>
+    <string name="home_diet_no_record">No record yet</string>
+    <string name="home_macro_dot_label">· %1$s</string>
+    <string name="home_macro_value_g">%1$s %2$dg</string>
+
+    <!-- ── Record ─────────────────────────────────────────────────────── -->
+    <string name="record_add">+ Add</string>
+    <string name="record_meal_category">Meal Type</string>
+    <string name="record_date">Date</string>
+    <string name="record_remeasure">Measure again</string>
+    <string name="record_section_kcal_format">%1$d kcal</string>
+
+    <!-- ── Meal Types ─────────────────────────────────────────────────── -->
+    <string name="meal_type_breakfast">Breakfast</string>
+    <string name="meal_type_lunch">Lunch</string>
+    <string name="meal_type_dinner">Dinner</string>
+    <string name="meal_type_snack">Snack</string>
+
+    <!-- ── Measure ────────────────────────────────────────────────────── -->
+    <string name="measure_title">Food Analysis</string>
+    <string name="measure_choose_photo">Tap to choose from gallery</string>
+    <string name="measure_choose_another">Choose another photo</string>
+    <string name="measure_analyze_image">Analyze Image</string>
+    <string name="measure_input_food_name">Enter a food name</string>
+    <string name="measure_search">Search</string>
+    <string name="measure_select_photo">Please select a photo</string>
+    <string name="measure_description">Pick a photo of your food and AI will analyze its calories and nutrients.</string>
+    <string name="measure_analyzing">Analyzing...</string>
+    <string name="measure_no_result">No analysis result</string>
+    <string name="measure_analyze_failed">Analysis failed</string>
+    <string name="measure_no_food_found_title">No food found</string>
+    <string name="measure_no_food_found_default">We couldn\'t find any food in this image. Please try again with a clearer photo.</string>
+    <string name="measure_text_search_hint">Not happy with the result? Try a text search instead</string>
+    <string name="measure_selected_image">Selected food image</string>
+    <string name="measure_start_button">+ Measure</string>
+    <string name="measure_replace_title">Replace existing records?</string>
+    <plurals name="measure_replace_message">
+        <item quantity="one">%1$d existing %2$s record will be deleted and replaced with this result.</item>
+        <item quantity="other">%1$d existing %2$s records will be deleted and replaced with this result.</item>
+    </plurals>
+    <string name="measure_replace_confirm">Replace</string>
+    <string name="measure_ai_gemini">Gemini Analysis</string>
+    <string name="measure_ai_claude">Claude Analysis</string>
+
+    <!-- ── Measure Options Sheet ──────────────────────────────────────── -->
+    <string name="measure_options_title">Choose Measurement Method</string>
+    <string name="measure_option_camera">Take Photo</string>
+    <string name="measure_option_gallery">Choose from Gallery</string>
+    <string name="measure_option_text">Text Search</string>
+
+    <!-- ── MyInfo ─────────────────────────────────────────────────────── -->
+    <string name="myinfo_title">My Info</string>
+    <string name="myinfo_edit_title">Edit My Info</string>
+    <string name="myinfo_edit_button">Edit</string>
+    <string name="myinfo_edit_intro">Enter your info to get a more accurate recommended calorie analysis.</string>
+    <string name="myinfo_no_info">No info entered yet</string>
+    <string name="myinfo_no_info_hint">Tap Edit to enter your info</string>
+    <string name="myinfo_name">Name</string>
+    <string name="myinfo_age">Age</string>
+    <string name="myinfo_gender">Gender</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
+    <string name="myinfo_height">Height</string>
+    <string name="myinfo_weight">Weight</string>
+    <string name="myinfo_recommended_kcal">Recommended Calories</string>
+    <string name="myinfo_recommended_kcal_not_calculated">Not calculated yet</string>
+    <string name="myinfo_calculating_kcal">Calculating recommended calories…</string>
+    <string name="myinfo_name_placeholder">Enter your name</string>
+    <string name="myinfo_age_placeholder">Enter your age</string>
+    <string name="myinfo_height_placeholder">Enter height in cm</string>
+    <string name="myinfo_weight_placeholder">Enter weight in kg</string>
+
+    <!-- ── More ───────────────────────────────────────────────────────── -->
+    <string name="more_version">Version Info</string>
+    <string name="more_feedback">Feedback</string>
+
+    <!-- ── Feedback ───────────────────────────────────────────────────── -->
+    <string name="feedback_title">Feedback</string>
+    <string name="feedback_intro">Tell us what\'s on your mind. Your feedback helps us improve the app.</string>
+    <string name="feedback_placeholder">Write your feedback here (minimum 30 characters)</string>
+    <string name="feedback_length_format">%1$d / %2$d</string>
+    <string name="feedback_send">Send</string>
+
+    <!-- ── Stats: Summary / List ──────────────────────────────────────── -->
+    <string name="stats_kcal_per_day">kcal/day</string>
+    <string name="stats_goal_ratio_format">%1$d%% of goal</string>
+    <string name="stats_total_kcal">Total kcal</string>
+    <string name="stats_record_days">Days Recorded</string>
+    <string name="stats_record_days_format">%1$d days</string>
+    <string name="stats_chart_recommended">Goal</string>
+    <string name="stats_no_records">No records</string>
+    <string name="stats_list_header_category">Type</string>
+    <string name="stats_list_header_food">Food</string>
+    <string name="stats_list_header_calories">Calories</string>
+    <string name="stats_label_week_short">Week %1$d</string>
+    <string name="stats_label_week_ordinal">Week %1$d</string>
+
+    <!-- ── Stats: Period Tabs ─────────────────────────────────────────── -->
+    <string name="stats_period_week">Week</string>
+    <string name="stats_period_month">Month</string>
+    <string name="stats_period_3month">3 Months</string>
+    <string name="stats_period_year">Year</string>
+
+    <!-- ── Stats: Chart Titles ────────────────────────────────────────── -->
+    <string name="stats_chart_title_week">This Week\'s Calorie Intake</string>
+    <string name="stats_chart_title_month">This Month\'s Calorie Intake</string>
+    <string name="stats_chart_title_3month">Calorie Intake (Last 3 Months)</string>
+    <string name="stats_chart_title_year">This Year\'s Monthly Calorie Intake</string>
+
+    <!-- ── Stats: List Titles ─────────────────────────────────────────── -->
+    <string name="stats_list_title_week">This Week\'s Diet Log</string>
+    <string name="stats_list_title_month">This Month\'s Weekly Log</string>
+    <string name="stats_list_title_3month">3-Month Monthly Log</string>
+    <string name="stats_list_title_year">Monthly Diet Log</string>
+
+    <!-- ── Nutrition ──────────────────────────────────────────────────── -->
+    <string name="nutrition_protein">Protein</string>
+    <string name="nutrition_carbs">Carbs</string>
+    <string name="nutrition_fat">Fat</string>
+    <string name="nutrition_carbs_short_value">C %1$dg</string>
+    <string name="nutrition_protein_short_value">P %1$dg</string>
+    <string name="nutrition_fat_short_value">F %1$dg</string>
+
+    <!-- ── Baking screen (legacy template) ────────────────────────────── -->
+    <string name="action_go">Go</string>
+    <string name="baking_title">Baking with Gemini</string>
+    <string name="label_prompt">Prompt</string>
+    <string name="prompt_placeholder">Please calculate the calories of the food in the image</string>
+    <string name="image1_description">Cupcake</string>
+    <string name="image2_description">Cookies</string>
+    <string name="image3_description">Cake</string>
+    <string name="results_placeholder">(Results will appear here)</string>
+    <string name="camera_open_button">Open Camera</string>
+</resources>

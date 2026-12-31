@@ -1,0 +1,26 @@
+# 프로젝트 전체 루트 설정
+root = true
+
+# 모든 파일에 적용
+[*]
+end_of_line = lf
+insert_final_newline = true
+charset = utf-8
+trim_trailing_whitespace = true
+
+# Kotlin/Java 파일에 적용
+[*.{kt,java}]
+indent_style = space
+indent_size = 4
+tab_width = 4
+max_line_length = 100
+
+# Kotlin 들여쓰기 추가 설정 (Ktlint 기준)
+[*.kt]
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,**
+
+# Compose Composable 함수는 컴포넌트 관례상 PascalCase를 사용함.
+# Preview 함수도 동일하게 예외 처리한다.
+# 참고: https://developer.android.com/jetpack/compose/api-guidelines#naming-unit-composable-as-entities
+ktlint_function_naming_ignore_when_annotated_with = Composable, Preview

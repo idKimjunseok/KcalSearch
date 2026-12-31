@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+
+    <!-- 카메라 몸체: y=10~22 (높이 12), 좌우 x=5~23 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10.5,10l1.5,-2h4l1.5,2H23a1.5,1.5 0,0 1,1.5 1.5v10A1.5,1.5 0,0 1,23 23H5a1.5,1.5 0,0 1,-1.5 -1.5v-10A1.5,1.5 0,0 1,5 10h5.5Z" />
+
+    <!-- 렌즈 외곽: 몸체 수직 중앙 y=16, 수평 중앙 x=14 -->
+    <path
+        android:fillColor="#1D9E75"
+        android:pathData="M14,16m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+
+    <!-- 렌즈 내부 하이라이트 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14,16m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0" />
+
+    <!-- 플래시 점: 렌즈 우상단, 몸체 안쪽 -->
+    <path
+        android:fillColor="#1D9E75"
+        android:pathData="M20.5,13m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0" />
+
+</vector>
