@@ -48,6 +48,9 @@ android {
         }
     }
 
+    // Robolectric needs merged resources to run on SDK 29+.
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -69,6 +72,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.material)
     implementation(GoogleLibrary.Gson.notation)
     implementation(RetrofitLibrary.Retrofit.notation)

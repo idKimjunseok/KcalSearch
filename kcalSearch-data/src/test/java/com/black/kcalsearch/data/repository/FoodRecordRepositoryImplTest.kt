@@ -1,8 +1,6 @@
 package com.black.kcalsearch.data.repository
 
-import android.content.ContentResolver
-import android.content.Context
-import android.net.Uri
+import com.black.kcalsearch.data.image.FoodImageStore
 import com.black.kcalsearch.database.dao.FoodRecordDao
 import com.black.kcalsearch.database.entity.DayOfWeek as DbDayOfWeek
 import com.black.kcalsearch.database.entity.FoodRecordEntity
@@ -14,31 +12,24 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
-import org.robolectric.RobolectricTestRunner
-import java.io.ByteArrayInputStream
-import java.io.File
 import java.time.LocalDate
 
-@RunWith(RobolectricTestRunner::class)
 class FoodRecordRepositoryImplTest {
     private lateinit var dao: FoodRecordDao
-    private lateinit var context: Context
+    private lateinit var imageStore: FoodImageStore
     private lateinit var repository: FoodRecordRepositoryImpl
 
     @Before
     fun setUp() {
         dao = mock()
-        context = mock()
-        repository = FoodRecordRepositoryImpl(dao, context)
+        imageStore = mock()
+        repository = FoodRecordRepositoryImpl(dao, imageStore)
     }
 
     @Test
@@ -75,15 +66,9 @@ class FoodRecordRepositoryImplTest {
         }
 
     @Test
-    fun `save copies image to internal storage and stores its path`() =
+    fun `save stores the path of the saved image`() =
         runTest {
-            val filesDir = createTempFilesDir()
-            whenever(context.filesDir).thenReturn(filesDir)
-            val resolver = mock<ContentResolver>()
-            whenever(context.contentResolver).thenReturn(resolver)
-            val uri = Uri.parse("content://media/external/images/1")
-            val inputStream = ByteArrayInputStream(byteArrayOf(1, 2, 3))
-            whenever(resolver.openInputStream(uri)).thenReturn(inputStream)
+            whenever(imageStore.save("content://image")).thenReturn("/stored/image.jpg")
             val captor = argumentCaptor<FoodRecordEntity>()
             val items =
                 listOf(
@@ -96,41 +81,10 @@ class FoodRecordRepositoryImplTest {
                     ),
                 )
 
-            repository.save(items, MealType.LUNCH, 2026, 6, 21, imageUri = uri.toString())
+            repository.save(items, MealType.LUNCH, 2026, 6, 21, imageUri = "content://image")
 
             verify(dao).insert(captor.capture())
-            val savedPath = captor.firstValue.imagePath
-            assertNotNull(savedPath)
-            assertEquals(byteArrayOf(1, 2, 3).toList(), File(savedPath!!).readBytes().toList())
-        }
-
-    @Test
-    fun `save stores null imagePath when image copy throws`() =
-        runTest {
-            val filesDir = createTempFilesDir()
-            whenever(context.filesDir).thenReturn(filesDir)
-            val resolver = mock<ContentResolver>()
-            whenever(context.contentResolver).thenReturn(resolver)
-            val uri = Uri.parse("content://media/external/images/missing")
-            val exception = SecurityException("no permission")
-            whenever(resolver.openInputStream(uri)).thenThrow(exception)
-            val captor = argumentCaptor<FoodRecordEntity>()
-            val items =
-                listOf(
-                    DetectedFoodItem(
-                        foodName = "rice",
-                        confidence = 0.9f,
-                        portionDescription = "1 bowl",
-                        caloriesKcal = 300f,
-                        macros = Macros(carbohydrateG = 60f, proteinG = 5f, fatG = 1f),
-                    ),
-                )
-
-            repository.save(items, MealType.LUNCH, 2026, 6, 21, imageUri = uri.toString())
-
-            verify(dao).insert(captor.capture())
-            assertNotNull(captor.firstValue.foodName)
-            assertNull(captor.firstValue.imagePath)
+            assertEquals("/stored/image.jpg", captor.firstValue.imagePath)
         }
 
     @Test
@@ -191,12 +145,6 @@ class FoodRecordRepositoryImplTest {
             verify(dao).getRecordsByDateRange(20260527, 20260602)
         }
 }
-
-private fun createTempFilesDir(): File =
-    File.createTempFile("food_record_test", "").also {
-        it.delete()
-        it.mkdirs()
-    }
 
 private fun java.time.DayOfWeek.toDbDayOfWeekForTest(): DbDayOfWeek =
     when (this) {

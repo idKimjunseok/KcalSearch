@@ -15,11 +15,13 @@ googleAndroidLibrariesMapsplatformSecretsGradlePlugin = "2.0.1"
 kotlinGradlePlugin = "2.3.20"
 appcompat = "1.7.1"
 material = "1.13.0"
+exifinterface = "1.4.2"
 compose = "1.7.6"
 androidBuiltInKotlin = "9.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 firebase-ai = { module = "com.google.firebase:firebase-ai" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
