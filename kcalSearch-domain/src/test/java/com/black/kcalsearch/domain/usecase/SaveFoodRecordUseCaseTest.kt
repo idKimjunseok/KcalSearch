@@ -34,18 +34,26 @@ class SaveFoodRecordUseCaseTest {
                     ),
                 )
 
-            useCase(items, MealType.LUNCH, 2026, 6, 21, imageUri = "content://image")
+            useCase(
+                items,
+                MealType.LUNCH,
+                2026,
+                6,
+                21,
+                imageUri = "content://image",
+                replaceExisting = true,
+            )
 
-            verify(repository).save(items, MealType.LUNCH, 2026, 6, 21, "content://image")
+            verify(repository).save(items, MealType.LUNCH, 2026, 6, 21, "content://image", true)
         }
 
     @Test
-    fun `invoke defaults imageUri to null when omitted`() =
+    fun `invoke adds records without an image by default`() =
         runTest {
             val items = emptyList<DetectedFoodItem>()
 
             useCase(items, MealType.SNACK, 2026, 6, 21)
 
-            verify(repository).save(items, MealType.SNACK, 2026, 6, 21, null)
+            verify(repository).save(items, MealType.SNACK, 2026, 6, 21, null, false)
         }
 }

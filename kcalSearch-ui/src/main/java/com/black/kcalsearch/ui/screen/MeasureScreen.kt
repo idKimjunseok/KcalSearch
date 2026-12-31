@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -43,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -94,12 +97,14 @@ private enum class AiSource { GEMINI, CLAUDE }
 fun MeasureScreen(
     initialUri: Uri? = null,
     initialTextMode: Boolean = false,
+    initialMeal: MealType? = null,
     bakingVm: BakingViewModel = hiltViewModel(),
     measureVm: MeasureViewModel = hiltViewModel(),
 ) {
     val uiState by bakingVm.uiState.collectAsStateWithLifecycle()
     val analyzeResult by bakingVm.analyzeResult.collectAsStateWithLifecycle()
     val saveState by measureVm.saveState.collectAsStateWithLifecycle()
+    val replaceRequest by measureVm.replaceRequest.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     MeasureContent(
@@ -108,6 +113,7 @@ fun MeasureScreen(
         saveState = saveState,
         initialUri = initialUri,
         initialTextMode = initialTextMode,
+        initialMeal = initialMeal,
         onReset = {
             bakingVm.resetState()
             measureVm.resetSaveState()
@@ -120,7 +126,7 @@ fun MeasureScreen(
             }
         },
         onSearchText = bakingVm::analyzeFoodFromText,
-        onSave = { source, mealType, date, imageUri ->
+        onSave = { source, mealType, date, imageUri, replaceExisting ->
             analyzeResult?.let { result ->
                 measureVm.save(
                     items =
@@ -129,14 +135,22 @@ fun MeasureScreen(
                             AiSource.CLAUDE -> result.claudeItems
                         },
                     mealType = mealType,
-                    year = date.year,
-                    month = date.monthValue,
-                    day = date.dayOfMonth,
+                    date = date,
                     imageUri = imageUri?.toString(),
+                    replaceExisting = replaceExisting,
                 )
             }
         },
     )
+
+    replaceRequest?.let { request ->
+        ReplaceRecordsDialog(
+            mealType = request.mealType,
+            existingCount = request.existingCount,
+            onConfirm = measureVm::confirmReplace,
+            onDismiss = measureVm::cancelReplace,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -148,9 +162,10 @@ private fun MeasureContent(
     onReset: () -> Unit,
     onAnalyzeImage: (Uri) -> Unit,
     onSearchText: (String) -> Unit,
-    onSave: (AiSource, MealType, LocalDate, Uri?) -> Unit,
+    onSave: (AiSource, MealType, LocalDate, Uri?, Boolean) -> Unit,
     initialUri: Uri? = null,
     initialTextMode: Boolean = false,
+    initialMeal: MealType? = null,
 ) {
     // 이미지·URI 분석 성공 후 결과가 있으면 true (텍스트 재검색 중에도 이전 결과 유지)
     val hasResult = analyzeResult != null
@@ -170,7 +185,11 @@ private fun MeasureContent(
             onReset()
         }
     }
-    var selectedMeal by remember { mutableStateOf(MealType.BREAKFAST) }
+    // 기록 탭의 끼니에서 들어온 경우 그 끼니. 저장하면 기존 기록을 교체하며, 한 번 저장한 뒤에는
+    // 일반 측정으로 돌아간다.
+    var remeasureMeal by rememberSaveable { mutableStateOf(initialMeal) }
+    val remeasureDate = rememberSaveable { LocalDate.now() }
+    var selectedMeal by remember { mutableStateOf(initialMeal ?: MealType.BREAKFAST) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var lastKnownToday by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
@@ -179,7 +198,7 @@ private fun MeasureContent(
     OnResume {
         val now = LocalDate.now()
         if (now != lastKnownToday) {
-            if (selectedDate == lastKnownToday) {
+            if (remeasureMeal == null && selectedDate == lastKnownToday) {
                 selectedDate = now
             }
             lastKnownToday = now
@@ -205,6 +224,7 @@ private fun MeasureContent(
         if (saveState is SaveState.Success) {
             kotlinx.coroutines.delay(1_500)
             selectedUri = null // 선택된 이미지 제거
+            remeasureMeal = null
             onReset() // 분석 결과 + uiState + 저장 상태 초기화
         }
     }
@@ -470,7 +490,12 @@ private fun MeasureContent(
             // 저장하기 버튼
             SaveButton(
                 saveState = saveState,
-                onSave = { onSave(selectedAi, selectedMeal, selectedDate, selectedUri) },
+                onSave = {
+                    // 다른 끼니나 날짜로 바꿨다면 그쪽 기존 기록은 건드리지 않고 추가만 한다.
+                    val replaceExisting =
+                        selectedMeal == remeasureMeal && selectedDate == remeasureDate
+                    onSave(selectedAi, selectedMeal, selectedDate, selectedUri, replaceExisting)
+                },
             )
             Spacer(Modifier.height(24.dp))
         }
@@ -826,6 +851,40 @@ private fun SaveButton(
     }
 }
 
+// ─── 기존 기록 교체 확인 ──────────────────────────────────────────────────────
+
+@Composable
+private fun ReplaceRecordsDialog(
+    mealType: MealType,
+    existingCount: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = KcalColors.Surface,
+        title = { Text(stringResource(R.string.measure_replace_title), fontSize = 18.sp) },
+        text = {
+            Text(
+                pluralStringResource(
+                    R.plurals.measure_replace_message,
+                    existingCount,
+                    existingCount,
+                    stringResource(mealType.labelRes()),
+                ),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.measure_replace_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
+}
+
 // ─── 공통 컴포넌트 ────────────────────────────────────────────────────────────
 
 @Composable
@@ -1027,7 +1086,7 @@ private fun MeasureContentInitialPreview() {
             onReset = {},
             onAnalyzeImage = {},
             onSearchText = {},
-            onSave = { _, _, _, _ -> },
+            onSave = { _, _, _, _, _ -> },
         )
     }
 }
@@ -1065,7 +1124,20 @@ private fun MeasureContentResultPreview() {
             onReset = {},
             onAnalyzeImage = {},
             onSearchText = {},
-            onSave = { _, _, _, _ -> },
+            onSave = { _, _, _, _, _ -> },
+        )
+    }
+}
+
+@Preview(showBackground = true, locale = "ko")
+@Composable
+private fun ReplaceRecordsDialogPreview() {
+    KcalSearchTheme {
+        ReplaceRecordsDialog(
+            mealType = MealType.LUNCH,
+            existingCount = 2,
+            onConfirm = {},
+            onDismiss = {},
         )
     }
 }

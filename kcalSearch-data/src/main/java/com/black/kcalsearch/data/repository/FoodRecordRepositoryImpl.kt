@@ -28,13 +28,13 @@ internal class FoodRecordRepositoryImpl
             month: Int,
             day: Int,
             imageUri: String?,
+            replaceExisting: Boolean,
         ) {
             val dbMealType = DbMealType.valueOf(mealType.name)
             val dbDayOfWeek = LocalDate.of(year, month, day).dayOfWeek.toDbDayOfWeek()
             val imagePath = imageUri?.let { imageStore.save(it) }
-
-            items.forEach { item ->
-                dao.insert(
+            val records =
+                items.map { item ->
                     FoodRecordEntity(
                         mealType = dbMealType,
                         foodName = item.foodName,
@@ -47,8 +47,14 @@ internal class FoodRecordRepositoryImpl
                         day = day,
                         dayOfWeek = dbDayOfWeek,
                         imagePath = imagePath,
-                    ),
-                )
+                    )
+                }
+
+            if (replaceExisting) {
+                val replaced = dao.replaceMeal(year, month, day, dbMealType, records)
+                imageStore.delete(replaced.mapNotNull { it.imagePath }.distinct())
+            } else {
+                dao.insertAll(records)
             }
         }
 

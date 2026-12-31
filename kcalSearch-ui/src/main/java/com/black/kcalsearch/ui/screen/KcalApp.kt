@@ -34,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.black.camera.isCameraPermissionGranted
+import com.black.kcalsearch.domain.model.MealType
 import com.black.kcalsearch.ui.theme.KcalColors
 import com.black.kcalsearch.ui.theme.KcalSearchTheme
 import com.black.kcalsearch.ui.viewmodel.OnboardingViewModel
@@ -55,8 +56,12 @@ internal object Route {
 
     /** MEASURE 진입 시 텍스트 검색 모드로 자동 활성화할지 전달하기 위한 optional query 파라미터. */
     const val ARG_TEXT_MODE = "textMode"
+
+    /** 기록 탭의 끼니에서 MEASURE로 진입한 경우, 그 끼니([MealType] 이름)를 전달한다. */
+    const val ARG_MEAL = "meal"
     val MEASURE_WITH_ARGS =
-        "$MEASURE?$ARG_INITIAL_URI={$ARG_INITIAL_URI}&$ARG_TEXT_MODE={$ARG_TEXT_MODE}"
+        "$MEASURE?$ARG_INITIAL_URI={$ARG_INITIAL_URI}&$ARG_TEXT_MODE={$ARG_TEXT_MODE}" +
+            "&$ARG_MEAL={$ARG_MEAL}"
 }
 
 // ─── App Navigation Root ──────────────────────────────────────────────────────
@@ -94,9 +99,16 @@ fun KcalApp() {
     // 측정 옵션 시트 / 카메라 캡처 뷰 상태 — 두 뷰 모두 BottomNavBar 외부에서 렌더되어야 하므로
     // KcalApp이 상태를 소유하고 BottomNavBar에는 콜백만 전달한다.
     var showMeasureOptions by rememberSaveable { mutableStateOf(false) }
+    // 기록 탭의 끼니에서 측정을 시작한 경우 그 끼니. 다른 곳에서 시작하면 null.
+    var measureMeal by rememberSaveable { mutableStateOf<MealType?>(null) }
     var showCameraCapture by rememberSaveable { mutableStateOf(false) }
     // 카메라 권한이 없는 상태에서 사진촬영을 시도한 경우, 권한 결과를 기다리는 중인지 표시.
     var awaitingCameraPermission by rememberSaveable { mutableStateOf(false) }
+
+    fun openMeasureOptions(meal: MealType? = null) {
+        measureMeal = meal
+        showMeasureOptions = true
+    }
 
     fun navigateToMeasure(
         uri: Uri? = null,
@@ -106,6 +118,7 @@ fun KcalApp() {
             buildList {
                 uri?.let { add("${Route.ARG_INITIAL_URI}=${Uri.encode(it.toString())}") }
                 if (textMode) add("${Route.ARG_TEXT_MODE}=true")
+                measureMeal?.let { add("${Route.ARG_MEAL}=${it.name}") }
             }
         val route =
             if (parts.isEmpty()) {
@@ -143,7 +156,7 @@ fun KcalApp() {
     KcalAppScaffold(
         navController = navController,
         currentRoute = currentRoute,
-        onMeasureTap = { showMeasureOptions = true },
+        onMeasureTap = { openMeasureOptions() },
         // 카메라 캡처 중 어떤 탭이든 누르면 카메라부터 닫는다.
         onAnyTabTap = { showCameraCapture = false },
     ) {
@@ -153,12 +166,12 @@ fun KcalApp() {
         ) {
             composable(Route.HOME) {
                 HomeScreen(
-                    onNavigateToMeasure = { showMeasureOptions = true },
+                    onNavigateToMeasure = { openMeasureOptions() },
                 )
             }
             composable(Route.RECORD) {
                 RecordScreen(
-                    onNavigateToMeasure = { showMeasureOptions = true },
+                    onNavigateToMeasure = { meal -> openMeasureOptions(meal) },
                 )
             }
             composable(
@@ -174,6 +187,11 @@ fun KcalApp() {
                             type = NavType.BoolType
                             defaultValue = false
                         },
+                        navArgument(Route.ARG_MEAL) {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
                     ),
             ) { backStackEntry ->
                 // NavType.StringType은 쿼리 파라미터를 자동 URL-decode하므로 추가 Uri.decode 불필요.
@@ -181,7 +199,12 @@ fun KcalApp() {
                 val initialUri = uriString?.let { runCatching { it.toUri() }.getOrNull() }
                 val initialTextMode =
                     backStackEntry.arguments?.getBoolean(Route.ARG_TEXT_MODE) == true
-                MeasureScreen(initialUri = initialUri, initialTextMode = initialTextMode)
+                val mealName = backStackEntry.arguments?.getString(Route.ARG_MEAL)
+                MeasureScreen(
+                    initialUri = initialUri,
+                    initialTextMode = initialTextMode,
+                    initialMeal = MealType.entries.find { it.name == mealName },
+                )
             }
             composable(Route.STATS) { StatsScreen() }
             composable(Route.MORE) {

@@ -14,8 +14,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.LocalDate
@@ -48,19 +50,21 @@ class FoodRecordRepositoryImplTest {
 
             repository.save(items, MealType.LUNCH, 2026, 6, 21, imageUri = null)
 
-            verify(dao).insert(
-                FoodRecordEntity(
-                    mealType = DbMealType.LUNCH,
-                    foodName = "rice",
-                    calories = 301,
-                    fat = 1f,
-                    carbohydrate = 60f,
-                    protein = 5f,
-                    year = 2026,
-                    month = 6,
-                    day = 21,
-                    dayOfWeek = LocalDate.of(2026, 6, 21).dayOfWeek.toDbDayOfWeekForTest(),
-                    imagePath = null,
+            verify(dao).insertAll(
+                listOf(
+                    FoodRecordEntity(
+                        mealType = DbMealType.LUNCH,
+                        foodName = "rice",
+                        calories = 301,
+                        fat = 1f,
+                        carbohydrate = 60f,
+                        protein = 5f,
+                        year = 2026,
+                        month = 6,
+                        day = 21,
+                        dayOfWeek = LocalDate.of(2026, 6, 21).dayOfWeek.toDbDayOfWeekForTest(),
+                        imagePath = null,
+                    ),
                 ),
             )
         }
@@ -69,7 +73,7 @@ class FoodRecordRepositoryImplTest {
     fun `save stores the path of the saved image`() =
         runTest {
             whenever(imageStore.save("content://image")).thenReturn("/stored/image.jpg")
-            val captor = argumentCaptor<FoodRecordEntity>()
+            val captor = argumentCaptor<List<FoodRecordEntity>>()
             val items =
                 listOf(
                     DetectedFoodItem(
@@ -83,8 +87,44 @@ class FoodRecordRepositoryImplTest {
 
             repository.save(items, MealType.LUNCH, 2026, 6, 21, imageUri = "content://image")
 
-            verify(dao).insert(captor.capture())
-            assertEquals("/stored/image.jpg", captor.firstValue.imagePath)
+            verify(dao).insertAll(captor.capture())
+            assertEquals("/stored/image.jpg", captor.firstValue.single().imagePath)
+        }
+
+    @Test
+    fun `save with replaceExisting swaps the meal and deletes its old images once`() =
+        runTest {
+            val old =
+                FoodRecordEntity(
+                    id = 1L,
+                    mealType = DbMealType.LUNCH,
+                    foodName = "old",
+                    calories = 100,
+                    fat = 1f,
+                    carbohydrate = 1f,
+                    protein = 1f,
+                    year = 2026,
+                    month = 6,
+                    day = 21,
+                    dayOfWeek = DbDayOfWeek.SUN,
+                    imagePath = "/stored/old.jpg",
+                )
+            whenever(dao.replaceMeal(any(), any(), any(), any(), any()))
+                .thenReturn(listOf(old, old.copy(id = 2L), old.copy(id = 3L, imagePath = null)))
+
+            repository.save(
+                emptyList(),
+                MealType.LUNCH,
+                2026,
+                6,
+                21,
+                imageUri = null,
+                replaceExisting = true,
+            )
+
+            verify(dao).replaceMeal(2026, 6, 21, DbMealType.LUNCH, emptyList())
+            verify(dao, never()).insertAll(any())
+            verify(imageStore).delete(listOf("/stored/old.jpg"))
         }
 
     @Test

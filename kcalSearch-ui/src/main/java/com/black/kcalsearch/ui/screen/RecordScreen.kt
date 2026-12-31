@@ -63,7 +63,7 @@ private val MealType.icon get() =
 @Composable
 fun RecordScreen(
     viewModel: RecordViewModel = hiltViewModel(),
-    onNavigateToMeasure: () -> Unit = {},
+    onNavigateToMeasure: (MealType) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -78,7 +78,7 @@ fun RecordScreen(
 @Composable
 private fun RecordContent(
     uiState: RecordUiState,
-    onNavigateToMeasure: () -> Unit,
+    onNavigateToMeasure: (MealType) -> Unit,
 ) {
     Column(
         modifier =
@@ -94,8 +94,7 @@ private fun RecordContent(
         uiState.meals.forEach { section ->
             MealCard(
                 section = section,
-                onNavigateToMeasure = onNavigateToMeasure,
-                onEditClick = { /* 추후 개발 */ },
+                onNavigateToMeasure = { onNavigateToMeasure(section.mealType) },
             )
             Spacer(Modifier.height(12.dp))
         }
@@ -129,7 +128,6 @@ private fun DateHeader(label: String) {
 private fun MealCard(
     section: MealSection,
     onNavigateToMeasure: () -> Unit,
-    onEditClick: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -156,14 +154,14 @@ private fun MealCard(
                     )
                 }
 
-                // 오른쪽: 기록 있으면 [수정 | kcal], 없으면 아무것도 없음
+                // 오른쪽: 기록 있으면 [다시 측정 | kcal], 없으면 아무것도 없음
                 if (section.items.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = stringResource(R.string.common_edit),
+                            text = stringResource(R.string.record_remeasure),
                             fontSize = 13.sp,
                             color = KcalColors.TextTertiary,
-                            modifier = Modifier.clickable(onClick = onEditClick),
+                            modifier = Modifier.clickable(onClick = onNavigateToMeasure),
                         )
                         Spacer(Modifier.width(10.dp))
                         Box(modifier = Modifier.width(1.dp).height(12.dp).background(KcalColors.Border))

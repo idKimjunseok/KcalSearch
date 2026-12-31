@@ -5,8 +5,10 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.black.kcalsearch.database.entity.FoodRecordEntity
+import com.black.kcalsearch.database.entity.MealType
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -16,6 +18,9 @@ interface FoodRecordDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(record: FoodRecordEntity): Long
 
+    @Insert
+    suspend fun insertAll(records: List<FoodRecordEntity>)
+
     @Update
     suspend fun update(record: FoodRecordEntity): Int
 
@@ -24,6 +29,37 @@ interface FoodRecordDao {
 
     @Query("DELETE FROM food_record WHERE id = :id")
     suspend fun deleteById(id: Long): Int
+
+    @Query(
+        """
+        SELECT * FROM food_record
+        WHERE year = :year AND month = :month AND day = :day AND meal_type = :mealType
+        """,
+    )
+    suspend fun getMealRecords(
+        year: Int,
+        month: Int,
+        day: Int,
+        mealType: MealType,
+    ): List<FoodRecordEntity>
+
+    @Delete
+    suspend fun deleteAll(records: List<FoodRecordEntity>)
+
+    /** 해당 날짜·끼니의 기존 기록을 [records]로 교체하고, 삭제된 기록을 반환한다. */
+    @Transaction
+    suspend fun replaceMeal(
+        year: Int,
+        month: Int,
+        day: Int,
+        mealType: MealType,
+        records: List<FoodRecordEntity>,
+    ): List<FoodRecordEntity> {
+        val replaced = getMealRecords(year, month, day, mealType)
+        deleteAll(replaced)
+        insertAll(records)
+        return replaced
+    }
 
     // ── 날짜별 조회 ──────────────────────────────────────────────────────────
 

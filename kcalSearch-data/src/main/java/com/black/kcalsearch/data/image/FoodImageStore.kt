@@ -53,6 +53,10 @@ class FoodImageStore
                 }
             }
 
+        internal suspend fun delete(paths: List<String>) {
+            withContext(Dispatchers.IO) { paths.forEach { File(it).delete() } }
+        }
+
         /**
          * Shrinks full-size photos stored by versions up to 1.1.0, keeping their paths.
          * Runs once; if it is interrupted or a write fails, the next call continues.

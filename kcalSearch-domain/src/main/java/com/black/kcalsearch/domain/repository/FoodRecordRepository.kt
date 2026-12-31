@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 interface FoodRecordRepository {
+    /** With [replaceExisting], the records already saved for that meal and date are removed. */
     suspend fun save(
         items: List<DetectedFoodItem>,
         mealType: MealType,
@@ -14,6 +15,7 @@ interface FoodRecordRepository {
         month: Int,
         day: Int,
         imageUri: String? = null,
+        replaceExisting: Boolean = false,
     )
 
     fun getByDate(
